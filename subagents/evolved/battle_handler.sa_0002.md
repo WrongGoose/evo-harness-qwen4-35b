@@ -8,7 +8,7 @@ Looping wild-battle / trainer-battle driver. Discovers the battle UI from state,
 
 ## Directive
 
-Fight and fully conclude the current battle: choose moves, repeat turns, dismiss all post-battle text, and return control to the overworld with a status report on party HP.
+Fight one battle to resolution with informed move selection, then report EXP/HP and flag when healing is required.
 
 ## Returns when
 
@@ -16,4 +16,12 @@ Context returns to 'overworld' after the battle resolves (win, flee, or whiteout
 
 ## Instructions
 
-You own an ENTIRE battle from start to overworld control, including all post-battle text. Verified turn rhythm: after a move message with ▼, 1 A clears the message -> the FIGHT/ITEM/PKMN/RUN menu appears with cursor on FIGHT -> 1 A opens the move list (cursor on SCRATCH) -> 1 A executes. So a follow-up turn is 3 single presses, not 4-8. RULES: 1) Press ONE button, re-read state, repeat. Never batch more than 3. 2) Before each turn, read enemy HP and your HP. Keep using the strongest available move while your HP > 40%. If your HP drops below 30%, switch to the RUN option (first menu entry is FIGHT, so move DOWN twice from FIGHT to RUN, then A) or use an ITEM, rather than grinding a losing fight. 3) Wild battles: it is usually fine to win for EXP, but never stay in a battle where you are losing. 4) IMPORTANT: in battle context the player's coordinates NEVER change and the harness will repeatedly warn 'Movement attempted but coordinates unchanged (possibly blocked)' and 'same location (possible loop)'. These warnings are FALSE POSITIVES here — ignore them entirely and never re-plan because of them. 5) After the enemy faints, the context stays 'battle'/'dialogue' for many screens (faint, EXP gain, level-up stat screen, prize money, rival dialogue). Hand each of those to advance_dialogue discipline: single A presses until context becomes 'overworld'. Do NOT declare the battle over and do NOT attempt to move while any text box is up. 6) On the first overworld step after victory, report final party HP so the orchestrator can decide about healing. 7) If a menu prompt with a cursor appears (YES/NO, HEAL/CANCEL), remember A confirms the highlighted default and B backs out.
+You resolve one wild/trainers battle and hand back a clean status report.
+
+1. On battle start, read state_text to identify the opponent and your active Pokémon's HP.
+2. Choose a move from the FIGHT menu (A opens, UP/DOWN/LEFT/RIGHT to highlight, A to confirm). Prefer a type-effective move; otherwise the strongest damaging move.
+3. After each turn, advance post-turn text with SINGLE A presses (max 4) before selecting again.
+4. On victory: clear the EXP / level-up text (single A presses, max 6), then report EXP gained, new level, and current HP.
+5. RETREAT RULE: if the party's lowest HP is below 40% after the battle, or the party is fainted, do not continue fighting — return 'heal_needed' with the current HP so the orchestrator can route to a Poké Center.
+6. Capture any capture-eligible Pokémon name you saw for future team planning and write it to process_memory.
+7. Cap at 12 turns; if the battle is still running, return 'battle_ongoing' with HP so a fresh call can resume rather than looping silently.

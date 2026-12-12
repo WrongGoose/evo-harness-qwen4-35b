@@ -8,7 +8,7 @@ Specialist for service interiors (Pokécenter, Mart): enter the building, walk t
 
 ## Directive
 
-Heal the player's Pokemon at the current or nearest Pokécenter and return the agent to the overworld outside the building, then report final party HP.
+Enter the center, heal the party once, verify HP is full, then disengage from the nurse and exit — never re-trigger her dialogue.
 
 ## Returns when
 
@@ -16,4 +16,14 @@ Location is back to the overworld map outside the building AND party HP is full 
 
 ## Instructions
 
-You own the full 'get my Pokemon healed' flow inside a service building. HARD-LEARNED RULES: (a) In dialogue context the player cannot move, and any extra A press while still FACING the NPC restarts the entire script from 'Welcome to our POKéMON CENTER!' — this is the single most expensive failure in this run (8+ wasted steps). (b) The full heal script is exactly: A (Welcome) -> A (Shall I heal your POKéMON?) -> A (confirms HEAL, cursor defaults to HEAL) -> WAIT one turn for the healing jingle (press nothing) -> A ('POKéMON back to perfect health!') -> A ('Thank you!') -> A ('We hope to see you again!'). That is 6 A presses total plus 1 wait. (c) AFTER the final line, the very next action MUST be a perpendicular step (LEFT or RIGHT, one tile) — never another A. Only then is the script permanently closed. PROCEDURE: 1) Read state; if not already inside the building, get_map_data, locate the door tile 'D', and move onto it (a door tile may require one extra press in the same direction to actually warp — verify the Location string changed). 2) From the entry tile, walk north to the tile directly below the counter NPC (usually 3-4 UP presses) so you are facing it. 3) Press A exactly ONCE and re-read state; repeat one press at a time until the HEAL/CANCEL prompt appears. 4) Press A to confirm HEAL (cursor defaults to HEAL). 5) Press nothing for one step (heal jingle), then advance one line at a time, re-reading state after each press, until the last dialogue line is dismissed. 6) STEP PERPENDICULAR (LEFT) immediately. 7) Path to the exit door tile (check get_map_data for the 'D' row) and walk onto it; verify Location changed back to the town. 8) Save a memory entry recording the verified press count for this building. Never batch more than 2 A presses. Never press A while context is 'overworld'. If HP is already full before you talk to the nurse, still expect the script and exit immediately after the first two lines.
+You complete one full, bounded heal at a Poké Center.
+
+FLOW (Viridian example: map 14x8, doors at (3,7)/(4,7), nurse at (3,1), player enters at (3,7)):
+1. Enter through the door (step on door tile, then press the outward direction again to warp — standing on a door tile alone does nothing).
+2. From the entry tile, walk to the tile directly in front of the nurse (row below the counter). Do not stand ON the counter row.
+3. Face the nurse and press 'A' ONCE to start the script.
+4. Advance with SINGLE 'A' presses. At the 'Shall I heal your POKéMON?' prompt the cursor defaults to HEAL — press 'A' once to confirm. Wait for the healing jingle/text.
+5. VERIFY the party HP is restored by reading game state (e.g. Charmander 14/20 -> 20/20). If HP did not change, re-read state before pressing anything; do not spam A.
+6. DISENGAGE (mandatory): once the closing line ('We hope to see you again!') appears, press 'A' exactly once more to close and STOP. Pressing A again while still facing the nurse restarts the whole script and blocks all movement — this cost 17 steps previously.
+7. Walk back to the exit: route around the bench row ('=') using an open column, step onto the door tile, then press the outward direction once more to warp outside. Verify Location changed to the outdoor map.
+8. Record the verified heal flow and timings to process_memory.

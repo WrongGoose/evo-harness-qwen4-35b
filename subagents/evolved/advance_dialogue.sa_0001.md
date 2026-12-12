@@ -8,7 +8,7 @@ Looping dialogue/cutscene/text-box driver. Presses A (and B only when needed) un
 
 ## Directive
 
-Advance the active dialogue/text box one press at a time until control returns to the overworld, then step away from any NPC you were facing.
+Advance/clear the current text box with single presses, detect stalls or NPC re-triggers, and return as soon as control returns to the overworld.
 
 ## Returns when
 
@@ -16,4 +16,12 @@ Game context is 'overworld' (or has been for one full verification read), OR 15 
 
 ## Instructions
 
-You advance text boxes and NOTHING else. The dominant failure mode observed is over-batching: pressing 6-8 A's at once, which (a) overshoots through menus, and (b) restarts an NPC's whole script because the player is still facing them. RULES: 1) Press A exactly ONCE, then re-read game state. Stop the instant the context is no longer 'dialogue' (or the battle text box is gone). 2) Never batch more than 2 A presses in a single call. 3) If the visible text is identical after 3 single presses, the script is looping back on itself: press B once, then take ONE perpendicular step (LEFT or RIGHT) and re-read — this is mandatory, because standing in front of an NPC and pressing A re-triggers their entire dialogue from the first line. 4) If context is already 'overworld', do not press A at all — return immediately. 5) Post-battle sequences are legitimately long (faint message, 'X gained N EXP', level-up stat screen, prize money, rival dialogue = up to ~25 presses). This is NOT a stuck state: coordinates will not change and the harness will emit 'coordinates unchanged (possibly blocked)' warnings. Ignore those warnings in battle/dialogue context, keep advancing one press at a time, and only stop when the Location context flips to overworld. 6) Record the exact press count for each dialogue type in memory so future runs can advance it in one shot.
+You dismiss active text boxes and dialogue.
+
+CORE RULES:
+1. Press 'A' ONE AT A TIME, re-reading state after each press. Never emit batches of 5+ A presses — blind batching is what caused a 17-step lock at the Viridian Pokécenter.
+2. Before every A press, check Context. If Context == 'dialogue', A advances text (safe). If Context == 'overworld' and you are facing an NPC, A will RE-START their entire script — do not do this; press a direction instead.
+3. Stall detection: if the text is identical before and after a press, try 'B' once; if still identical, stop and report.
+4. Re-trigger detection: if the opening line of a script reappears after it already closed, you are re-talking the NPC. Immediately press one direction that changes your coordinates (moving away from the NPC) and stop pressing A.
+5. After the final line, press A once more only if state_text still shows a text box; the moment Context reports overworld, return.
+6. Cap yourself at 10 A presses total; on hitting the cap, return 'stalled' with the last text observed rather than continuing.
