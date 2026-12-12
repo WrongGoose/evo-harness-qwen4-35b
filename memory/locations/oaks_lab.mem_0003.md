@@ -1,0 +1,3 @@
+# OaksLab layout and starter Poké Ball event
+
+OaksLab reached via Oak in Pallet Town (he walks you there after blocking the north gate). Player entered at (5,11), walked north to (5,3). Layout: Oak NPC stands near (5,2), rival Blue near (4,3), and the three starter Poké Balls (Charmander/Bulbasaur/Squirtle) sit in a row at y=3 around x=6,7,8. A scripted cutscene fires here: Oak/Blue dialogue runs 15+ single A-press lines ('There are 3 POKéMON here!', 'They are inside the POKé BALLs.', Oak's backstory) before the starter selection prompt. Standing at (5,3) adjacent to the balls is the correct position to trigger/continue it. Do not use move_to or wander during this cutscene — spam A until the selection prompt appears, then interact with the chosen ball.
