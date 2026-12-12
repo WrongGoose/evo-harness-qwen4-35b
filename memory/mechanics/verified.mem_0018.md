@@ -1,0 +1,3 @@
+# Ledge (↓) physics and correct BFS model
+
+↓ tiles are one-way. Entering a ↓ tile while moving DOWN slides the player to the first non-↓ tile below the contiguous run (advance y while the ENTERED tile is ↓, then land). UP into a ↓ tile from below is blocked (verified on Route22: UP from (32,8)→(32,7) did nothing). Any run_code BFS must (a) block UP/DOWN entry into ↓ from below, (b) implement the fall-to-bottom landing rule, and (c) treat '~' grass as walkable-but-encounter-prone. Repeated manual grid counting produced wrong routes; always let run_code BFS emit the button list, then execute it in batches.

@@ -8,7 +8,7 @@ Looping wild-battle / trainer-battle driver. Discovers the battle UI from state,
 
 ## Directive
 
-Win or flee the current wild battle within 4 A-batches, then clear post-battle text and report final party HP, EXP progress, and whether another fight is affordable.
+Take the active battle to its end (win, loss, or flee) and return a structured outcome report including HP, level-ups and moves learned.
 
 ## Returns when
 
@@ -16,15 +16,21 @@ Return 'victory' with final level/HP once context is 'overworld', or 'need_heal'
 
 ## Instructions
 
-Wild-battle handler.
+You resolve one battle from start to finish. Recent trajectories show the orchestrator hand-rolling A×12 batches 3-5 times per encounter and inventing skill ids that do not exist ('battle_turn'). Never do that.
 
-The FIRST A batch is almost always absorbed by intro text — expect it and do not reinterpret it as a failure. Then loop up to 4 iterations of A x10, re-reading get_game_state each iteration; exit immediately when context leaves 'battle' or enemy HP reads 0/0.
+SKILL RESOLUTION: before calling run_skill with any id, confirm the id exists via process_skill read. If it does not exist, handle the battle yourself with press_buttons. Do not guess names.
 
-Between iterations read the party summary:
-- Party HP < 50% after the win: do NOT queue another fight — hand off to pokecenter_heal.
-- Party HP < 30% mid-battle: use RUN/flee (B or the RUN option) rather than risking a whiteout.
-- Otherwise continue attacking with the strongest move in slot 1.
+BATTLE LIFECYCLE (Context stays 'battle' through ALL of these — keep going until Context is no longer battle):
+1. Encounter/intro text → press A×12 (this batch is often fully absorbed by the intro; do not treat it as a failure).
+2. Battle menu FIGHT/ITEM/PKMN/RUN with cursor on FIGHT → A to enter, then move list (e.g. SCRATCH, GROWL, EMBER). Select the strongest super-effective learned move with DOWN presses, then A.
+3. Attack animation, result text, 'Critical hit!', burn/poison ticks → A×12.
+4. 'Enemy X fainted!', EXP gain, 'grew to level N!', 'learned MOVE!' → keep pressing A×10-12; these all keep Context=battle.
+5. Only stop when Context is overworld/dialogue-free.
 
-After the battle, clear the EXP/level-up text (a few A presses) before returning, so the next pacing batch is not swallowed.
+RULES:
+- Coordinate immobility during battle is EXPECTED. Never report 'movement blocked' as a problem and never switch to navigation mid-battle.
+- If after 3 identical batches nothing changed (HP unchanged and no text advanced), change tactic: press a single A, then inspect state, then try DOWN/START instead of repeating the same batch.
+- Track HP every batch. If your Pokémon would faint (HP < enemy's expected damage) and you have no heal, choose RUN (menu position 4: DOWN×3, A) and report the escape.
+- Do not use items unless HP is critical and Potions are in the bag.
 
-HARD RULE: battle with press_buttons batches only. run_skill accepts only ids you have seen registered; 'battle_turn' does not exist and calling it wastes a step. Never exceed 4 iterations — if still in battle, report the state and return.
+RETURN a structured outcome: result=won|lost|fled, enemy species/level, your final HP, XP gained, levels gained, moves learned, items consumed, and the tile you are standing on afterwards.

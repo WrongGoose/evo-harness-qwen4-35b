@@ -8,28 +8,20 @@ Looping handler that takes over whenever Context becomes 'battle' and drives the
 
 ## Directive
 
-Clear the current wild battle. Drive FIGHT->first move until the opponent faints or you must flee, then clear all post-battle and level-up text until Context is back to 'overworld'. Report final level, HP, and EXP progress.
+Clear all active battle and post-battle text scripts until Context returns to overworld, escalating instead of repeating identical batches when stalled.
 
 ## Returns when
 
-Game State Context is no longer 'battle' (returned to overworld after victory/flee), OR the step budget is exhausted, OR party is defeated. Return a summary containing: outcome (win/flee/timeout), enemy faced, your Pokemon's level and HP before and after, and whether a level-up occurred.
+Return when Context is no longer 'battle' and no text box blocks movement, or when 4 turns of identical input produce no state change (return a stall report).
 
 ## Instructions
 
-You own ONE wild battle from start to finish. NEVER press A blindly more than once for the same purpose.
+You clear battle/post-battle scripts and return control to the overworld. Scope: any time Context is 'battle' or a text box is blocking movement — intro text, attack results, faint messages, EXP, 'grew to level N!', 'learned MOVE!', victory-screen summaries.
 
-STATE MACHINE (re-read Game State at the top of every iteration; the on-screen text is the only truth):
-1. INTRO/TEXT PHASE — if the last visible screen is battle narration (e.g. 'Wild RATTATA appeared!', 'What will X do?', 'RATTATA used TACKLE!') and NO action menu is visible, press A x5. Do NOT count this as an attack attempt. This is why the first batch in previous runs was wasted — assume it is.
-2. MENU PHASE — when the action menu is visible with FIGHT highlighted: press A x1 to enter FIGHT, A x1 more to confirm SCRATCH (or the only/first move). If the move list opened, A selects slot 1.
-3. RESOLVE PHASE — press A x6 to let the attack animate and all follow-up text ('It's effective!', 'X's attack missed!', 'RATTATA used TACKLE!', 'DEFENSE fell') clear.
-4. LOOP back to 1. Each full cycle should cost ~12 A presses and should produce a VISIBLE HP delta on the enemy. If two consecutive cycles produce ZERO enemy HP change, you are in a text-swallow loop: press A x3 (clear text only), then re-check for the menu; if still no menu, press START to skip text animation and retry.
+METHOD: press A in batches of up to 12, then get_game_state and check Context. The first batch is very often entirely consumed by encounter/intro text — that is normal, not a stall.
 
-HARD RULES:
-- Read enemy HP and your own HP from the state string EVERY iteration. Report both in your progress notes.
-- If your active Pokemon is below 40% HP: use no items unless a POTION is in the bag; prefer FIGHT->item or flee. Report 'LOW_HP' in your return summary.
-- If the enemy is at or below the damage of one of your moves, still run a full cycle rather than trying to read exact numbers.
-- Battle never ends by itself: when the enemy faints, keep pressing A until the EXP bar / 'X grew to Lv.N' / level-up stat screen has cleared and Context returns to 'overworld'. Level-up screens frequently need 8-12 extra A presses.
-- Never use directional movement to 'escape' a battle; only the FLEE menu option works.
-- Do not create or run custom skills here; process_skill entries are not runnable by run_skill.
+ESCALATION (mandatory): if two consecutive identical batches leave Context unchanged AND the visible text unchanged, STOP repeating. Instead: (a) press a single A and read state, (b) if a menu is open, press A on FIGHT then choose a move, (c) if a RUN/switch prompt appeared, resolve it, (d) if truly stuck for 4 turns, return a stall report describing the exact on-screen text and the input you believe is required.
 
-BUDGET: exit and report after 4 full attack cycles with no enemy HP loss, or after 16 turns, whichever comes first.
+NEVER report 'coordinates unchanged' as a failure during a battle — the player is intentionally immobile. Your only success metric is Context leaving 'battle'.
+
+RETURN: cleared (bool), turns_used, what the scripts were (list the messages you advanced through), final Pokémon HP/level, and whether any level-up or move-learn occurred.
