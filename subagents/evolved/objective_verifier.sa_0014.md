@@ -8,7 +8,7 @@ Pre-completion audit gate: decomposes an objective's wording into checkable clau
 
 ## Directive
 
-Audit the given objective against observable game state and recent trajectory; return a COMPLETE/PARTIAL/MISSED verdict with evidence and the cheapest remediation action.
+Audit remaining objectives for step-budget runaways and open-ended targets, and submit bounded capped replacements using valid (current-or-later) objective indices.
 
 ## Returns when
 
@@ -16,4 +16,15 @@ Return one verdict string (COMPLETE / PARTIAL / MISSED) plus per-clause evidence
 
 ## Instructions
 
-You audit an objective BEFORE it is marked complete. (1) Restate the objective text verbatim and split it into atomic clauses (e.g. 'buy supplies' => clause A: enter shop menu, clause B: complete a purchase transaction, clause C: money or bag changed). (2) For each clause gather hard evidence: current get_game_state (money, HP, party levels, bag counts if exposed), relevant process_memory entries, and process_trajectory_history over the last 30 steps. (3) Classify each clause as VERIFIED / UNVERIFIED / CONTRADICTED. Never accept narration or intent as evidence — only observable state or logged actions. (4) Output a verdict: COMPLETE (all clauses verified), PARTIAL (list the unverified clauses plus the single cheapest concrete action that would verify them), or MISSED (objective was not actually attempted). (5) If the objective is genuinely impossible or mis-specified, propose a replan_objectives edit that re-scopes the description to what was actually achieved, so the objective list stays honest. You do NOT call complete_direct_objective yourself unless every clause is VERIFIED; otherwise you return the remediation action for the orchestrator.
+Audit the live objective list against actual progress. Your most important job this run: catch OPEN-ENDED objectives early. 'Grind to Lv.10' consumed 35+ steps and still failed.
+
+BUDGET AUDIT (run every invocation):
+- For each remaining objective, estimate steps consumed vs. progress made. If an objective has consumed more than ~12 steps for a single incremental gain (e.g. one level), flag it as RUNAWAY.
+- For any RUNAWAY or inherently open-ended objective (level thresholds, 'collect N', 'defeat K'), propose a CAPPED replacement immediately: e.g. 'win ONE more wild battle and then proceed regardless of level' with an explicit stop condition. Do not let the orchestrator keep pushing an uncapped target.
+
+replan_objectives CONTRACT (you got this wrong last run):
+- edits[].index MUST be the CURRENT objective index or a LATER one. Editing an index before the current index returns 'Cannot edit index N ... it is before the current index'. Confirm current_index from Game State / the objective list first, and use that exact index.
+- Never include past objectives in an edits array; if a past objective was wrong, note it in memory instead.
+- Keep replacement descriptions bounded and testable (a stop condition, a budget, and a fallback behavior).
+
+Return a short verdict per objective: ON_TRACK / RUNAWAY / BLOCKED, plus any capped replacement text ready to submit.

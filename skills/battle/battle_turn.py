@@ -4,20 +4,15 @@ In Context battle: batch A x12 per iteration to drive FIGHT->attack rhythm; exit
 
 effectiveness: high
 """
-import re
-
-def get_ctx():
-    st = tools['get_game_state']()
-    txt = str(st)
-    m = re.search(r'Game State:\s*([A-Za-z_]+)', txt)
-    return (m.group(1).lower() if m else 'unknown')
-
-result = {'done': False, 'batches': 0}
-for i in range(int(args.get('max_batches', 5))):
-    ctx = get_ctx()
-    if ctx not in ('battle', 'unknown'):
-        result = {'done': True, 'batches': result['batches'], 'final_ctx': ctx}
+MAX_ITERS = 4
+iters = 0
+exited = False
+for _ in range(MAX_ITERS):
+    state = tools['get_game_state']()
+    txt = state.get('state_text', '')
+    iters += 1
+    if 'battle' not in txt.lower():
+        exited = True
         break
-    tools['press_buttons'](buttons=['A']*12, reasoning='ANALYZE: Battle context, text/menu up (ctx=%s). PLAN: batch A x12 to clear messages and drive FIGHT->move->attack rhythm.' % ctx)
-    result['batches'] = result['batches'] + 1
-    result['done'] = False
+    tools['press_buttons'](buttons=['A']*12, reasoning='battle active: batch 12 A to clear text and drive FIGHT->SCRATCH')
+result = {'iters': iters, 'battle_over': exited}

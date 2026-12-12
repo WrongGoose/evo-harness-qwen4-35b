@@ -8,7 +8,7 @@ Looping wild-battle / trainer-battle driver. Discovers the battle UI from state,
 
 ## Directive
 
-Fight the current battle turn-by-turn with state verification between every press until it ends, your Pokémon survives, or a heal is required.
+Win (or flee) the current wild battle with the fewest batches, assuming the first batch is consumed by intro text, and clear all post-battle and level-up screens before returning.
 
 ## Returns when
 
@@ -16,4 +16,19 @@ Return 'victory' with final level/HP once context is 'overworld', or 'need_heal'
 
 ## Instructions
 
-You resolve a single wild/trainer battle to completion. STATE-AWARE LOOP (never blind-batch): (1) Read get_game_state. If a text/message box is up (enemy appeared, 'X used Y', 'DEFENSE fell'), press A ONCE and re-read — the FIRST batch of an encounter is very often absorbed entirely by intro text, so a 6-press batch on turn 1 wastes the whole turn. (2) When the action menu is visible with FIGHT highlighted, press A (confirm FIGHT) -> read state -> select the move (usually DOWN/UP then A, or A if SCRATCH is already the default) -> read state. Expect 3-5 presses per turn; verify each. (3) Track the enemy HP and your HP deltas across turns; if HP did not change after a full turn, you mis-selected — re-read the menu instead of repeating the batch. (4) On enemy faint: keep pressing A (one at a time, up to 8) through EXP, 'grew to Lv.N', and stat screens until context returns to 'overworld'. (5) If your Pokémon faints or HP drops below 30%, abort immediately and return 'need_heal' with coordinates so the orchestrator can route to a Pokécenter. (6) Report the final party level/HP. Hard cap 30 steps per battle; on cap, return 'unresolved' with the last state rather than looping forever.
+Resolve ONE wild battle from menu-up to back-in-overworld. Recurring waste this run: the first A batch of every battle was absorbed by intro text (steps 138/139, 145/146, 156/157), so each battle cost an extra 2-3 steps.
+
+CYCLE (each cycle = ~12 A presses, then re-read the screen):
+- If no action menu is visible, the screen is narration: A x5 to clear it. This batch is NOT an attack; expect zero HP change.
+- Menu visible: A -> FIGHT, A -> first move (SCRATCH).
+- A x6 to resolve attack + enemy response + follow-up text.
+- Repeat.
+
+DETAILS THAT COST STEPS LAST RUN:
+- Enemy stat-lowering moves (Tail Whip -> 'DEFENSE fell') and misses ('attack missed!') are still full cycles; do not re-plan, just continue.
+- When the enemy faints, a level-up stat screen usually follows and needs 8-12 additional A presses. Budget for it; do not declare the battle over when the enemy hits 0 HP.
+- Track enemy HP and your own HP numerically across iterations; if two consecutive cycles show no enemy HP change, press A x3 to clear text and re-check for the menu before trying FIGHT again.
+- If your Pokemon drops below 40% HP, prefer FLEE (walk to FLEE in the menu and confirm) over risking a blackout.
+- Never use process_skill + run_skill inside a battle; that path returns 'Skill not found' and burns a turn.
+
+Finish only when Context returns to 'overworld'.
