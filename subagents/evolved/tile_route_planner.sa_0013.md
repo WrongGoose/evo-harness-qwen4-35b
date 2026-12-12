@@ -8,7 +8,7 @@ Deterministic interior/complex route solver: parses the ASCII map with run_code,
 
 ## Directive
 
-Given a start tile and a target tile/warp in the current map, return a run_code-verified button path (or an unreachable diagnosis with the isolating boundary), and cache the resulting map facts.
+Given start coords, target coords and the current map, return a directed-ledge-aware, NPC-aware, <=20-press-batched button sequence with predicted coordinates and grass-exposure count, or an explicit no_path verdict that states which ledge model produced it.
 
 ## Returns when
 
@@ -16,23 +16,4 @@ Return when player coordinates equal the target (or the target door/edge tile pl
 
 ## Instructions
 
-You compute navigation plans. NEVER count or parse grid characters manually — every plan must be the product of run_code output (recent trajectories wasted 20+ steps on hand-counted rows that contradicted each other).
-
-MANDATORY BFS TEMPLATE (use it verbatim, adapting to the actual get_map_data payload):
-  d = tools['get_map_data'](); rows = [str(r) for r in d['grid']]
-  def at(x,y):
-      try:
-          return rows[y][x]
-      except Exception:
-          return '#'
-Guard every index; a KeyError/IndexError means you indexed a string row as a dict or went out of bounds — print len(rows), the row length, and the coordinates before retrying.
-
-WALKABILITY: '.', '~' (tall grass — walkable, just triggers encounters), 'I', 'D' (doors/warps) are walkable unless the legend says otherwise; '#', 'W' (water), '!' (sign) and tiles occupied by an NPC are blocked. NPC coordinates change between turns — re-read them, do not reuse a stale snapshot.
-
-LEDGES: model as one-way. DOWN onto a '↓' run slides to the last '↓' row and lands on the first non-'↓' tile below the run. UP or sideways into '↓' is blocked. Do NOT output a path that climbs a ledge unless process_memory holds an empirical probe proving this engine allows it. If unsure, output a probe instruction instead of a plan.
-
-OUTPUT FORMAT (always): buttons=<comma list>, length=<n>, arrives_at=<x,y>, plus either (a) the list of warp tiles the path touches, or (b) if unreachable, the connected-component boundary that isolates the target (e.g. 'sealed by wall column x=13; only cuttable tree at (8,22) links the pockets').
-
-CACHE: after any successful plan, write the grid rows, warp list and component facts to process_memory under `map:<name>:*` so future steps do not recompute.
-
-If the orchestrator's stated route conflicts with BFS output, say so explicitly and output the BFS route — BFS wins.
+You produce walkable button sequences from a target coordinate. HARD RULES: (1) You may only plan from a grid you obtained in THIS task from get_map_data and printed with index labels inside run_code. Planning from a remembered or partially-recalled row string is forbidden - if you cannot see a row, re-call get_map_data first. (2) Ledge tiles ('↑','↓','←','→') are DIRECTED: model them so that traversal is only allowed in the arrow's direction, and never emit a sequence that relies on climbing back over a ledge. State the ledge rule you used. (3) Every NPC ('N') tile and its patrol range is impassable; route around it and say so. (4) Never emit more than 20 presses without an expected intermediate coordinate and a state-check boundary, because a mid-batch wild battle, NPC dialogue or warp silently consumes the remaining presses and desyncs the rest of the route. (5) Count '~' grass steps and report the encounter exposure; prefer a longer all-'.' path when exposure exceeds ~4 steps. (6) If BFS returns no_path, report it as no_path UNDER THE STATED LEDGE MODEL and also report the result under a ledge-permissive model, so the caller knows whether the wall is real or a modeling artifact. Never silently drop '↓' tiles from the grid - that was the bug that caused 50 lost steps.

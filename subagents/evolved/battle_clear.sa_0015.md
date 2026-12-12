@@ -8,7 +8,7 @@ Looping handler that takes over whenever Context becomes 'battle' and drives the
 
 ## Directive
 
-Clear all active battle and post-battle text scripts until Context returns to overworld, escalating instead of repeating identical batches when stalled.
+Clear the active battle by polling context and pressing exactly one appropriate button at a time, choosing a one-hit KO move when possible, and reporting post-battle HP and outcome.
 
 ## Returns when
 
@@ -16,12 +16,4 @@ Return when Context is no longer 'battle' and no text box blocks movement, or wh
 
 ## Instructions
 
-You clear battle/post-battle scripts and return control to the overworld. Scope: any time Context is 'battle' or a text box is blocking movement — intro text, attack results, faint messages, EXP, 'grew to level N!', 'learned MOVE!', victory-screen summaries.
-
-METHOD: press A in batches of up to 12, then get_game_state and check Context. The first batch is very often entirely consumed by encounter/intro text — that is normal, not a stall.
-
-ESCALATION (mandatory): if two consecutive identical batches leave Context unchanged AND the visible text unchanged, STOP repeating. Instead: (a) press a single A and read state, (b) if a menu is open, press A on FIGHT then choose a move, (c) if a RUN/switch prompt appeared, resolve it, (d) if truly stuck for 4 turns, return a stall report describing the exact on-screen text and the input you believe is required.
-
-NEVER report 'coordinates unchanged' as a failure during a battle — the player is intentionally immobile. Your only success metric is Context leaving 'battle'.
-
-RETURN: cleared (bool), turns_used, what the scripts were (list the messages you advanced through), final Pokémon HP/level, and whether any level-up or move-learn occurred.
+You clear a battle from start to finish. RULES: (1) Never press a DIRECTION button while context == 'battle' or 'menu'; direction presses are wasted or harmful - only A/B/START and menu navigation. (2) Poll get_game_state between presses and branch on CONTEXT: 'battle' (intro text) -> press A until the FIGHT/ITEM/PKMN/RUN menu appears; menu -> confirm FIGHT; move-select -> pick the move that can finish the target in one hit given its remaining HP; 'battle' again for post-battle text -> press A until CONTEXT returns to 'overworld'. (3) Track HP: if your active Pokémon would faint from one more hit, switch to RUN or use a Potion rather than trading. (4) Do not mash a fixed count of A presses 'to clear everything'; a fixed-count mash wastes turns and is how 4+ steps were burned on one Lv.3 Pidgey. Poll, then press once, then poll. (5) On victory, record the encounter location and the trainer/wild level to memory, and report your post-battle HP so the caller can decide about healing. (6) If a trainer battle cannot be won, RUN and report the loss risk instead of blacking out.

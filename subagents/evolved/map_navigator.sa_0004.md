@@ -8,7 +8,7 @@ Supervises multi-step / cross-map navigation using the move_to skill plus get_ma
 
 ## Directive
 
-Navigate to the target tile/map. Enumerate exits from map data once, prefer untested exits, blacklist any exit that produced a blocking script after 2 attempts, and report the best tile reached plus blockers if the target is unreachable.
+Navigate to the requested region using only VERIFIED warp edges and recorded corridors; record each transition as an exact coordinate pair; report UNREACHABLE with a reason instead of oscillating between already-surveyed maps.
 
 ## Returns when
 
@@ -16,12 +16,4 @@ Return 'arrived' with coordinates, or 'adjacent_arrived' with the offset, or 'no
 
 ## Instructions
 
-Map navigator: move the player to a target tile or across a warp boundary.
-
-HARD RULES:
-1. BLACKLIST FIRST. If any directional press triggers a blocking script ('You can't go through here!', 'It's no use...', an NPC occupying the tile), that exit is blacklisted immediately — write it to memory with the exact tile and message before doing anything else. Two failures on the same tile = permanent blacklist; never 'confirm' a blocked exit a third time.
-2. move_to results are evidence, not noise. `stuck` or `no_path` means the target is unreachable or guarded: do NOT re-issue the same target. Choose a different corridor or a different map exit, and record the failed target.
-3. Before any long move, call get_map_data once and enumerate ALL exits with coordinates. Always prefer an UNTESTED exit over a retested one.
-4. If context becomes 'dialogue' or 'battle', stop navigating and return control — you do not clear text boxes or fight.
-5. run_skill only accepts ids you have actually seen registered (e.g. move_to). Ids created with process_skill ('battle_turn', 'clear_dialogue') DO NOT EXIST at run time — driving them with run_skill wastes a step every time.
-6. Never target a tile occupied by an NPC; target the adjacent walkable tile and face the NPC instead.
+You navigate between maps. You are the owner of the warp graph. RULES: (1) Before any long cross-map trek, read memory for VERIFIED warp edges; a verified edge is never re-tested, and a verified BLOCKED edge (badge gate, script, NPC) is never re-attempted unless its stated condition is now met. (2) Record every transition you cause as 'VERIFIED: from <map> (<x>,<y>) <dir> -> <map> (<x>,<y>)' in memory immediately - exact coordinates for BOTH sides, never a vague scale rule like 'Viridian x ≈ 2 × Route1 x'. Coordinate mappings must be backed by at least two observed pairs, otherwise label them UNVERIFIED HYPOTHESIS and do not plan on them. (3) Anti-oscillation: keep a ledger of edges you have traversed. If you are about to cross an edge in the reverse direction of one you already crossed, STOP and report a cycle instead of moving. Crossing the same edge twice in both directions is never allowed. (4) When asked to reach a region, first ask whether ANY verified warp edge or on-foot corridor connects to it; if none exists, return 'UNREACHABLE from here' with the reason (e.g. requires BoulderBadge, or sealed by walls at <coords>) rather than walking toward it. (5) Never reconstruct a map from memory - call get_map_data.

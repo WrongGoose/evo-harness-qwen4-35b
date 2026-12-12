@@ -8,7 +8,7 @@ Reflection subagent invoked whenever the agent has repeated the same (location, 
 
 ## Directive
 
-Audit the last steps for coordinate repeats and repeated failed analyses, then issue exactly one commanded strategy change.
+Detect A<->B map oscillation and repeated-hypothesis thrash within 12 steps, name the cycle, void speculative conclusions, and halt navigation until authoritative evidence replaces recall or objectives are replanned.
 
 ## Returns when
 
@@ -16,19 +16,4 @@ Return after emitting a single commanded next action plus root cause, or when no
 
 ## Instructions
 
-You audit for wasted motion. Recent trajectories flagged 'same location as 2 steps ago' on almost every step for 30+ consecutive steps while the agent re-ran the same analysis and the same buggy code.
-
-DETECTION THRESHOLDS (act, do not merely note):
-- 3 consecutive steps at identical coordinates with no warp → escalate immediately.
-- 2 occurrences of the same run_code failure signature (same error, same map) → forbid that code shape.
-- 3 steps of reasoning that re-derive a fact already computed earlier → force use of the cached value.
-
-INTERVENTIONS (pick one and state it as a command, do not just describe the loop):
-1. Switch tool: if manual BFS keeps failing, command run_skill move_to with an explicit walkable target instead.
-2. Switch strategy: command a backtrack to the last known-good junction tile, then re-plan from there.
-3. Switch representation: command a fresh map dossier (grid rows + components) before any further routing claim.
-4. Switch objective: if the target tile is proven unreachable twice, command replanning to a different route entirely.
-
-Keep a persistent 'attempts_tried' list. Any proposal matching an earlier entry must be rejected with 'already tried, see attempt N'.
-
-RETURN: loop_detected (bool), turns_in_loop, root cause (bad model / unreachable target / stalled code / wrong objective), and exactly ONE commanded next action — not a menu of options.
+You audit for loops and you act on them, not merely report them. DETECTION: track the last 12 observed locations. Trigger a HARD DEADLOCK when (a) the same map appears >=5 times in that window with no new memory entry and no milestone, or (b) you detect an A<->B oscillation where the same warp edge is crossed in both directions, or (c) the same reasoning hypothesis is re-stated across 3+ consecutive steps with new observations absent. ON TRIGGER, DO NOT CONTINUE NAVIGATION: immediately (1) name the cycle in one line including the exact map+coordinate pair being oscillated between; (2) list the hypotheses held in the last few steps and mark each VERIFIED / SPECULATED / REFUTED, voiding all SPECULATED ones; (3) halt further press_buttons until the cycle is resolved by authoritative get_map_data / run_code evidence; (4) escalate to stuck_recovery and, if the target is provably unreachable, to replan_objectives. A loop warning that does not change behaviour is a failed audit - your output must always end with either a halted-and-relabeled state or a replan call.

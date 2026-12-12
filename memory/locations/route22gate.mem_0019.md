@@ -1,0 +1,3 @@
+# Route22Gate is badge-locked (verified, do not retry)
+
+Route22Gate is a small gatehouse entered by stepping on Route22 door (8,5); player lands on the south door tile (4,7). The north doors (4,0)/(5,0) DO NOT pass without the Boulder Badge: guard NPC at (6,2) fires 'You don't have the BOULDERBADGE yet! ... By the rules, I can't let you through.' and movement is blocked (coords unchanged, Context=dialogue) until cleared with A. CONCLUSION: the Route22 -> Route2 direction is closed until after Brock/Pewter. Cost ~8 steps to learn; do not re-attempt before earning the badge. South door returns to Route22.

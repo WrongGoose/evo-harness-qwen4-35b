@@ -1,0 +1,3 @@
+# Dump the map with run_code before committing long press batches
+
+run_code exposes get_map_data for the current map: print the tile-grid rows and run an offline BFS BEFORE pressing a 20-80 button batch. Over ~50 steps the agent hand-parsed row strings and produced four contradictory models of Viridian/Route1 (e.g. 'row 31 open at x17-18', 'x0-2 corridor reachable from main area'), which caused repeated Route22<->Viridian<->Route1 re-walking and a wasted 42-press batch that ended at (20,28) instead of (1,31). Also: run_skill move_to returned {no_path:true} here even though hand routes exist — treat no_path as 'BFS model mismatch', not proof that a target is unreachable.
