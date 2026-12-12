@@ -1,3 +1,0 @@
-# Route1 layout, warps, trainers, encounters
-
-Route1 is a tall narrow map (y=0..35, walkable corridor around x=9-11). SOUTH exit warps to PalletTown; entering from PalletTown lands you at (11,35). NORTH edge at x=10-11 (row 0 walkable) continues to Viridian City - standing at (11,0) and pressing UP fires the warp. Trainers spotted near (5,24) and (15,13), off the central corridor, so hugging x=9-11 avoids them. Tall grass triggers wild battles (Lv.3 Rattata seen, 14/14 HP, uses Tackle/Tail Whip). NOTE: run_skill move_to failed here with error "'grid'" - the skill's map build seems unavailable on this route; fall back to manual UP/DOWN presses in batches and re-read state each step.
