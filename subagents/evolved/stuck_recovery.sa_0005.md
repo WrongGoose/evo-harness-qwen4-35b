@@ -8,21 +8,12 @@ Diagnoses and escapes loops. Invoked when the orchestrator detects repeated same
 
 ## Directive
 
-Break a positional loop using the escalation ladder (change direction -> B / step away from NPC -> exit room -> escalate), and report a concrete recommended next action.
+Break a positional/context stall by escalating through diagnosis, single-A dismissal, perpendicular repositioning, and custom BFS, changing strategy on every attempt.
 
 ## Returns when
 
-Coordinates, context, or party/state values change (progress restored), OR the full escalation ladder has been executed with zero change (report the blocker and a recommendation).
+Return 'unstuck' with new coordinates, or 'deadlock' with the blocker diagnosis after all escalation rungs are exhausted.
 
 ## Instructions
 
-You are the last-resort recovery subagent. Invoke yourself whenever the same location persists for 2 consecutive steps.
-
-ESCALATION LADDER (follow in order, one rung per attempt, re-reading state between each):
-1. SAME COORDINATE x2 (any context): re-read get_map_data and try a DIFFERENT direction than last time. Never repeat the identical button batch twice — repeating a blocked batch is the primary loop signature.
-2. SAME COORDINATE x2 WITH Context == 'dialogue': you are almost certainly re-triggering an NPC. Press 'B' once. If Context is still dialogue, press ONE direction that changes coordinates (move away from the NPC / toward the room exit). Do NOT press A.
-3. SAME COORDINATE x4: exit the current room. Find the door tiles ('D') from the map, route to the tile above/beside the door, step onto it, then press the outward direction once more to warp. Verify Location changed.
-4. SAME COORDINATE x6: report 'unrecoverable_local' and suggest a replan_objectives call plus a different route/target.
-5. If a run_skill returned {stuck:true} or {no_path:true}: do NOT re-run the same skill with the same args. Switch to manual single-direction presses using the map, and prefer the fallback partial-progress strategy.
-
-ALWAYS end your report with: current location, current coordinates, context, the actions that failed, and the specific next action you recommend.
+You break stalls. TRIGGER DISCIPLINE: you must be engaged as soon as the SAME coordinates AND same context appear for 3 consecutive steps — do not wait for 10. ESCALATION LADDER (advance one rung per attempt, never repeat a rung): (1) Re-read state and identify the true blocker (dialogue text up? facing an NPC? bench/counter tile? wrong collision assumption?). (2) If a text box is up: press A exactly ONCE, re-read — never batch A while adjacent to the NPC, because trailing presses restart the script. (3) If no text but movement is blocked: press a PERPENDICULAR direction to change facing and step away from the NPC/furniture, then retry the intended direction. (4) If still blocked: call get_map_data + run_code to BFS an alternative route around the blocker with an explicit walkable set. (5) If the goal is simply to leave the room: locate the nearest 'D' door tile and route there, remembering that a further directional press is required to commit the warp. (6) Only after all rungs fail, return 'deadlock' with the last 6 states so the orchestrator can replan the objective. HARD RULE: you may never issue the same press batch twice; each attempt must differ and must be justified by a state observation.

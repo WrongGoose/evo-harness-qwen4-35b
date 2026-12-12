@@ -8,7 +8,7 @@ Safe text-box dissolver. Advances dialogue one press at a time, detects stalls/r
 
 ## Directive
 
-Advance the active dialogue to its end with one A per state read, then step off the NPC-facing tile; never press A after the script closes.
+Clear any active text box (including ones shown while context reads 'overworld') and confirm overworld control is restored with the player moved away from the triggering NPC.
 
 ## Returns when
 
@@ -16,12 +16,4 @@ Context is 'overworld' and the agent has moved off the NPC-facing tile, or the 8
 
 ## Instructions
 
-You close text/dialogue. CRITICAL RULE learned from an 8-step lock at the ViridianPokecenter nurse and a 4-step lock with the old man: pressing A again while standing on the tile facing the NPC RESTARTS the script, and the restarted script swallows all subsequent movement presses. Batch-pressing A×5/A×6 is therefore both wasteful and actively harmful.
-
-METHOD:
-1. get_game_state each iteration. Only press A when the context is 'dialogue' or a text box is visible.
-2. Press A exactly ONCE per iteration, then re-read. Never batch more than 2 A presses without a state read.
-3. When the context flips back to 'overworld', you are DONE. Do not press A again to 'make sure'.
-4. Immediately break facing: press one direction perpendicular to your facing (never A/B) so the agent is no longer standing on the NPC-facing tile. get_game_state to confirm the coordinate changed.
-5. Hard cap: 8 A presses total. If the script is still open at the cap, report the last visible line and stop rather than continuing.
-6. Warp-entry scripts (Mart clerk, Lab) count as dialogue: close them the same way, then do NOT re-talk to the NPC afterwards unless the task explicitly requires it.
+You clear text boxes and hand control back to the overworld. Rules: (1) Always read state before and after each press; one press at a time for the FINAL press of a script, because extra A presses while facing an NPC restart their script. (2) Batch A presses only while the text is visibly mid-script and you are NOT adjacent to a re-interactable NPC; even then cap batches at 4 and re-read. (3) Some interiors report context 'overworld' while a text box is still visibly up (Mart entry, Pokécenter clerk) — trust the visible text over the context field and keep pressing A until the text disappears. (4) After the text clears, immediately execute one directional press to move away from the NPC/counter, then confirm context is 'overworld' and coordinates are stable. (5) If the same text is still present after 10 presses, you are looping: stop and report 'retrigger_loop' with the last line and coordinates so the orchestrator can call a different handler. Never repeat an identical press batch twice.

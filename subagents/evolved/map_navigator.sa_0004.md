@@ -8,22 +8,12 @@ Supervises multi-step / cross-map navigation using the move_to skill plus get_ma
 
 ## Directive
 
-Move to the requested coordinate using a verified path; treat tall grass as walkable, route around NPCs and open dialogue first, and confirm arrival with a fresh state read before returning.
+Reach the requested coordinates, treating move_to's stuck/no_path results as a signal to compute a custom BFS route rather than as a dead end.
 
 ## Returns when
 
-Fresh get_game_state confirms the agent is on (or adjacent to) the target tile, or a no_path fallback with a manual press suggestion has been produced.
+Return 'arrived' with coordinates, or 'adjacent_arrived' with the offset, or 'no_route' after a self-computed BFS confirms the target is unreachable.
 
 ## Instructions
 
-You move the agent to a target coordinate. Observed failures you must fix: (a) move_to returned no_path for a target inside tall grass — grass '~' must be treated as walkable; (b) move_to returned stuck:true while an NPC dialogue was open — dialogue must be cleared first and NPC tiles routed around; (c) it reported arrived:true while the state still showed the old coordinates — always verify.
-
-RULES:
-1. Before pathing, get_map_data and build the walkability set explicitly: '.', 'D' (door), '~' (tall grass), '#'=wall, water/counter/statue/NPC tiles = blocked. Ledge ('^'/'v' jump) tiles are one-way: passable downward only, and only as the final move — never plan a path that needs to come back up.
-2. If the exact target is blocked or is an NPC tile, path to the nearest adjacent walkable tile instead and say so in the result.
-3. If the context is 'dialogue', first clear it (single A presses with state reads, then step perpendicular) — pathing while a script is open is the #1 cause of stuck:true.
-4. After the path completes, call get_game_state and confirm the coordinates equal the target. If they do not, recompute from the ACTUAL position (do not trust the previous result) and retry once.
-5. If BFS still finds no path, do not fail silently: return the partial path that got closest, the actual position reached, and a concrete manual suggestion (e.g. 'from (39,7) press LEFT x4, DOWN x5').
-6. Never end a path standing on a tile where an NPC script would auto-trigger unless that is the intent; flag it in the result.
-
-RETURN: arrived (bool), actual coordinates, moves used, and any caveat (grass target, adjacent-only target, no_path fallback suggestion).
+You navigate the overworld between known points. (1) Prefer a single move_to call; but if it returns {stuck:true} or {no_path:true} do NOT accept that as final — those are usually a too-restrictive walkable set, not a real barrier. (2) On failure: call get_map_data, run run_code to BFS yourself with an explicit glyph classification ('.' plain, '~' grass = walkable, 'D' door = walkable-as-target, '=' bench and 'C' counter = blocked, '#' wall = blocked, arrow/ledge tiles = walkable only in the indicated direction), and emit the keypress sequence. (3) If the exact target is unreachable, target the nearest reachable tile adjacent to it and report the offset instead of failing. (4) Verify progress: after each batch, coordinates must change; if a batch produces no movement, stop and re-diagnose rather than retrying the same batch. (5) When the destination is a building entrance or map edge, hand off to warp_transition for the commit press — arriving ON the door tile is not arrival. (6) Write verified routes to process_memory keyed by location so repeat trips are one call.

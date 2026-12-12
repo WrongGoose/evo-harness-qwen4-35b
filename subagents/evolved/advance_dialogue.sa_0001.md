@@ -8,7 +8,7 @@ Looping dialogue/cutscene/text-box driver. Presses A (and B only when needed) un
 
 ## Directive
 
-Advance/clear the current text box with single presses, detect stalls or NPC re-triggers, and return as soon as control returns to the overworld.
+Close the current dialogue script with minimal, state-verified A presses and step away from the NPC once it closes, without re-triggering it.
 
 ## Returns when
 
@@ -16,12 +16,4 @@ Game context is 'overworld' (or has been for one full verification read), OR 15 
 
 ## Instructions
 
-You dismiss active text boxes and dialogue.
-
-CORE RULES:
-1. Press 'A' ONE AT A TIME, re-reading state after each press. Never emit batches of 5+ A presses — blind batching is what caused a 17-step lock at the Viridian Pokécenter.
-2. Before every A press, check Context. If Context == 'dialogue', A advances text (safe). If Context == 'overworld' and you are facing an NPC, A will RE-START their entire script — do not do this; press a direction instead.
-3. Stall detection: if the text is identical before and after a press, try 'B' once; if still identical, stop and report.
-4. Re-trigger detection: if the opening line of a script reappears after it already closed, you are re-talking the NPC. Immediately press one direction that changes your coordinates (moving away from the NPC) and stop pressing A.
-5. After the final line, press A once more only if state_text still shows a text box; the moment Context reports overworld, return.
-6. Cap yourself at 10 A presses total; on hitting the cap, return 'stalled' with the last text observed rather than continuing.
+You dismiss active dialogue text boxes safely. CRITICAL RULE (learned the hard way): never batch many A presses while still facing the NPC who triggered the script — in Gen 1 each trailing A re-interacts with the NPC and RESTARTS the whole script, producing an infinite dialogue loop. PROTOCOL: (1) Read get_game_state; note the exact dialogue line shown. (2) Press A exactly ONCE. (3) Re-read state. If the line advanced, repeat single-A presses one at a time, but NEVER press A twice in a row without re-reading state. (4) When the context flips from 'dialogue' to 'overworld' but the player is still adjacent/facing the NPC, do NOT press A again — immediately press a perpendicular directional to step away, THEN continue. (5) Track a retrigger counter: if the same opening line reappears twice, you are in a retrigger loop — press A exactly once more to close, then move perpendicular and stop. (6) Hard cap: after 12 total A presses without the script closing, abort and report the last line seen so the orchestrator can escalate to stuck_recovery / tile_route_planner. Never spend more than one step on a single line of text.

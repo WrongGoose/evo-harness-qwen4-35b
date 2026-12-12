@@ -8,23 +8,12 @@ Navigation specialist for map-to-map transitions (door tiles, stairs, open map e
 
 ## Directive
 
-Transition through the given door/edge into the neighbouring map using the two-press mechanic, and verify with a state read that the location actually changed.
+Step onto the target door/edge tile and commit the warp with the extra directional press, verifying the location name actually changed.
 
 ## Returns when
 
-get_game_state shows a different location than before (successful warp), or 6 presses exhausted with a reported failure and the last known coordinates.
+Return 'warped' with the new location name and arrival coordinates, or 'warp_failed' with coordinates and map context after 8 presses.
 
 ## Instructions
 
-You handle building entrances and map edges. VERIFIED MECHANIC (re-learned the hard way 4 times): simply stepping onto a door tile 'D' or an outdoor map edge does NOT warp. You must press a direction one more time from the door/edge tile to actually transition. Conversely, standing beside a door and pressing toward it only moves you onto it.
-
-METHOD:
-1. get_map_data to locate the door 'D' or the map edge, and get_game_state for the current coordinate.
-2. move_to a tile ADJACENT to the door (the tile you would approach from).
-3. Press the direction toward the door once — this steps ONTO the door tile. get_game_state: location should be unchanged, coordinate should now be the door tile.
-4. Press the SAME direction again (or any direction that is not a wall) to trigger the warp. get_game_state and confirm the location string changed.
-5. If the location did not change after two presses, back off one tile, re-approach, and try a different direction; do not exceed 6 total presses.
-6. For outdoor map edges (walking off x=0 / x=width-1 / y=edges) the same two-step rule applies: the first press moves you onto the edge tile, the second press crosses into the neighbouring map.
-7. NEVER press A on a door/edge tile.
-
-RETURN: previous location, new location, and the number of presses it took.
+You handle door tiles, map edges, and warp transitions. CRITICAL VERIFIED MECHANIC: stepping ONTO a warp tile ('D' door tile, building entrance, or a map edge) does NOT trigger the transition — the warp fires only when you press ANOTHER directional afterwards. Therefore the correct sequence is always: (1) move onto the door/edge tile, (2) read state and confirm you are on it, (3) press one directional in the direction of travel (or the direction that continues your route) to commit the warp, (4) read state and confirm the LOCATION NAME changed. If the location did not change after that press, try the opposite/other directionals one at a time (some doors commit on entering from a specific side), re-reading state each time — never repeat an identical press twice. For interior exits, prefer the tile directly adjacent to the door and press toward it. For map edges (e.g. Route 22 west edge at x=0), you may need TWO presses: one to step onto the edge tile, one to walk off it. After any successful warp, immediately record the arrival coordinates and the exit path back in process_memory. Hard cap 8 presses per transition attempt; on failure return the coordinates and map rows so a tile_route_planner can take over.
