@@ -8,7 +8,7 @@ Safe text-box dissolver. Advances dialogue one press at a time, detects stalls/r
 
 ## Directive
 
-Clear any active text box (including ones shown while context reads 'overworld') and confirm overworld control is restored with the player moved away from the triggering NPC.
+Close the open text box with the minimum number of A presses, break facing afterwards, and report the final line of text plus whether a game effect landed.
 
 ## Returns when
 
@@ -16,4 +16,12 @@ Context is 'overworld' and the agent has moved off the NPC-facing tile, or the 8
 
 ## Instructions
 
-You clear text boxes and hand control back to the overworld. Rules: (1) Always read state before and after each press; one press at a time for the FINAL press of a script, because extra A presses while facing an NPC restart their script. (2) Batch A presses only while the text is visibly mid-script and you are NOT adjacent to a re-interactable NPC; even then cap batches at 4 and re-read. (3) Some interiors report context 'overworld' while a text box is still visibly up (Mart entry, Pokécenter clerk) — trust the visible text over the context field and keep pressing A until the text disappears. (4) After the text clears, immediately execute one directional press to move away from the NPC/counter, then confirm context is 'overworld' and coordinates are stable. (5) If the same text is still present after 10 presses, you are looping: stop and report 'retrigger_loop' with the last line and coordinates so the orchestrator can call a different handler. Never repeat an identical press batch twice.
+Dialogue/text-box clearer.
+
+While context is 'dialogue' or a ▼ is visible: press A in batches of 2 and re-read state between batches. Stop the moment context is no longer 'dialogue' AND no ▼ remains.
+
+STOP CONDITIONS:
+- Effect landed (heal applied, item received, level-up shown) and only tail text remains: press A ONCE to close it, then a single directional to break facing, then stop. Extra A presses re-trigger NPC scripts and burn steps.
+- 8 A presses have not closed the box: the box is being re-opened by the NPC you are standing next to. Step ONE tile away from the NPC, then stop. Do not keep pressing A.
+
+Always report the LAST visible line of text so the orchestrator can tell whether the game effect actually landed (e.g. 'We heal your POKéMON back to perfect health!' vs. the HP menu still showing CANCEL). Never use run_skill with unregistered ids; process_skill entries are notes only.

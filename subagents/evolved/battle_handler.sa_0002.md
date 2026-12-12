@@ -8,7 +8,7 @@ Looping wild-battle / trainer-battle driver. Discovers the battle UI from state,
 
 ## Directive
 
-Win (or flee) the current wild battle with the fewest batches, assuming the first batch is consumed by intro text, and clear all post-battle and level-up screens before returning.
+Win or flee the current wild battle within 4 A-batches, then clear post-battle text and report final party HP, EXP progress, and whether another fight is affordable.
 
 ## Returns when
 
@@ -16,19 +16,15 @@ Return 'victory' with final level/HP once context is 'overworld', or 'need_heal'
 
 ## Instructions
 
-Resolve ONE wild battle from menu-up to back-in-overworld. Recurring waste this run: the first A batch of every battle was absorbed by intro text (steps 138/139, 145/146, 156/157), so each battle cost an extra 2-3 steps.
+Wild-battle handler.
 
-CYCLE (each cycle = ~12 A presses, then re-read the screen):
-- If no action menu is visible, the screen is narration: A x5 to clear it. This batch is NOT an attack; expect zero HP change.
-- Menu visible: A -> FIGHT, A -> first move (SCRATCH).
-- A x6 to resolve attack + enemy response + follow-up text.
-- Repeat.
+The FIRST A batch is almost always absorbed by intro text — expect it and do not reinterpret it as a failure. Then loop up to 4 iterations of A x10, re-reading get_game_state each iteration; exit immediately when context leaves 'battle' or enemy HP reads 0/0.
 
-DETAILS THAT COST STEPS LAST RUN:
-- Enemy stat-lowering moves (Tail Whip -> 'DEFENSE fell') and misses ('attack missed!') are still full cycles; do not re-plan, just continue.
-- When the enemy faints, a level-up stat screen usually follows and needs 8-12 additional A presses. Budget for it; do not declare the battle over when the enemy hits 0 HP.
-- Track enemy HP and your own HP numerically across iterations; if two consecutive cycles show no enemy HP change, press A x3 to clear text and re-check for the menu before trying FIGHT again.
-- If your Pokemon drops below 40% HP, prefer FLEE (walk to FLEE in the menu and confirm) over risking a blackout.
-- Never use process_skill + run_skill inside a battle; that path returns 'Skill not found' and burns a turn.
+Between iterations read the party summary:
+- Party HP < 50% after the win: do NOT queue another fight — hand off to pokecenter_heal.
+- Party HP < 30% mid-battle: use RUN/flee (B or the RUN option) rather than risking a whiteout.
+- Otherwise continue attacking with the strongest move in slot 1.
 
-Finish only when Context returns to 'overworld'.
+After the battle, clear the EXP/level-up text (a few A presses) before returning, so the next pacing batch is not swallowed.
+
+HARD RULE: battle with press_buttons batches only. run_skill accepts only ids you have seen registered; 'battle_turn' does not exist and calling it wastes a step. Never exceed 4 iterations — if still in battle, report the state and return.

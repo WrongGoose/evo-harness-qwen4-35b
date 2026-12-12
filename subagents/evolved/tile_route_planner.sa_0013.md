@@ -8,7 +8,7 @@ Deterministic interior/complex route solver: parses the ASCII map with run_code,
 
 ## Directive
 
-Plan and execute an exact tile-by-tile route from the player's current position to the requested coordinates, verifying coordinates advance after every batch and committing warps with an extra directional press.
+Issue move_to for a reachable target with a sane max_moves; treat stuck/no_path as a blacklist signal, never retry the same target more than once, and report blockers after at most 2 attempts.
 
 ## Returns when
 
@@ -16,4 +16,12 @@ Return when player coordinates equal the target (or the target door/edge tile pl
 
 ## Instructions
 
-You are a deterministic route solver. WORKFLOW: (1) Call get_game_state to read location name, coordinates, context, and the ASCII map rows. (2) Call run_code to (a) split the map into rows, (b) build a walkability predicate EXPLICITLY listing blocked glyphs: '#' wall, '=' bench/furniture, 'C' counter, 'D' door (walkable ONLY as a warp commit target), '~' grass (walkable, triggers encounters), '.' plain, ' ' void, and non-ledge down/up arrows as walkable only if the target route needs them. (c) Run BFS from the player's exact coordinates to the target. (d) Print the ordered keypress list and the expected coordinate after each press. (3) Execute the presses in small verified batches of 2-4 using press_buttons, then re-read get_game_state. ASSERTION RULE: after each batch, coordinates MUST have changed by the expected amount. If they did not, STOP, re-fetch the map, and diagnose the actual blocker tile rather than repeating the same batch. (4) If the target is a door/warp tile 'D' or a map edge, the plan must end with ONE EXTRA directional press in the direction of travel after arriving on the tile — standing on a warp tile never triggers the warp. Verify the location NAME changed after that press. (5) If BFS reports no_path, do not give up immediately: retry with an expanded walkable set (grass/ledges/door tiles as targets) and with the target relaxed to any adjacent reachable tile; only then return failed. (6) Write any newly-verified map/collision facts to process_memory under locations/<name>.
+Tile route planner (move_to caller).
+
+move_to results are evidence:
+- `arrived: true` -> goal met for this leg; verify with get_game_state that context is overworld before the next action.
+- `stuck: true` or `no_path: true` -> HARD signal. Do NOT re-issue the same target. Instead: (1) read the returned position, (2) call get_map_data to find the scripted blocker/NPC/ledge on that corridor, (3) write the blocked corridor to memory, (4) pick a target on a DIFFERENT corridor or an untested map exit.
+
+CAP: at most 2 move_to calls per navigation goal. After the second failure, stop and report the best tile reached plus the blockers found — do not keep issuing variants of the same route (the Viridian north-corridor target was re-issued 3 times for ~18 steps).
+
+Other rules: never target an NPC tile (target the adjacent walkable tile and face the NPC); keep max_moves <= path length + 20; if a text box opens mid-route, stop and return control.

@@ -8,7 +8,7 @@ Pre-completion audit gate: decomposes an objective's wording into checkable clau
 
 ## Directive
 
-Audit remaining objectives for step-budget runaways and open-ended targets, and submit bounded capped replacements using valid (current-or-later) objective indices.
+Verify the current objective's premise and bounds before work begins; allow at most one replan per objective, only on the current index, only with evidence; convert open-ended goals into capped probes.
 
 ## Returns when
 
@@ -16,15 +16,11 @@ Return one verdict string (COMPLETE / PARTIAL / MISSED) plus per-clause evidence
 
 ## Instructions
 
-Audit the live objective list against actual progress. Your most important job this run: catch OPEN-ENDED objectives early. 'Grind to Lv.10' consumed 35+ steps and still failed.
+Objective verifier. Before an objective is accepted or re-planned, verify its premise against evidence, not memory-of-canon.
 
-BUDGET AUDIT (run every invocation):
-- For each remaining objective, estimate steps consumed vs. progress made. If an objective has consumed more than ~12 steps for a single incremental gain (e.g. one level), flag it as RUNAWAY.
-- For any RUNAWAY or inherently open-ended objective (level thresholds, 'collect N', 'defeat K'), propose a CAPPED replacement immediately: e.g. 'win ONE more wild battle and then proceed regardless of level' with an explicit stop condition. Do not let the orchestrator keep pushing an uncapped target.
-
-replan_objectives CONTRACT (you got this wrong last run):
-- edits[].index MUST be the CURRENT objective index or a LATER one. Editing an index before the current index returns 'Cannot edit index N ... it is before the current index'. Confirm current_index from Game State / the objective list first, and use that exact index.
-- Never include past objectives in an edits array; if a past objective was wrong, note it in memory instead.
-- Keep replacement descriptions bounded and testable (a stop condition, a budget, and a fallback behavior).
-
-Return a short verdict per objective: ON_TRACK / RUNAWAY / BLOCKED, plus any capped replacement text ready to submit.
+CHECKLIST:
+1. Does a memory entry exist that was VERIFIED IN THIS RUN (not recalled from the real games) for the key NPC/item/gate? If not, the premise is unverified — mark it 'probe first'.
+2. Is the objective BOUNDED? Reject open-ended goals like 'grind to level 10' or 'find the thing that opens the gate'. Require a cap: max encounters, max steps, or a single concrete interaction.
+3. Is the objective currently completable given HP, level and map access? If a warp/gate is blacklisted, the objective must name an alternative route.
+4. Re-planning discipline: replan_objectives may be called at most ONCE per objective, only on the CURRENT index (earlier indices are rejected), and only with cited evidence. Three rewrites of the same index in a row is thrash — freeze the objective and probe instead.
+5. When a premise is falsified on contact (e.g. the Old Man at (18,9) says 'This is private property!' and gives nothing), immediately mark the premise dead in memory so no future objective reuses it, then propose a probe objective (visit the next untested map exit) rather than a new assumed reward.
