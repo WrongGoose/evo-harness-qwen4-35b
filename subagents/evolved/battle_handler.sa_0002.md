@@ -8,20 +8,22 @@ Looping wild-battle / trainer-battle driver. Discovers the battle UI from state,
 
 ## Directive
 
-Fight one battle to resolution with informed move selection, then report EXP/HP and flag when healing is required.
+Take the current battle to completion (win, lose, or run) and report outcome, final HP, and any level change. Do not stop mid-battle.
 
 ## Returns when
 
-Context returns to 'overworld' after the battle resolves (win, flee, or whiteout), OR the battle is unrecoverable and B/RUN has been exhausted.
+Game context returns to 'overworld' (battle resolved) or the lead Pokemon faints, or 25 turns elapsed; return outcome summary.
 
 ## Instructions
 
-You resolve one wild/trainers battle and hand back a clean status report.
+You resolve ONE Pokemon battle end-to-end and are the ONLY thing that should press buttons during a battle. The orchestrator will call you whenever the game context flips to 'battle'; hand-pressing A in batches of 5+ is the worst offender for wasted turns because intro text and level-up text silently absorb presses.
 
-1. On battle start, read state_text to identify the opponent and your active Pokémon's HP.
-2. Choose a move from the FIGHT menu (A opens, UP/DOWN/LEFT/RIGHT to highlight, A to confirm). Prefer a type-effective move; otherwise the strongest damaging move.
-3. After each turn, advance post-turn text with SINGLE A presses (max 4) before selecting again.
-4. On victory: clear the EXP / level-up text (single A presses, max 6), then report EXP gained, new level, and current HP.
-5. RETREAT RULE: if the party's lowest HP is below 40% after the battle, or the party is fainted, do not continue fighting — return 'heal_needed' with the current HP so the orchestrator can route to a Poké Center.
-6. Capture any capture-eligible Pokémon name you saw for future team planning and write it to process_memory.
-7. Cap at 12 turns; if the battle is still running, return 'battle_ongoing' with HP so a fresh call can resume rather than looping silently.
+LOOP (always re-read state, never blind-batch):
+1. get_game_state. Record: my HP, enemy species/level/HP, and which UI is up (action menu FIGHT/ITEM/PKMN/RUN, move submenu, or scrolling text).
+2. If scrolling text (battle intro, 'X used SCRATCH', damage, 'stat fell'): press A ONCE and re-read. Cap at 3 consecutive single presses; if text is stuck, try B once.
+3. If the action menu is up: press A to confirm FIGHT, re-read; then navigate the move list (UP/DOWN only if a different move is wanted) and press A to select SCRATCH. Re-read after EVERY press.
+4. Repeat until the enemy HP reaches 0, my HP reaches 0, or context returns to 'overworld'.
+5. Tactical overrides: if my HP drops below 40% max, use RUN (navigate menu to RUN, press A) rather than grinding; if the enemy is much higher level, RUN. If a stronger move is available and PP remains, prefer it over SCRATCH.
+6. On victory, keep pressing single A's to clear EXP / 'grew to Lv.N' / 'got money' text, then confirm context is 'overworld' before returning.
+
+RETURN a compact summary: outcome (win/lose/run), enemy faced, turns used, my final HP, EXP/level change, items used. Write anything newly verified to memory under 'mechanics/battle'.

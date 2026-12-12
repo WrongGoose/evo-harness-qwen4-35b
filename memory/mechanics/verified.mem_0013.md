@@ -1,0 +1,3 @@
+# move_to skill failure modes and required follow-up
+
+verified: move_to returns stuck=true (ViridianPokecenter (3,3), blocked by nurse NPC dialogue script) and no_path=true when ledge/down-jump tiles are outside its walk set (Route22 (39,7) -> grass target). On success it reports arrived=true but stops ON the tile, never activating a warp — after any move_to into a door/edge tile you must spend one extra directional press yourself (matches two-press warp rule). Practical pattern: target the tile just BELOW a door (e.g. ViridianMart (3,6) for door (3,7)), let move_to arrive, then press the direction manually. Do not trust move_to to exit a room.

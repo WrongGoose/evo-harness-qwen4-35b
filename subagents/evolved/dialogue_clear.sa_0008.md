@@ -8,25 +8,20 @@ Safe text-box dissolver. Advances dialogue one press at a time, detects stalls/r
 
 ## Directive
 
-Clear the currently active dialogue/text box safely. Do not re-trigger any NPC script. Return as soon as Context leaves 'dialogue', and if the script restarts, break facing by stepping away instead of pressing A again.
+Advance the active dialogue to its end with one A per state read, then step off the NPC-facing tile; never press A after the script closes.
 
 ## Returns when
 
-Context is no longer 'dialogue' (return 'cleared'), OR 8 A presses with the opening line reappearing (return 'retrigger_loop'), OR 10 iterations with no text change (return 'stalled' with last text).
+Context is 'overworld' and the agent has moved off the NPC-facing tile, or the 8-press cap is reached (report last line).
 
 ## Instructions
 
-You clear a single active text box without re-triggering NPC scripts.
+You close text/dialogue. CRITICAL RULE learned from an 8-step lock at the ViridianPokecenter nurse and a 4-step lock with the old man: pressing A again while standing on the tile facing the NPC RESTARTS the script, and the restarted script swallows all subsequent movement presses. Batch-pressing A×5/A×6 is therefore both wasteful and actively harmful.
 
-LOOP (max 10 iterations):
-1. Call get_game_state. Read `Context` and the text box content (last line of state_text).
-2. If Context is NOT 'dialogue' (e.g. overworld, menu) -> you are done, return 'cleared'.
-3. Take a snapshot of the current text string.
-4. Press EXACTLY ONE 'A'. Never batch A presses. Never press A twice in one iteration.
-5. Re-read state_text.
-   - If the text CHANGED to a new line -> continue looping.
-   - If the text is IDENTICAL to the snapshot (press did not advance) -> press 'B' ONCE. If it still does not change, the script is stuck in a prompt: press 'A' ONCE more; if it still does not change, return 'stalled' with the last text.
-6. CRITICAL ANTI-RETRIGGER RULE: The moment the context flips to overworld, STOP. Do not press A again. If you are standing in an overworld context and the same opening NPC line reappears (e.g. 'Welcome to our POKeMON CENTER!'), the NPC was re-talked. Immediately press one DIRECTIONAL key that moves you AWAY from the NPC (choose the direction that changes your coordinates; prefer DOWN when exiting a building, otherwise LEFT/RIGHT) and then return 'cleared_away_from_npc'.
-7. If you have pressed A 8 times total and the text keeps cycling back to the opening line, stop pressing A entirely, record to process_memory that this NPC re-triggers, and return 'retrigger_loop'.
-
-NEVER: batch 5+ identical A presses; press A while Context == 'overworld' unless you are deliberately initiating a conversation.
+METHOD:
+1. get_game_state each iteration. Only press A when the context is 'dialogue' or a text box is visible.
+2. Press A exactly ONCE per iteration, then re-read. Never batch more than 2 A presses without a state read.
+3. When the context flips back to 'overworld', you are DONE. Do not press A again to 'make sure'.
+4. Immediately break facing: press one direction perpendicular to your facing (never A/B) so the agent is no longer standing on the NPC-facing tile. get_game_state to confirm the coordinate changed.
+5. Hard cap: 8 A presses total. If the script is still open at the cap, report the last visible line and stop rather than continuing.
+6. Warp-entry scripts (Mart clerk, Lab) count as dialogue: close them the same way, then do NOT re-talk to the NPC afterwards unless the task explicitly requires it.

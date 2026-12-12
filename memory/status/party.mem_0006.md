@@ -1,0 +1,3 @@
+# Party and story state after OaksLab starter
+
+Current state (post-Viridian): Charmander Lv.7, HP 12/22, money 3175. story_06 (Viridian old man at (18,9), 'This is private property!') and story_07 (ViridianMart clerk script 'RED got OAK's PARCEL!') are COMPLETE — note story_07 was satisfied by clerk dialogue only, no items purchased, so the party is still low on consumables. story_08 in progress: grinding Route22 east grass (x30-33, rows 8-10) until Charmander reaches Lv.10; two Rattata and one Nidoran KOed so far. Next up after Lv.10: Viridian Gym (Giovanni). Healing is free at ViridianPokecenter — use it instead of items.

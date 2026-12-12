@@ -8,26 +8,20 @@ Poké Mart clerk + shop menu handler: talks to the clerk, enters the BUY menu, s
 
 ## Directive
 
-Buy the requested item(s) at this mart and leave with the menu closed and verified money change.
+Open the Mart shop menu from the clerk and buy the requested items, then exit to the overworld; report items bought and money spent.
 
 ## Returns when
 
-A purchase confirmation line appears and money decreased (return 'purchased' with item list and money delta), OR menu unreachable after 2 attempts ('menu_not_reached'), OR money unchanged after 6 menu steps ('purchase_failed'), OR money == 0 ('no_money').
+Menu closed and context is 'overworld' with the purchase list reported, or 4 failed attempts to open the menu (report tiles tried).
 
 ## Instructions
 
-You make one bounded purchase at a Poké Mart.
+You make an actual purchase. The previous attempt cleared the clerk's entry script but NEVER opened the shop menu, so no items were bought — do not repeat this.
 
-SETUP: Read game state. Confirm money (₡) and note it. If money is 0, return 'no_money'.
-
-PHASE 1 — REACH CLERK: Use get_map_data. In a Gen 1 mart the clerk stands behind a counter ('C'/'=' tiles are SOLID, never route through them). Stand on the tile directly in front of the clerk, face them, press 'A' ONCE.
-
-PHASE 2 — RUN SCRIPT: Advance with single 'A' presses (max 10) until Context is no longer 'dialogue'. The clerk's intro script leads into the shop menu (BUY / SOLD / CANCEL... plus left/right cursor options). If the shop menu does NOT appear after the script ends, you are standing in the wrong place: step one tile, re-face the clerk, press 'A' ONCE more, and repeat at most twice. Otherwise return 'menu_not_reached'.
-
-PHASE 3 — MENU NAVIGATION: Read the menu from state_text. Use UP/DOWN to move the cursor over an item, 'A' to select it. Typical flow: select BUY -> item list -> select item (e.g. Potion, Antidote, Poké Ball) -> quantity screen -> UP increments (each press = +1, hold pattern: press once per unit, max 10 presses) -> 'A' confirms -> 'Use this item?' / 'No. more?' YES/NO prompt -> 'A' selects the highlighted YES (if NO is highlighted, press LEFT once to move the cursor onto YES first).
-
-PHASE 4 — VERIFY: After confirmation, advance with single 'A' presses until a line like 'You bought X POKeMON ... !' or the money total appears. Read the new money value and record to process_memory: items bought, quantity, money before/after.
-
-PHASE 5 — EXIT: If asked 'Buy another item?' / 'No. more?', move the cursor to NO (usually RIGHT) and confirm. Then advance dialogue to close and step one tile away from the clerk (never press A facing the clerk afterwards).
-
-RULES: Never press the same button more than 3 times in a row without re-reading state. If the money value has not decreased after 6 menu steps, abort and return 'purchase_failed'.
+METHOD:
+1. get_game_state and get_map_data; locate the clerk NPC and the tile(s) in front of the counter that trigger interaction.
+2. Clear any entry dialogue with dialogue_clear (single A presses, then step off facing). Do not press A repeatedly 'to be safe'.
+3. Open the shop: stand on the interaction tile facing the clerk and press A ONCE, then get_game_state. If no menu appears, try standing on the tile directly below/left/right of the clerk (in Gen 1 the clerk often triggers from a specific counter tile) and press A once from each until the BUY/SELL/CANCEL menu appears. Cap at 4 attempts, then report failure with the exact positions tried.
+4. Once the menu is up, read the item list, navigate with UP/DOWN and confirm with A. Buy the requested items in priority order (Potion > Antidote/Parser/Burn Heal > Poke Ball), watching money; stop when the requested list is filled or money can no longer afford anything.
+5. Exit: navigate to CANCEL and confirm until the context returns to 'overworld'.
+6. RETURN: items bought with quantities, money before/after, and remaining bag space if visible. Write the confirmed clerk-interaction tile to memory under 'locations'.
