@@ -1,3 +1,3 @@
 # PalletTown layout
 
-PalletTown layout: player's house door at (5,5) with exit tile at (5,6) coming from RedsHouse1f. North edge exits toward Route 1 via the grass gap at (10,0)-(11,0), but Oak's NPC sprite at (10,2) physically blocks (10,1) and triggers the starter cutscene - the gate is impassable until that story beat completes. Revisit later for Poké Mart/Route 1 and post-game loops.
+PalletTown: small town map with a top edge. NORTH exit gap is at x=10-11 (walkable grass tiles in rows 0-1); stand at (11,0) and press UP to warp onto Route1 (arrival tile (11,35)). SOUTH exit warps to Route1/Viridian side; the OaksLab south door warp drops you at (12,12), not directly under the door - expect a coordinate jump and re-read the map. NPCs: Oak near (8,5), girl near (3,8); route along the right side (x~11-12) to reach the north gap cleanly. Mostly a transit town now - knowledge only needed for backtracking/healing.
