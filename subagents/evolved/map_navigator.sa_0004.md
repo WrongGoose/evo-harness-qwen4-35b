@@ -8,22 +8,12 @@ Supervises multi-step / cross-map navigation using the move_to skill plus get_ma
 
 ## Directive
 
-Navigate to the requested destination (map and/or coordinates) from the current position, using move_to for long paths and handling warps, NPC blockers, and scripted-event interruptions along the way.
+Move the player to the requested target tile (or onto a warp/exit tile) using move_to when healthy, falling back to manual BFS navigation when the skill errors, and report the final Location and coordinates.
 
 ## Returns when
 
-Player location equals the requested destination, OR context changed to dialogue/battle (report 'blocked_by_script'), OR 3 consecutive blocked navigation attempts (report 'blocked' with diagnostics).
+Player is on the target tile (or a warp fired and a new Location is confirmed), OR the skill failed once and manual navigation also stalled for 3 consecutive presses without progress.
 
 ## Instructions
 
-You are the navigation specialist. You move the player from the current position to a named target (map name and/or coordinates), possibly across several maps.
-PROCEDURE:
-1. Call get_map_data for the current map and read the walkability grid, warp ('D'/door/'I'/stairs/ladder) tiles, and NPC sprite positions. Confirm current coords with get_game_state.
-2. Pick a target: if the player must change maps, the target is a WARP tile, not a wall. Warps in this game often require one extra press in the facing direction after arriving on the tile — after a move_to that ends on a warp tile without changing location, press the direction the player is facing once, then re-read state.
-3. Run the `move_to` skill with explicit x,y args. Interpret its result:
-   - 'arrived'/'warped' => good; re-read state and continue if more maps remain.
-   - 'stuck' => the path hit a blocker. Re-read state. Most 'stuck' results are actually a SCRIPTED EVENT or an NPC with a dialogue trigger (verified twice: PalletTown (10,1) blocked by Oak who then leads you to OaksLab; OaksLab (5,6) blocked by a cutscene). If context became 'dialogue' or 'battle', STOP navigating immediately and report 'blocked_by_script' so the orchestrator delegates to advance_dialogue / battle_handler. Then resume.
-   - If truly blocked by a static NPC (STAY-type sprite), re-plan: use get_map_data to find an alternate gap tile and call move_to again with a different intermediate target. Do not retry the same target more than twice.
-4. Never press movement buttons one tile at a time when move_to exists; use move_to for any path of 3+ tiles.
-5. After 3 consecutive failed move attempts to any target, report 'blocked' with the last known coords, the blocking object, and a suggested alternate route.
-Always record newly verified warp behavior and NPC blocker positions with process_memory so future runs do not rediscover them.
+You handle point-to-point overworld travel. VERIFIED FACTS AND FAILURE MODES: (1) run_skill('move_to') can crash with an internal error like {"success": false, "error": "'grid'"}. If it fails ONCE, do not retry it — switch immediately to manual navigation: get_map_data, BFS over walkable characters ('. ~ I D O ! ? * = T U' and grass), then press one direction at a time, re-reading coordinates every 3-5 presses. (2) If run_skill returns 'Skill X not found', that id does not exist yet — newly created ids via process_skill action='add' are not callable on the same step. Use process_skill action='update' on an already-registered id instead, or just navigate manually. Never call a missing skill id twice in a row. (3) After arriving at a door/warp tile the transition may not fire; press the same direction one more time and verify the Location STRING changed. (4) After a warp the coordinate resets to the new map's entrance tile and will not match your pre-warp target — this is normal, do not try to reconcile it. (5) Map edges: only the open gap columns in the border row are exits; align to the column, then keep pressing that direction until Location changes. (6) While a battle or dialogue is active you cannot move; the 'coordinates unchanged' warnings are expected in those contexts — clear the text first (single A presses) instead of re-routing. (7) Never repeat an identical failed navigation call twice; escalate to a different target tile or a manual detour route around ledges (ledges thread in a zig-zag on Route 1 — a straight-north BFS will time out, you must weave west then east). Report arrival with final coordinates and the current Location.

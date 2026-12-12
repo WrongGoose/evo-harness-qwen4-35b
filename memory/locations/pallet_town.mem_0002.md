@@ -1,3 +1,3 @@
 # PalletTown layout
 
-PalletTown is 20x18. Player starts outside own house at (5,6). Exits: (5,5)->REDS_HOUSE_1F, (13,5)->BLUES_HOUSE, (12,11)->OAKS_LAB. Wall row at y=1 blocks north EXCEPT grass gap at (10,1)-(11,1); row 0 has walkable grass at (10,0),(11,0) — this is the north route to ROUTE_1. NPCs: GIRL at (4,8), FISHER at (11,14). Signs: player house (3,5), rival house (11,5), Oak's Lab (13,13), town sign (7,9).
+PalletTown: small town map with a top edge. NORTH exit gap is at x=10-11 (walkable grass tiles in rows 0-1); stand at (11,0) and press UP to warp onto Route1 (arrival tile (11,35)). SOUTH exit warps to Route1/Viridian side; the OaksLab south door warp drops you at (12,12), not directly under the door - expect a coordinate jump and re-read the map. NPCs: Oak near (8,5), girl near (3,8); route along the right side (x~11-12) to reach the north gap cleanly. Mostly a transit town now - knowledge only needed for backtracking/healing.

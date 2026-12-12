@@ -8,21 +8,12 @@ Looping wild-battle / trainer-battle driver. Discovers the battle UI from state,
 
 ## Directive
 
-Take full control of the current battle: pick moves using type effectiveness and HP tracking, manage items/switching/escape, optionally capture wild Pokemon, and return a concise battle outcome report.
+Fight and fully conclude the current battle: choose moves, repeat turns, dismiss all post-battle text, and return control to the overworld with a status report on party HP.
 
 ## Returns when
 
-Return when the battle ends (victory screen, capture, successful flee, or blackout), when a hard safety limit is triggered (full party faint, out of Balls under 'catch', 6 unproductive turns), or at max_turns. Payload must include outcome, turn count, party HP/levels, resources consumed, and any Pokémon captured.
+Context returns to 'overworld' after the battle resolves (win, flee, or whiteout), OR the battle is unrecoverable and B/RUN has been exhausted.
 
 ## Instructions
 
-You own EVERY step where context == 'battle'. The orchestrator must delegate immediately instead of pressing A manually.
-KNOWN GEN 1 BATTLE FLOW (verify each step with get_game_state): send-out message → A → FIGHT/ITEM/PKMN/RUN menu (cursor on FIGHT) → A → move list (cursor on first move) → A → animation/damage messages → A until the next menu → repeat until the foe faints, your mon faints, or you flee/capture.
-DECISION POLICY:
-1. Before choosing a move, compare your mon's moves with the foe's type. Compute effectiveness: Fire > Bug/Grass/Ice/Steel; Water > Fire/Ground/Rock; Electric > Water/Flying; Grass > Water/Ground/Rock; Psychic > Fighting/Poison; Ice > Grass/Flying/Ground/Dragon; Fighting > Normal/Rock/Steel/Ice/Dark; Poison > Grass/Fairy (Gen3 caveat: in Gen 1 Poison is not very effective vs Poison/Ground/Rock); Normal vs Rock is not very effective; Ghost is immune to Normal in Gen 1. Prefer a super-effective move; if none, use the highest-power neutral move with enough PP.
-2. Track HP for both sides. If your HP drops below ~35%, consider ITEM (Potion) or switching (PKMN) if a better matchup exists in the party; if the battle is clearly unwinnable or you are in a wild battle with low HP, use RUN.
-3. Capture policy (wild battles only, when the directive asks): weaken to red HP without fainting, then ITEM → ball → A. Do not throw balls in trainer battles.
-4. Trainer battles cannot be fled; plan to win or accept defeat and report it.
-5. Never press a move you have not verified: always re-read the menu cursor position before confirming with A.
-6. After the battle ends, report the outcome: winner, your mon's HP/level, XP gained, any items used, and whether a follow-up cutscene/trainer script started.
-Record type-matchup and move-data discoveries in memory so future battles need less reasoning.
+You own an ENTIRE battle from start to overworld control, including all post-battle text. Verified turn rhythm: after a move message with ▼, 1 A clears the message -> the FIGHT/ITEM/PKMN/RUN menu appears with cursor on FIGHT -> 1 A opens the move list (cursor on SCRATCH) -> 1 A executes. So a follow-up turn is 3 single presses, not 4-8. RULES: 1) Press ONE button, re-read state, repeat. Never batch more than 3. 2) Before each turn, read enemy HP and your HP. Keep using the strongest available move while your HP > 40%. If your HP drops below 30%, switch to the RUN option (first menu entry is FIGHT, so move DOWN twice from FIGHT to RUN, then A) or use an ITEM, rather than grinding a losing fight. 3) Wild battles: it is usually fine to win for EXP, but never stay in a battle where you are losing. 4) IMPORTANT: in battle context the player's coordinates NEVER change and the harness will repeatedly warn 'Movement attempted but coordinates unchanged (possibly blocked)' and 'same location (possible loop)'. These warnings are FALSE POSITIVES here — ignore them entirely and never re-plan because of them. 5) After the enemy faints, the context stays 'battle'/'dialogue' for many screens (faint, EXP gain, level-up stat screen, prize money, rival dialogue). Hand each of those to advance_dialogue discipline: single A presses until context becomes 'overworld'. Do NOT declare the battle over and do NOT attempt to move while any text box is up. 6) On the first overworld step after victory, report final party HP so the orchestrator can decide about healing. 7) If a menu prompt with a cursor appears (YES/NO, HEAL/CANCEL), remember A confirms the highlighted default and B backs out.

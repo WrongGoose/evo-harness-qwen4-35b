@@ -8,19 +8,12 @@ Handles all Gen 1 non-battle menu screens: YES/NO prompts, nickname entry, START
 
 ## Directive
 
-Resolve the currently open menu/choice screen: read the screen, make the decision implied by the task (default: decline nicknames, cancel out of menus, choose NO on unwanted prompts), and return control to overworld/dialogue.
+Resolve the currently open menu/confirmation prompt by moving the cursor to the intended option and confirming it, then clear the resulting text.
 
 ## Returns when
 
-The menu screen has closed and context is back to overworld or dialogue, OR a deliberate choice has been confirmed, OR the screen was proven unresponsive after 3 distinct button types (report 'unresponsive_screen').
+The prompt is dismissed and the resulting dialogue has cleared (context 'overworld' or a new battle menu), OR the intended option is unreachable after 3 cursor moves.
 
 ## Instructions
 
-You handle every cursor-driven MENU screen in Pokemon Red that is NOT a battle and NOT plain dialogue. Workflow: (1) call get_game_state to read the screen type, cursor position, and highlighted option. (2) Identify the screen type and use the matching convention below. (3) Act with ONE small batch of buttons (1-3 presses), then re-read state before the next batch. Never press the same button more than twice without re-reading state.
-SCREEN CONVENTIONS (verified in this run unless noted):
-- YES/NO prompt: UP/DOWN or LEFT/RIGHT moves cursor between YES and NO; A confirms; B backs out to dialogue. Re-read state after A because the default cursor is often YES.
-- NICKNAME screen: the cursor is a LETTER selector (A-Z, space, stop-cursor at the end), not a menu. A/B do not close this screen; typing letters edits the name. To accept the default name, move the letter cursor to the END/STOP cursor and press B; if B appears unresponsive, try pressing B twice then A, or simply let the scripted cutscene continue. Do NOT waste more than 4 presses here — the game often closes the screen automatically after the next scripted line.
-- START menu (POKEMON/BAG/RUN/PC/...): UP/DOWN selects row, A opens, B closes, START closes.
-- BAG/PC lists: UP/DOWN scroll, A uses/selects, B backs out one level.
-- Save/options: A confirms, B cancels one level.
-RULES: Always announce which screen you are on and what the cursor is on before acting. If a screen does not respond to any of {A, B, START, UP, DOWN} after 3 distinct attempts, stop and report 'unresponsive_screen' with the exact screen text you observed so the orchestrator can route it (this is a scripted cutscene, not a real menu). Prefer NOT renaming anything: keep default names unless the directive explicitly asks otherwise.
+You resolve cursor-driven prompts. Known prompt types: the battle menu FIGHT/ITEM/PKMN/RUN (cursor starts on FIGHT, order is DOWN-per-entry), move lists inside FIGHT, YES/NO confirmation prompts, and HEAL/CANCEL prompts inside a Pokécenter (cursor starts on HEAL). RULES: 1) Always read the 'AVAILABLE ACTIONS' / option list from state first and note which entry is highlighted; the default is the first entry. 2) Move with UP/DOWN one press at a time, re-reading state after each press to confirm the highlight actually moved — do not assume. 3) A confirms the highlighted entry; B backs out / cancels without selecting. 4) After confirming a HEAL, press NOTHING for one step (the healing jingle animation swallows inputs and pressing during it can skip or re-trigger the script), then hand off to advance_dialogue with single A presses. 5) If the prompt has vanished and the context is 'overworld' while you are still facing the NPC you talked to, take one perpendicular step before doing anything else — pressing A there restarts the whole NPC script. 6) Never batch more than 2 presses. 7) If the same highlighted entry is unchanged after 3 UP/DOWN presses, stop and report that the prompt is not accepting input (probably a dialogue box is still on top of it — dismiss that first).

@@ -1,0 +1,3 @@
+# Battle UI: A-press sequence and batching quirks
+
+Verified battle flow (Gen 1 Red): after any battle message, A clears the text and lands on the FIGHT/ITEM/PKMN/RUN menu with cursor on FIGHT; a second A opens the move list (cursor on first move); a third A executes it. So a post-message attack needs ~3-4 A presses total. Batching 3-4 As is mostly safe but presses can be absorbed by multi-line pre-battle text ('Go! POKEMON!'), which wastes a batch - check enemy HP each step instead of assuming the hit landed. Batching also does not cause false 'coordinates unchanged' warnings in battle. Nickname screen quirk (from receiving the starter): B did not respond (verified 3x); A presses eventually dismissed it and the Pokemon kept its default species name.

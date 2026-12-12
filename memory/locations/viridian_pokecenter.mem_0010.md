@@ -1,0 +1,3 @@
+# ViridianPokecenter interior layout and exit routing
+
+14x8 interior. Warp door on the south edge at (3,7) and (4,7) ('DD') -> back to ViridianCity (23,25/23,26). Nurse NPC at (3,1) behind the counter row (y=2); PC/box NPC at (4,3); healing machine at (11,3). Bench tile '=' at (0,4) blocks movement. Player enters at (3,7) and can walk up the x=3 column to (3,3) directly in front of the nurse. EXIT path from (3,3): LEFT,LEFT to (1,3), DOWN to (1,5), RIGHT,RIGHT to (3,5), DOWN to (3,6), DOWN onto (3,7) door -> warps out. Alternate column x=2 also works down to (2,6). Remember to step sideways off the nurse-facing tile before pressing extra A, or the script restarts.
