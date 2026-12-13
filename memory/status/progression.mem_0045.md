@@ -1,0 +1,3 @@
+# VERIFIED: Brock defeated — BOULDER BADGE + TM34 obtained (step ~1651-1670)
+
+VERIFIED: PewterGym leader BROCK defeated at step ~1651-1660. Rewards received: BOULDER BADGE (badge 1/8), TM34 (Bide), prize money (~¥1386 credited). Charmeleon hit Lv16 and the Char->Charmeleon evolution resolved (post-battle HP 33/46, later fully healed to 46/46 at PewterPokecenter). Player stayed at PewterGym (4,2) facing Brock during the long victory script, then walked DOWN the clear x=4 column to exit warp (4,13) -> PewterCity (16,18). Current objective after this: story_09_viridian_gym (defeat Giovanni; gym door (32,7), see blockers mem_0028/mem_0031/mem_0032). BoulderBadge is now in hand — previously badge-gated areas (Route22Gate, mem_0019) are worth retesting.
