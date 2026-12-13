@@ -1,3 +1,0 @@
-# TRAP: run_skill navigation IDs — move_to2 missing, move_to can error with 'grid'
-
-Verified: process_skill(action=read) lists 'move_to2 (defensive)' under navigation, but run_skill('move_to2') always returns {success:false, error:'Skill move_to2 not found'} (steps 673, 696). run_skill('move_to') exists and worked once in ViridianCity (13 moves, arrived:true) but failed with {error:'grid'} on Route22 (step 677) — the grid shape on that map is not what the skill expects, and the failed call can drop a random grass encounter. Rule: never spend a step re-probing an ID that already errored; if a navigation skill returns an error, fall back immediately to explicit press_buttons batches with the path spelled out in the reasoning.

@@ -1,3 +1,0 @@
-# TRAP: never batch A with movement while Context=dialogue; break NPC proximity sideways
-
-Cost ~10 wasted steps (ViridianCity 589-598). While Context='dialogue', every direction press in a batch is consumed advancing text, and re-entering the NPC's proximity tile immediately re-fires the script (see mem_0009). Protocol: (a) press A alone x2-4 and confirm the state line flips to Context='overworld' before batching any movement; (b) if the very next UP batch is absorbed again, do NOT retry the same direction from the same tile - step SIDEWAYS (RIGHT/DOWN) off the NPC's row/column to clear the proximity zone, then re-approach from an adjacent column; (c) 'coordinates unchanged' + repeated 'same location' warnings in dialogue context are expected, not new information.

@@ -1,3 +1,0 @@
-# ViridianPokecenter interior layout and exit routing
-
-verified: ViridianPokecenter 14x8, entry door at (3,7) (step UP from ViridianCity (23,26)); nurse at (3,1) behind counter. Heal sequence: stand at (3,3) facing nurse → A → 'Shall I heal your POKéMON?' → A → heal-flavour text → HEAL/CANCEL menu opens with cursor on CANCEL, so press UP then A → 'We heal your POKéMON back to perfect health!' → tail text. Total ~12-15 A presses; the HP number in the state text lags until AFTER the menu confirm. After the effect lands, one directional (DOWN) breaks facing and ends the script — extra A re-triggers the whole script. Exit: move to (3,7) and press DOWN once more (standing on the door tile does nothing).

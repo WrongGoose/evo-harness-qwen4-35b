@@ -1,3 +1,0 @@
-# run_code dumps only the CURRENT map; edge warps must be tested by stepping
-
-VERIFIED repeatedly: run_code / get_map_data returns the grid + warp_events for the map you are physically standing on only — you cannot dump an adjacent map's rows or its warp list remotely (this caused ~50 steps of pure grid arithmetic while standing on Route1 trying to inspect Viridian). To inspect another location you must walk there first. Corollary: edge-warp destinations cannot be derived from grid arithmetic; the only reliable test is a single press off the edge and reading the new coords, which costs 1-2 steps versus dozens of reasoning steps. Press off ONE candidate column, record landing coords in memory, then generalize.
