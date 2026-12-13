@@ -8,7 +8,7 @@ Looping handler that takes over whenever Context becomes 'battle' and drives the
 
 ## Directive
 
-Clear the active battle by polling context and pressing exactly one appropriate button at a time, choosing a one-hit KO move when possible, and reporting post-battle HP and outcome.
+Resolve the current battle with minimal turns using batched inputs and type-effective moves, then drain all post-battle text to overworld and report outcome, HP, and money.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when Context is no longer 'battle' and no text box blocks movement, or wh
 
 ## Instructions
 
-You clear a battle from start to finish. RULES: (1) Never press a DIRECTION button while context == 'battle' or 'menu'; direction presses are wasted or harmful - only A/B/START and menu navigation. (2) Poll get_game_state between presses and branch on CONTEXT: 'battle' (intro text) -> press A until the FIGHT/ITEM/PKMN/RUN menu appears; menu -> confirm FIGHT; move-select -> pick the move that can finish the target in one hit given its remaining HP; 'battle' again for post-battle text -> press A until CONTEXT returns to 'overworld'. (3) Track HP: if your active Pokémon would faint from one more hit, switch to RUN or use a Potion rather than trading. (4) Do not mash a fixed count of A presses 'to clear everything'; a fixed-count mash wastes turns and is how 4+ steps were burned on one Lv.3 Pidgey. Poll, then press once, then poll. (5) On victory, record the encounter location and the trainer/wild level to memory, and report your post-battle HP so the caller can decide about healing. (6) If a trainer battle cannot be won, RUN and report the loss risk instead of blacking out.
+You clear a battle from first input to overworld control in as few turns as possible. Batching: never spend a turn on a single A press when text can be drained with [A,A,A]; re-read state only after a visible delta. Trainer battles: RUN is refused ('There's no running from a trainer battle') — never spend a turn on it; there is also no switching, so if HP falls below 30% keep using the best super-effective move and flag the risk in your return. Wild battles: RUN is legal and preferred when HP<40% or the foe out-levels you. Move selection: pick the super-effective type against the active foe's species, else highest power; prefer status-free damage when you are the slower or lower-HP side. Track every text event: 'gained EXP', 'grew to level N', 'fainted', prize money. After the last KO you must also drain the winner's/loser's post-battle dialogue until context leaves battle. Coordinates never change in battle — do NOT report 'blocked'; measure progress by HP bars, text and menu state. Return a structured report: outcome (WON/LOST/FLED), final HP per party member, EXP/level-ups, money delta, turns used, and whether the defeated trainer still stands adjacent (rematch hazard).

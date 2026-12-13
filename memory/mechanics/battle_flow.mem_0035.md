@@ -1,0 +1,3 @@
+# Trainer battles: RUN always refused; post-KO text chains are long
+
+Verified twice: choosing RUN in a TRAINER battle always returns "No! There's no running from a trainer battle!" — the only exits are a KO (yours or theirs) or white-out. Do not waste turns on RUN against trainers; save it for wild grass only. Also, a single trainer battle can consume 40+ A-presses: every hit, burn tick, EXP line and level-up line is a separate text screen, and each one requires its own press while Context=battle. The 'coordinates unchanged' warning is expected and harmless in battle — never treat it as a stall signal there.

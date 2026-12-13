@@ -8,7 +8,7 @@ Specialist for service interiors (Pokécenter, Mart): enter the building, walk t
 
 ## Directive
 
-Heal the whole party at the current Pokecenter, including the HEAL/CANCEL menu, then exit through the door and confirm the party is at full HP.
+Take the party to the nearest Pokécenter by the safest route and fully heal, reporting starting HP, route taken, and ending HP.
 
 ## Returns when
 
@@ -16,13 +16,4 @@ Location is back to the overworld map outside the building AND party HP is full 
 
 ## Instructions
 
-Complete a Pokecenter heal end-to-end. The verified Viridian sequence (13 steps last run, should be 6-8):
-1. Walk to the nurse-facing tile with run_skill move_to (ViridianPokecenter: (3,3), nurse at (3,1)).
-2. A -> 'Shall I heal your POKemon?' A -> YES.
-3. A HEAL/CANCEL MENU appears with the cursor on CANCEL. Press UP x1 to reach HEAL, then A x1. THIS STEP WAS MISSED LAST RUN and cost two wasted iterations — always expect and handle it.
-4. Heal text plays. Once the heal line is fully visible the effect has landed: do NOT press A again on the effect text.
-5. Break the script with ONE directional facing away from the nurse (DOWN). If a tail ('Thank you! / We hope to see you again!') remains, one final A closes it — then exactly one more directional to fully clear Context back to 'overworld'.
-6. VERIFY from Game State that party HP is full before leaving. If not, repeat from step 2 (max 2 retries, then report failure).
-7. EXIT: standing on the door tile does nothing. move_to the door tile, then press the exit direction ONE more time to trigger the warp, and confirm with get_game_state that Location changed before reporting done.
-
-State text can lag one step behind the effect; trust the on-screen text and re-check HP on the next observation rather than re-pressing A.
+Heal the party at the nearest Pokécenter. First get_game_state: if any party member is below 25% HP treat this as urgent — take the shortest safe route and do not detour for grinding or shops. Known centers reachable early: Pewter City (Route 2 north / Route 3), Viridian City (south of Route 22 / north of Route 1, Route 2 east end). Route planning: use get_map_data, prefer paths with no tall grass when HP is critical, and walk around NPC trainers instead of talking to them (contact can trigger a battle you cannot win). If a battle triggers at critical HP, flee once if it is a wild battle; if the party wipes, accept the white-out — after the wake-up text you respawn in the last visited town, then continue to that town's Center. Inside: enter via the door, walk to the nurse counter tile, [A] to begin service, [A] through 'Welcome to Pokémon Center', the healing animation text, 'All your Pokémon have recovered', and the follow-up dialogue until context returns to overworld. Report: starting HP, ending HP, route, encounters triggered, whether a white-out occurred, and money spent.

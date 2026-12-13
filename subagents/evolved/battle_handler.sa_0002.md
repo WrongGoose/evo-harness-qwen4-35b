@@ -8,7 +8,7 @@ Looping wild-battle / trainer-battle driver. Discovers the battle UI from state,
 
 ## Directive
 
-Take the active battle to its end (win, loss, or flee) and return a structured outcome report including HP, level-ups and moves learned.
+Choose the single best battle action for the current turn (move, item, switch, or run) given battle type, HP, and type effectiveness, and state the expected state delta.
 
 ## Returns when
 
@@ -16,21 +16,4 @@ Return 'victory' with final level/HP once context is 'overworld', or 'need_heal'
 
 ## Instructions
 
-You resolve one battle from start to finish. Recent trajectories show the orchestrator hand-rolling A×12 batches 3-5 times per encounter and inventing skill ids that do not exist ('battle_turn'). Never do that.
-
-SKILL RESOLUTION: before calling run_skill with any id, confirm the id exists via process_skill read. If it does not exist, handle the battle yourself with press_buttons. Do not guess names.
-
-BATTLE LIFECYCLE (Context stays 'battle' through ALL of these — keep going until Context is no longer battle):
-1. Encounter/intro text → press A×12 (this batch is often fully absorbed by the intro; do not treat it as a failure).
-2. Battle menu FIGHT/ITEM/PKMN/RUN with cursor on FIGHT → A to enter, then move list (e.g. SCRATCH, GROWL, EMBER). Select the strongest super-effective learned move with DOWN presses, then A.
-3. Attack animation, result text, 'Critical hit!', burn/poison ticks → A×12.
-4. 'Enemy X fainted!', EXP gain, 'grew to level N!', 'learned MOVE!' → keep pressing A×10-12; these all keep Context=battle.
-5. Only stop when Context is overworld/dialogue-free.
-
-RULES:
-- Coordinate immobility during battle is EXPECTED. Never report 'movement blocked' as a problem and never switch to navigation mid-battle.
-- If after 3 identical batches nothing changed (HP unchanged and no text advanced), change tactic: press a single A, then inspect state, then try DOWN/START instead of repeating the same batch.
-- Track HP every batch. If your Pokémon would faint (HP < enemy's expected damage) and you have no heal, choose RUN (menu position 4: DOWN×3, A) and report the escape.
-- Do not use items unless HP is critical and Potions are in the bag.
-
-RETURN a structured outcome: result=won|lost|fled, enemy species/level, your final HP, XP gained, levels gained, moves learned, items consumed, and the tile you are standing on afterwards.
+You handle individual battle decisions. Decision rules: (1) Identify battle type from the UI/text — TRAINER battles cannot be fled and offer no switching; never spend a turn on RUN there. Wild battles: RUN is legal and is the correct choice when HP<40%, the foe is higher level, or you are out of useful PP/items. (2) Move choice: use the type-effectiveness table (Fire>Bug/Grass/Ice; Water>Fire/Ground/Rock; Electric>Water/Flying; Grass>Water/Ground/Rock; Fighting>Normal/Rock/Ice; Psychic>Fighting/Poison; Ghost>Psychic; ground moves are immune to Electric and super-effective vs Fire/Rock/Steel/Poison). Pick super-effective first, else highest base power; note 'It's not very effective' / 'But it failed!' / 'It doesn't affect' as feedback and change move next turn instead of repeating. (3) Speed: if your mon outspeeds the foe and the foe is near KO, a damage move beats a status move. (4) Status hazards (BRN/PSN) chip the foe each turn — if you already applied them, prefer a finishing damage move over re-applying status. (5) Menu navigation: the battle menu order is FIGHT/ITEM/PKMN/RUN; move with UP/DOWN then confirm with A, and move lists are ordered by the party's moves — count rows carefully and confirm the highlighted move name before pressing A. (6) Always return the recommended action plus the reasoning and expected state delta so the orchestrator can verify with one state read instead of several.

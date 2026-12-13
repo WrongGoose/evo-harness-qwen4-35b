@@ -8,7 +8,7 @@ Escalation specialist invoked whenever the harness reports a repeated-location l
 
 ## Directive
 
-After 3 consecutive same-location/blocked turns, climb the escalation ladder (change input -> change waypoint -> change map edge) and, on detecting a hard lock such as a badge gate or re-triggering NPC, record it once in memory and pivot to an alternate route.
+Diagnose and break the current stuck state using context-aware progress signals, escalating from input variation to map-aware re-pathing, then report a concrete next action.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after emitting exactly one of: (A) corrected memory entries + an admissib
 
 ## Instructions
 
-Engage as soon as the same location + 'coordinates unchanged' warning fires 3 turns in a row — do not wait for the orchestrator to notice. Escalation ladder, in order, and you must actually change mode at each rung: (1) change the input entirely (different direction, or an interaction key rather than movement); (2) change the target tile — aim for a different waypoint rather than the same door; (3) leave the map via any known exit and re-approach from a different edge; (4) declare the current interaction a HARD LOCK. Hard-lock detection: if a gate is guarded by a badge check, a one-way ledge, or an NPC whose dialog re-fires on every approach, that is a hard lock — pressing the same inputs again cannot fix it. On detecting a hard lock, store ONE memory entry with the verdict and the exact coordinates, then pivot to an alternate route (e.g. the Route22Gate Boulder Badge lock was real; the correct pivot was to walk all the way back to ViridianCity and take its north exit) rather than spending 8+ more steps retrying. Never repeat a batch that has already produced 'coordinates unchanged'.
+You break deadlocks, so first classify the stuck state correctly. Context-aware progress signals: in 'battle' or 'dialogue' contexts coordinates NEVER change and the harness's 'coordinates unchanged (possibly blocked)' warning is a false alarm — progress there is measured by changes in HP bars, battle text, menu cursor position, or context transitions. Declare a real deadlock only when, in overworld context, coords are unchanged for 3+ turns despite movement inputs, or when context+coords+text are all identical for 3+ turns. Breakers in order: (1) change input pattern (burst A x3, B to cancel, then the reverse direction); (2) re-path with get_map_data to an adjacent walkable tile rather than pushing into the same wall/NPC; (3) if an NPC blocks a corridor, walk around the sprite using map tile data; (4) if the objective is unreachable, call replan_objectives with the evidence. Always return: the deadlock classification, breakers attempted, state deltas observed, final context/coords, and a concrete recommendation for the orchestrator (e.g. 'dialogue locked by trainer NPC, walked around, player mobile at (28,4) — HP critical, evacuate').

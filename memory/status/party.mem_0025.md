@@ -1,3 +1,3 @@
 # Run snapshot (step ~600): party, money, badge state, current objective
 
-Run snapshot (step ~1200): starter chosen (mem_0006), POKéDEX obtained after the OaksLab parcel cutscene (steps 1151-1192); 0 badges, no gym progress. Agent exited OaksLab via door (5,11) and is now in PalletTown at (3,17) probing the south edge for the Route 1 exit — single DOWN presses at (2,17) and (3,17) did NOT warp. Active blocker unchanged: Viridian north corridor needs COFFEE for the sleeping gambler (mem_0031) and Route22Gate is badge-locked (mem_0019), so the next real question is whether PalletTown has any working south exit at all in this environment.
+STALE (snapshot at step ~600) — superseded by the Route22 rival-battle entry. Current as of step ~1300: Route22 (29,4), Context=dialogue, Charmander Lv12 at 2/32 HP, money $3455, no badges, POKéDEX + PARCEL done, rival BLUE defeated (no rematch). Objective: finish Blue's dialogue, then heal at Viridian City Pokécenter.

@@ -1,73 +1,86 @@
-"""move_to
+"""move_to (defensive v2)
 
-BFS pathfinding movement to (x,y) on current map. Avoids walls/NPCs/water. Stops early if location changes (warp) or stuck.
+BFS navigation robust on all maps (uses .get() guards, clears battle/dialogue text, stuck detection). Args: {x, y, max_moves=60}. Returns {arrived, moves, final_pos, error?}.
 
 effectiveness: high
 """
-target_x, target_y = args.get('x', 0), args.get('y', 0)
-max_moves = args.get('max_moves', 40)
+import re
 from collections import deque
 
-start_loc = None
-def bfs_path(grid, start, goal):
-    walkable = set('.~DI')
-    w = len(grid[0]); h = len(grid)
-    q = deque([start]); prev = {start: None}
-    while q:
-        cur = q.popleft()
-        if cur == goal:
+tx, ty = args.get('x'), args.get('y')
+max_iter = args.get('max_moves', 60)
+WALK = set('.~IDO!?*=TU')
+
+def get_ctx(st):
+    t = st.get('state_text', '') or ''
+    m = re.search(r'Game State:\s*(\w+)', t)
+    return m.group(1) if m else 'unknown'
+
+def bfs(grid, sx, sy, ttx, tty):
+    h = len(grid)
+    w = len(grid[0]) if h else 0
+    if not (0 <= ttx < w and 0 <= tty < h):
+        return None
+    dq = deque([(sx, sy)])
+    prev = {(sx, sy): None}
+    while dq:
+        x, y = dq.popleft()
+        if (x, y) == (ttx, tty):
             path = []
-            while cur != start:
-                p = prev[cur]
-                path.append((cur[0]-p[0], cur[1]-p[1]))
-                cur = p
+            cur = (ttx, tty)
+            while prev[cur] is not None:
+                path.append(cur)
+                cur = prev[cur]
             path.reverse()
             return path
-        for dx, dy in ((0,-1),(0,1),(-1,0),(1,0)):
-            nx, ny = cur[0]+dx, cur[1]+dy
-            if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in prev:
-                ch = grid[ny][nx] if nx < len(grid[ny]) else '#'
-                if ch in walkable:
-                    prev[(nx, ny)] = cur
-                    q.append((nx, ny))
+        for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in prev and grid[ny][nx] in WALK:
+                prev[(nx, ny)] = (x, y)
+                dq.append((nx, ny))
     return None
 
-moves_done = 0
-last_pos = None
+moves = 0
 stuck = 0
-final = None
-for step in range(max_moves):
-    state = tools['get_game_state']()
-    data = tools['get_map_data']()
-    loc = data.get('location')
-    if start_loc is None:
-        start_loc = loc
-    elif loc != start_loc:
-        final = {'warped': True, 'location': loc, 'moves': moves_done}
+last = None
+result = {'arrived': False, 'moves': 0, 'final_pos': None}
+for _ in range(max_iter):
+    st = tools['get_game_state']()
+    md = tools['get_map_data']() or {}
+    grid = md.get('grid') or []
+    if not grid:
+        result = {'error': 'no grid', 'final_pos': None}
         break
-    pos = data['player']
-    px, py = pos['x'], pos['y']
-    if (px, py) == (target_x, target_y):
-        final = {'arrived': True, 'moves': moves_done}
+    p = md.get('player') or {}
+    px, py = p.get('x', 0), p.get('y', 0)
+    if (px, py) == (tx, ty):
+        result = {'arrived': True, 'moves': moves, 'final_pos': (px, py)}
         break
-    if last_pos == (px, py):
+    ctx = get_ctx(st)
+    if ctx in ('battle', 'dialogue'):
+        tools['press_buttons'](buttons=['A', 'A', 'A', 'A', 'A'], reasoning='move_to: clearing text')
+        continue
+    if last == (px, py):
         stuck += 1
         if stuck >= 3:
-            final = {'stuck': True, 'pos': (px, py), 'moves': moves_done}
+            result = {'error': 'stuck', 'moves': moves, 'final_pos': (px, py), 'stopped_at': (px, py)}
             break
     else:
         stuck = 0
-    last_pos = (px, py)
-    grid = data['grid']
-    path = bfs_path(grid, (px, py), (target_x, target_y))
+    last = (px, py)
+    path = bfs(grid, px, py, tx, ty)
     if not path:
-        final = {'no_path': True, 'pos': (px, py)}
+        result = {'error': 'no path', 'moves': moves, 'final_pos': (px, py)}
         break
-    dx, dy = path[0]
-    btn = 'UP' if dy == -1 else 'DOWN' if dy == 1 else 'LEFT' if dx == -1 else 'RIGHT'
-    tools['press_buttons'](buttons=[btn], reasoning=f'BFS move step {moves_done}: {btn} toward ({target_x},{target_y})')
-    moves_done += 1
-
-if final is None:
-    final = {'timeout': True, 'moves': moves_done}
-result = final
+    nx, ny = path[0]
+    if ny < py:
+        btn = 'UP'
+    elif ny > py:
+        btn = 'DOWN'
+    elif nx < px:
+        btn = 'LEFT'
+    else:
+        btn = 'RIGHT'
+    tools['press_buttons'](buttons=[btn], reasoning=f'move_to step {moves}: ({px},{py})->({nx},{ny}) toward ({tx},{ty})')
+    moves += 1
+    result = {'arrived': False, 'moves': moves, 'final_pos': (px, py)}

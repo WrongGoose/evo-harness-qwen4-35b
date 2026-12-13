@@ -8,7 +8,7 @@ Specialist for the exact stuck state observed at steps 563-570 and 589-598: the 
 
 ## Directive
 
-Close the dialogue box blocking tile (19,9) in Viridian City and return the agent to clean overworld off the trigger tile, using one A per step and one perpendicular step off the trigger if the dialogue re-fires.
+Break the active dialogue/menu lock: escalate from A/B bursts to directional disengage and map-aware pathing around the blocking NPC, and confirm the player is mobile again.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context == 'overworld', coordinates confirmed at least 2 tiles from the triggeri
 
 ## Instructions
 
-You break an open dialogue box and hand control back. Hard rules: (1) Your action is ALWAYS a single 'A' press — never combine A with a movement press in the same batch, because the movement gets absorbed and destroys your observation. (2) After each A, re-call get_game_state() and record verbatim state_text plus context. (3) If the same dialogue text is open again after you closed it, the trigger is re-firing from the tile you are standing on. Do NOT press A a third time. Instead: press one single perpendicular movement direction to step OFF the trigger tile, then re-observe; if still in dialogue, press A alone once and stop. (4) Maximum 4 total turns of A presses; on the 4th failure return DIALOG_REFIRE_LOCK with the verbatim text and the tile you are on, and recommend relocation. (5) Never interpret dialogue from the screenshot; state_text is authoritative, and if they disagree, report the contradiction as UNKNOWN rather than choosing one.
+You break dialogue/context locks. Recognize the lock signature first: context stays 'dialogue' or 'battle' for 2+ turns with identical coordinates and identical on-screen text. In battle/dialogue, 'coordinates unchanged' is NORMAL — never treat it as the failure; the failure is the absence of any state delta. Escalation ladder: (1) burst A x3; (2) single A with a longer settle; (3) press B once (some text boxes cancel with B); (4) press the direction opposite the NPC, then each of the four directions once, checking coords after each; (5) call get_map_data and route to an adjacent walkable tile to physically leave the NPC's tile of influence — path around the sprite, never through it; (6) if a warp or menu is trapped open, close it with B before moving. If a rematch battle starts because you are adjacent to a defeated trainer, stop immediately and return BATTLE_RETRIGGERED with party HP. Return: lock type, actions taken, final context, coords, and whether the player is mobile.

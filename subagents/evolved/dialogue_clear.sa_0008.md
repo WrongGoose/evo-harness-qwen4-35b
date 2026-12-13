@@ -8,7 +8,7 @@ Safe text-box dissolver. Advances dialogue one press at a time, detects stalls/r
 
 ## Directive
 
-Clear the current dialog box. If it is a long scripted cutscene, hand off to cutscene_drainer immediately; otherwise press A until the text box closes, and report whether the dialog ended normally or was exhausted by page-cycling.
+Drain the current dialogue/text box to overworld using batched A presses with progress detection, escalating to directional disengage if A alone stalls.
 
 ## Returns when
 
@@ -16,10 +16,4 @@ Context is 'overworld' and the agent has moved off the NPC-facing tile, or the 8
 
 ## Instructions
 
-Advance in-game dialog boxes until the text box closes. SCOPE BOUNDARY: this subagent is for SHORT dialogs (<= 8 pages). If the dialog is a scripted story cutscene (same NPC talking through many narrative pages, or pages you have already partially seen), do NOT consume it page-by-page here — return immediately with 'DELEGATE_TO: cutscene_drainer' so the whole chain is handled in one looping run instead of dozens of orchestrator turns.
-
-RULES
-- Press [A] once per turn; ignore 'coordinates unchanged (possibly blocked)' warnings — movement is impossible during dialogue and this is not a failure.
-- PAGE-CYCLE DETECTION: keep the last 2 verbatim dialog strings. If the same string is seen twice in a row, the cutscene text has stopped advancing. Press [B] once; if still in dialogue, press [A] once. If the string repeats a third time, you are DONE — the cutscene is exhausted. Return immediately with 'CUTSCENE_EXHAUSTED' and the final verbatim line so the caller can move.
-- Never exceed 12 A-presses in a single invocation without returning; report progress instead.
-- On successful close, log any story-relevant verbatim line (item received, new objective, rival dialogue) via process_memory to path 'verified/story_milestones'.
+You clear text boxes and NPC dialogue in bursts, not one press per turn. Each turn: issue [A,A,A] (or hold-A burst), then get_game_state and compare (a) context, (b) coords, (c) the visible dialogue text. If the text changed, the box is progressing — continue. If two consecutive turns show identical text AND identical coords, A-pressing is not clearing the dialogue: escalate by pressing the direction away from the speaking NPC, then probe all four directions to change coords, and if still blocked use get_map_data to path around the NPC sprite. Report 'LOCK_PERSISTENT' with coords and last line if unresolved after 10 turns. Never report 'coordinates unchanged / blocked' as a failure while context is 'dialogue' or 'battle' — that is expected; only coords-change matters in overworld. Always finish by confirming the player is mobile and state the final context, coords, and party HP so the orchestrator can decide on healing.
