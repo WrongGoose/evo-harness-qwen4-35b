@@ -1,0 +1,3 @@
+# ViridianForestSouthGate layout: x5 is the working warp lane, x4 does not fire
+
+VERIFIED steps 2869-2900. Tiny room. South door column (4-5,7) -> Route2 (lands in the sealed south pocket at (3,44)). North edge warps (4,0)/(5,0) -> VIRIDIAN_FOREST. NPCs: STAY-girl (8,4), walker (2,2) — keep off-column. VERIFIED working lane: stand on x5; from (5,1) pressing UP reaches (5,0) then one more UP walks off the edge into ViridianForest. TRAP: the x4 column does NOT trigger the warp — two UP presses from (4,1) produced no movement and no map change; sidestep RIGHT to (5,1) before pressing UP. No grass in this room, so zero encounter risk. Standard two-press edge pattern applies (mem_0012).
