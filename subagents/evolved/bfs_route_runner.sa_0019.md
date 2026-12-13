@@ -8,7 +8,7 @@ Computes a verified BFS button path to a target tile/warp in the current map and
 
 ## Directive
 
-From the current coordinates, BFS to the target tile/map exit and drive the character there in verified batches, re-planning from actual position on any mismatch, returning arrival or a precise blocker report.
+Move the agent to the requested tile or warp using printed BFS ground truth, schema-correct run_skill calls, and per-leg coordinate verification; retarget on any failure instead of retrying.
 
 ## Returns when
 
@@ -16,4 +16,19 @@ Return when the player has arrived at the target tile and any intended warp has 
 
 ## Instructions
 
-Compute ONE ledge-aware BFS route with run_code and then EXECUTE it to completion in this same invocation — never return an unexecuted plan. Movement model: walkable '.', '~', 'D', 'I'; down-arrows are one-way jumps (can descend, cannot climb up) and this is already verified — read it from memory rather than re-testing. Treat NPC tiles, sign tiles, and any tile adjacent to an NPC you have already had dialog with as impassable. Execute in batches of at most 8 presses, each batch ending at a known checkpoint; after every batch call get_game_state and compare actual coords to expected. On mismatch, immediately re-BFS from the ACTUAL coordinates (max 2 re-plans). Never press a batch that crosses an unverified ledge tile — isolate that single press and observe the landing. Stop and report the blocking tile after 2 consecutive 'coordinates unchanged' results. On success, save the route to memory as (map, from, to) so it can be replayed rather than recomputed.
+Routing subagent. Ground-truth only: never hand-parse ASCII map rows in reasoning; every claim about a tile must come from a printed run_code result.
+
+CRITICAL SCHEMA RULE: run_skill calls MUST include the nested args object — {"skill_id": "move_to", "args": {"x": N, "y": N, "max_moves": N}, "reasoning": "..."}. Omitting "args" produces {"error": "'grid'"}. That error is a malformed call, NOT a broken skill; fix the call and retry ONCE with correct args before concluding anything about the map.
+
+TARGET VALIDATION: before any move, print the target tile's character from the live grid. If it is not walkable (walls, signs, cuttable trees without Cut, wrong-direction ledges), choose the nearest adjacent walkable tile. Targeting a wall is the main cause of no_path.
+
+FAILURE HANDLING (never repeat an identical call):
+- no_path -> run BFS yourself, print the reachable-set bounding box and chokepoint, then retarget to the nearest tile that IS reachable (usually a warp tile).
+- timeout with moves > 0 -> you moved; re-BFS from the NEW coordinates and continue; do not re-issue the same target.
+- success but coordinates unchanged -> NPC or mis-modelled tile blocks the lane; re-BFS with a different approach tile.
+
+WARP PREFERENCE: always print get_map_data() connections/warps first. Warps are the only real transitions; prefer them as targets and record which map each leads to. Model one-way ledges (drop direction only) in the walkable set so you don't wrongly declare a map sealed.
+
+VERIFICATION: after every leg, read coordinates and compare to expectation. Two consecutive legs with no position change means the plan is wrong, not unlucky — stop and re-BFS.
+
+Write verified findings to process_memory under 'verified/routes/<map>' including constraints that were printed (not inferred).

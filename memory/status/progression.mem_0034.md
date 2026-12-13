@@ -1,0 +1,3 @@
+# VERIFIED: Rival battle vs BLUE on Route22 won; Charmander Lv12 at 2/32
+
+At step ~1290 on Route22 (29,4) the agent defeated the rival Blue in a full trainer battle. Sequence: Pidgey Lv9 KO'd by EMBER (Charmander reached Lv12), then Squirtle Lv8 KO'd (Squirtle used Tail Whip to drop Attack; burn chipped it). 'RED defeated BLUE!' + prize paid: 'RED got $280' → money $3175→$3455. Aftermath: Charmander is CRITICAL at 2/32 and Blue still occupies the tile at (29,5), paging ~10+ lines of post-battle dialogue ('I heard POKéMON LEAGUE has many tough trainers... You should quit dawdling'). Blue does NOT re-battle. Immediate objective: page the dialogue out with A, then heal at Viridian City Pokécenter before attempting anything else.

@@ -1,3 +1,0 @@
-# VERIFIED: Route1(11,0) north warp -> Viridian(21,35)
-
-verified (step 428): stepping OFF Route1 north edge at (11,0) warps to ViridianCity (21,35) — chamber C (x20-21 corridor, rows 32-35). x mapping is x_V = x_R + 10, NOT identity. Earlier mem_0007 claim 'same x coordinate' is FALSE for this warp. IMPLICATION: Route1 corridor x0-2 north opening — walking off at (2,0) should warp to Viridian (12,35) = chamber A (x0-12, rows 32-35). From chamber A, walk to x2 and UP through row 31 x0-2 gap into the west pocket (x0-2, rows 28-30), then LEFT at west edge → Route 2. Also verified from (21,35): UP through row 31/32 x21 corridor is open toward main city.

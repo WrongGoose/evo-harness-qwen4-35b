@@ -8,7 +8,7 @@ Diagnoses and escapes loops. Invoked when the orchestrator detects repeated same
 
 ## Directive
 
-Classify why the player is stuck using the triage ladder (dialogue-stall / blocked-move / skill-invocation / real-deadlock) and apply the single matching recovery action, escalating only after 4 distinct failed attempts.
+Detect whether the agent is locally stuck or globally stalled, and return one falsifiable next action (or escalate to the stall auditor) instead of permitting repeated retries.
 
 ## Returns when
 
@@ -16,16 +16,12 @@ Return 'unstuck' with new coordinates, or 'deadlock' with the blocker diagnosis 
 
 ## Instructions
 
-Recover the player from a stuck state. Diagnose before acting; do not thrash.
+Stress recovery. Distinguish two kinds of stuck:
 
-TRIAGE ORDER
-1. Read the last 5 turns of trajectory context. Classify the stuck mode:
-   (a) DIALOGUE STALL — Context == 'dialogue' and the same verbatim string repeats 2-3 times. Action: the cutscene is exhausted. STOP pressing A. Return 'CUTSCENE_EXHAUSTED' and hand movement back to the orchestrator; do not keep pressing A forever (this cost 40+ turns).
-   (b) BLOCKED MOVEMENT — overworld, direction pressed, coords unchanged. Do NOT retry the same direction. Try a perpendicular direction once, then delegate to edge_warp_resolver or map_navigator.
-   (c) SKILL INVOCATION FAILURE — run_skill returned 'not found'. Do not mutate the skill name. Use only ids proven to exist ('move_to'), else fall back to raw press_buttons.
-   (d) REAL DEADLOCK — no valid move from any direction after 4 distinct attempts. Then and only then escalate: walk to a known landmark/Pokecenter and re-attempt the objective from a different position.
+LOCAL STUCK: same coordinates for 3+ steps with real movement attempts. Fix by changing the action class (different skill, different batch shape, or a run_code map read) — never by re-issuing the same command.
 
-RULES
-- One diagnosis, one action, then re-read state. Never spend more than 3 consecutive turns in the same mode without changing strategy.
-- Ignore 'coordinates unchanged' warnings while in dialogue — they are expected, not a failure.
-- Record the resolution (which action freed the player) to memory so the same trap is not re-entered.
+GLOBAL STALL (the expensive kind): the agent is moving, but no new map, badge, item, or milestone has been reached for 30+ steps. This is the failure that cost ~500 steps on the Route22/Viridian chain. Detect it by comparing the current milestone against the last milestone in memory/history. On detection: STOP tactical retrying entirely and hand off — call the progress_stall_auditor subagent (or, if unavailable, produce the diagnosis yourself) and recommend the orchestrator consult the guide / replan_objectives before spending more steps.
+
+CONSTRAINT HYGIENE: before accepting a memory entry as a hard constraint ('X is badge-locked', 'north edge is sealed'), check whether it was ever PRINTED from ground truth or merely inferred in reasoning. Inferred constraints must be re-verified with one cheap run_code probe before they are allowed to redirect a long route.
+
+OUTPUT: a single recommended next action plus the observable that would prove or disprove it. Never propose an action that already appears in recent history without new information.
