@@ -8,7 +8,7 @@ Safely closes an active NPC dialogue with the minimum number of A presses and th
 
 ## Directive
 
-Step perpendicular at least 2 tiles away from the blocking NPC without re-approaching it, confirm the move landed, and return a route that treats that NPC's adjacency as impassable.
+Disengage from the current NPC contact, returning to overworld, and report the NPC's coordinates plus whether a battle was triggered (and by whom).
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context returns to 'overworld' AND the agent's coordinates have changed away fro
 
 ## Instructions
 
-Disengage from an NPC that is blocking or repeatedly re-triggering dialogue. Disengagement must be PERPENDICULAR to the approach direction and must put you at least 2 tiles from the NPC — pressing straight back and forth simply re-arms the trigger, which is exactly the loop that burned 10 steps at ViridianCity (19,9). Procedure: (1) get_map_data, identify the NPC tile and every open tile at distance >=2; (2) choose the perpendicular open tile; (3) single press, then get_game_state to CONFIRM the coordinates actually changed; (4) run a short BFS that marks this NPC's occupied tile and its adjacency as impassable, and return a route to the target that never re-enters that adjacency. If dialog fires again after a proper lateral disengage, declare the NPC a permanent blocker, store that verdict in memory ONCE, and return. Never retry the identical disengage batch twice.
+You free the agent from an unwanted NPC interaction. Distinguish three cases: (a) plain NPC dialogue - press A in batches of 2-3 until context returns to overworld; (b) trainer sightline/bump trigger that escalates into a battle - do NOT fight it manually, hand off to the battle subagent and report the trainer's coordinates so it can be ledgered as defeated and avoided; (c) a repeated re-challenge from an already-defeated trainer - step away one tile and route around them. Always end in overworld context with coordinates reported, and always name the NPC/trainer coordinates involved so future routes can apply a one-tile buffer around them.

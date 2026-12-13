@@ -1,3 +1,3 @@
 # Objective pivot: Viridian Gym needs Cascade Badge (hypothesis)
 
-Hypothesis (not yet verified): Viridian Gym / Giovanni is badge-locked and requires the Cascade Badge from Cerulean Gym (Misty). Only Boulder Badge held. Forward path = Route3 north → Mt. Moon → Cerulean. Grind/level plan was rejected; pursue Cascade Badge first. Capture verbatim gym dialog if re-attempted (see mem_0047).
+Objective pivot (confirmed by play): Viridian Gym remains locked pending the Cascade Badge; the live route is Pewter -> Route3 east -> north edge (x57-63) -> Mt. Moon 1F. Do not spend steps re-testing the Viridian north corridor (see mem_0028/mem_0031).
