@@ -1,0 +1,3 @@
+# Battle step accounting: manual driving costs 5-7 steps; sa_0053 returns while Context is still battle
+
+VERIFIED across 4 wild battles (steps 3262-3301): (1) hand-driving a battle one press per step (A→cursor DOWNs→A→A×N) costs 5-7 orchestrator steps and presses are frequently absorbed by battle text; (2) sa_0053 auto_battle_pilot KOs the target (Ember/SCRATCH one-shot vs Lv7-9 wilds) but returns with Context STILL 'battle' — the KO/'used EMBER!'/'fainted'/EXP text chain remains, so budget 2-4 plain A presses after every subagent return before planning movement; (3) the subagent can hit its safety cap mid-battle (step 3245, 10 turns). Rule for a 15-level-advantage wild: delegate + drain text (~3 steps total), never hand-drive menus.
