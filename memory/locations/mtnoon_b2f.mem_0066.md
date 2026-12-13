@@ -1,0 +1,3 @@
+# CORRECTION: B2F has two separate sealed pockets — (25,9) and (15,27)
+
+Supersedes the 'tiny reachable pocket' note. Pocket A: reached from 1F door (17,11), lands (25,9); only reachable target is TM Mega Punch at (29,5) via U,R,R,R,U,U,U,R; all warps (21,17),(15,27),(5,7) and items (HP Up, fossils) unreachable. Pocket B: reached from B1F door (13,27), lands (15,27); SEALED except that same door — BFS proves (5,7),(21,17),(25,9) all unreachable from it. Door behavior: stepping ONTO (15,27) warps immediately; pressing DOWN while already standing on it is blocked, so re-triggering requires step-off (UP) then step-back (DOWN). Neither pocket connects to B2F's upper region.

@@ -1,0 +1,3 @@
+# VERIFIED: MtMoonB1f is TWO disconnected components; Route4 exit (27,3) unreachable on foot
+
+BFS-verified (step ~3090): MtMoonB1f splits into (a) a LOWER region of ~84 tiles containing doors (17,11)->B2F, (13,27)->B2F, (25,15)->1F, and the walled-off (21,17); and (b) a SEPARATE 16-tile UPPER region containing (23,3)->B2F and (27,3)->outside/Route4. No on-foot link exists (solid wall rows separate rows 2-3 from rows 8+ and from the lower pocket). Conclusion: the Route4 exit is only reachable by a warp LANDING in the upper region. No warp observed from B2F's reachable pockets lands there — B2F (5,7) is the theoretical key (dest_warp_id 7 -> B1F (23,3)) but (5,7) is itself unreachable. Therefore Mt Moon yields NO Cascade Badge corridor at Charmeleon Lv21.

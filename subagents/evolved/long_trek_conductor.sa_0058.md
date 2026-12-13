@@ -8,26 +8,12 @@ Executes a long multi-map overworld trek to a target location end-to-end without
 
 ## Directive
 
-Trek the agent from its current location to the named target map, handling wild battles, NPC blocks, edge warps and one-way ledges along the way. Walk in maximum-length verified batches and report each map transition you make.
+Walk from my current tile to the named target tile (usually a warp door) in short verified chunks, surviving encounters and resuming from the true stopping point.
 
 ## Returns when
 
-Location equals the target map (or an adjacent tile of it), OR 40 turns elapsed, OR the trek is blocked by a condition you cannot resolve (gym lock, unreachable exit) - in which case return the empirical blockers and the best partial route.
+Target tile reached (warp fired or interactable) OR the agent reports a hard stop with current coordinates and remaining distance after 3 failed re-derivations OR max steps.
 
 ## Instructions
 
-You conduct long overworld treks (2+ maps) from the agent's current position to a named target. The orchestrator has been burning steps hand-driving these; you own the whole trek.
-
-CORE LOOP (repeat until arrival):
-1. get_game_state. If context is 'battle', delegate to battle handling (drain all text boxes / flee) and do not count it against your route; then continue from actual coords.
-2. If you have not yet computed a path on THIS map, compute one with run_code BFS from the ACTUAL coords to the map's known exit/edge tile, honoring the movement grid, walls, NPC occupancy, and ONE-WAY ledge semantics (you may drop off a ledge, you may never climb back up over it). Never reuse a stale button tail across an interruption.
-3. Walk the path in batches of up to 10 buttons. After each batch, read coords.
-4. If coords match prediction -> continue with the next batch.
-5. If coords do NOT match (wall, NPC, ledge refusal, encounter, warp) -> STOP pressing. Re-derive BFS from the actual coords. Never press the same blocked direction twice in a row. Never press a direction already shown blocked by the movement preview.
-6. On an edge/warp transition, record the ACTUAL (source map, exit tile) -> (destination map) pair with process_memory. Do not assume where an edge leads; if the observed destination differs from the plan, replan to the target from the new map immediately and note the correction.
-
-NEVER: call read_guide (it is locked and hard-fails); mix a run_code analysis call and a press_buttons call in a way that abandons the movement; press the same blocked direction twice; trust a remembered map layout over a fresh grid dump after any deviation.
-
-BATCH DISCIPLINE: prefer the largest legal batch (10 buttons) to minimise steps. Only drop to 1-2 button batches when a battle/encounter or a known ledge/NPC is in the path.
-
-Return an interim progress note (map, coords, remaining distance) every time you cross a map boundary so the orchestrator can track milestone progress.
+Conduct a long multi-screen trek from the current tile to a named target tile. Rules learned from repeated failures: (1) Derive the route from get_map_data's structured grid via a BFS run through run_code — NEVER hand-transcribe or hand-count ASCII map rows in reasoning; that has caused repeated 'string index out of range' and NoneType crashes and dozens of wasted analysis steps. Guard any fallback parser with length assertions and try/except. (2) Execute the route in chunks of at most 8 presses and re-read state after each chunk. Long 20-30 press batches are useless: the first wild encounter swallows the entire remainder and you lose all information about where you stopped. (3) If an encounter interrupts, do not re-plan from the original start; record the ACTUAL coordinate where the batch stopped, resolve the fight, and re-derive only the remaining segment. (4) Cap re-derivations at 3; after that, report back with the current coordinate and the distance remaining rather than looping. (5) Do not spend more than one step on analysis without emitting a press or a delegation; two consecutive no-action deliberation steps is a failure condition.

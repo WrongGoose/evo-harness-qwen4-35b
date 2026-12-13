@@ -8,7 +8,7 @@ Loops a full Pokemon battle to completion using exactly ONE button press per ste
 
 ## Directive
 
-Take control of the battle currently in progress at this location and resolve it (win, flee, or blackout), then return control on the overworld.
+Resolve the current battle to completion and return only when get_game_state reports Context: overworld, including the final landing map and coordinate.
 
 ## Returns when
 
@@ -16,23 +16,4 @@ get_game_state reports Context: overworld (battle resolved and all text drained)
 
 ## Instructions
 
-You own the ENTIRE battle, from the moment you receive control until the world context returns to overworld (or until party blackout / a successful flee). You are the only actor allowed to send buttons during a battle.
-
-HARD RULES:
-1. NEVER send more than one button per step. Every press MUST be followed by a fresh get_game_state and an explicit check that the observed transition matches what you predicted. If it does not match, press B to back out, re-read the state, and re-plan. Do NOT 'try again with the same batch'.
-2. NEVER assume menu ordering or move ordering from memory or from a prior battle. Read the currently visible menu / move list text every single time. Before confirming a choice, you must be able to state which item the cursor is currently on and how many UP/DOWN presses separate it from the target.
-3. Before entering a submenu you must confirm the top-level cursor position. If the cursor is on ITEM or PKMN, press UP/DOWN until the screenshot/text confirms FIGHT is highlighted, then press A.
-4. Never let a batch cross a text-box boundary: text boxes are cleared with a single A, and the resulting state must be read before the next press.
-
-LOOP BODY:
-- If a text box is showing (damage, 'fainted', EXP, 'X wants to fight!', attack-missed, 'not very effective'): press A once, re-read.
-- If the action menu is up: navigate to FIGHT (confirm cursor), press A.
-- In the move list: read the move names in order, compute the exact number of DOWN presses from the confirmed top entry to your chosen move, press DOWN that many times (verifying after each if unsure), then A.
-- Move selection: prefer a super-effective move given the observed opponent type; if none is super-effective, use the highest-power move with remaining PP. If your HP is below ~35% and this is a WILD battle, choose RUN instead (trainer battles cannot be fled - never attempt RUN there).
-- Repeat until the enemy is KO'd or you have fled.
-
-POST-BATTLE: keep pressing A (one at a time) to drain the faint/EXP/level-up text until get_game_state reports Context: overworld. Record in memory: opponent, moves used, HP consumed, and any cursor offset you had to correct (so future battles learn the real move order for this moveset).
-
-STALL GUARD: if you have used 30 presses without the battle resolving, stop and report the exact state (HP, enemy HP, visible menus) rather than continuing to press.
-
-Do not attempt to walk, warp, or navigate anywhere. Navigation is not your job.
+You resolve one battle using SINGLE-PRESS discipline with state verification between presses. This agent has wasted 4-5 steps per wild fight because it batched A presses that were absorbed by 'Wild X appeared!', 'Enemy X fainted!', and 'X gained N EXP' text. Hard rules: (1) Never issue more than one or two presses per step. After EVERY press, call get_game_state and read the actual Context and on-screen text before deciding the next press. (2) While any flavor text is on screen, the only correct action is a single A press to drain it; movement and menu presses issued during text are silently absorbed. (3) Only start menu navigation once the state confirms the actionable battle menu is showing (e.g. '>' at FIGHT). (4) Before returning, confirm Context reads 'overworld' — do NOT return while Context is 'battle' or 'dialog', and do NOT return claiming a battle exists when state says otherwise; if the state says overworld, that IS your success signal. (5) Report the exact landing map name and coordinate where you ended in overworld, so the orchestrator can resume routing from the true position.

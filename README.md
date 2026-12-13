@@ -7,9 +7,9 @@ Model: `qwen4-35b-a3b`
 | | |
 |---|---|
 | `policy.md` | the policy the player is following now, as it last rewrote it |
-| `skills/` | code it wrote to do things in the game (14) |
-| `subagents/` | helpers it defined for itself (55) |
-| `memory/` | what it decided was worth remembering (64) |
+| `skills/` | code it wrote to do things in the game (16) |
+| `subagents/` | helpers it defined for itself (58) |
+| `memory/` | what it decided was worth remembering (68) |
 | `milestones.md` | how far it has got (13 reached) |
 | `evolution_log.jsonl` | one line per evolution pass: what was created, changed or retired |
 

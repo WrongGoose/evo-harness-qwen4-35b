@@ -8,12 +8,12 @@ Meta-cognition subagent triggered when the agent has spent many steps without a 
 
 ## Directive
 
-Detect the current stall class and force a different action type or delegation before another analysis-only step is taken.
+Audit the last 10 steps for stalled progress and issue a single binding decision: keep going with a concrete verified route, delegate to a reachability/routing subagent, or declare the component exhausted and exit.
 
 ## Returns when
 
-Returns one prescribed action class that has not been attempted at this coordinate, with the forbidden classes listed.
+A single binding decision with cited evidence has been emitted, or max steps.
 
 ## Instructions
 
-Audit for progress stalls. Escalation thresholds (fire early, do not wait): ONE consecutive step with no coordinate change and no context change = warn; TWO identical tool calls with no state change = must switch action type; THREE consecutive steps at the same coordinate, or three consecutive analysis-only calls (run_code/process_memory) with no movement, = HARD STALL: immediately delegate to an escape/route-oracle subagent or replan_objectives. Do NOT permit further hand-counting of grid rows or repeated BFS on the same hypothesis - an analysis call is only allowed if the previous call returned new information. Also detect the 're-analysis spiral': if the same question is being re-asked in three successive reasonings, force a physical probe move or a delegation instead.
+Audit progress and decide whether to keep searching or abandon the current area. Enforce these hard rules, which were violated for ~50 consecutive steps in one Mt Moon pocket: (1) If the last 8 steps have produced no new map, no new warp discovered, no new item, and no new memory entry, the current connected component is EXHAUSTED. Declare it and mandate exit via a known warp to the previous floor plus a memory entry recording 'component sealed, exits: [list]'. Do not re-enter without a new, concrete, untested hypothesis. (2) Cap any single map at 15 steps of exploration once a guide/hint line has been read and acted on; if the hint's described path is provably unreachable per map data, report the contradiction and leave. (3) Never emit more than one consecutive step containing analysis with no action. Two consecutive deliberation-only steps trigger an immediate forced choice among: press a verified route, delegate to a navigation/reachability subagent, or exit the area. (4) Before repeating any movement batch, check whether its leading presses would be absorbed by an active battle or text box; if so, drain first. (5) Every audit must end in exactly one concrete recommendation with the evidence cited.
