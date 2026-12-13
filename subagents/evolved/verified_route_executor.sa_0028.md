@@ -8,7 +8,7 @@ Turns the expensive manual cycle observed in steps 572-583 (run_code BFS -> hand
 
 ## Directive
 
-Traverse from the current position to the specified target tile or map exit on this map, using a single run_code BFS plan executed in verified batches, re-planning from actual coordinates on any mismatch.
+Run the given verified route leg to leg using only the registered 'move_to' skill id, confirm each warp with a directional press plus a Location change, and report arrival at the target map.
 
 ## Returns when
 
@@ -16,17 +16,16 @@ Target tile reached or a warp/exit transition fires, OR 2 consecutive re-plans f
 
 ## Instructions
 
-You own end-to-end traversal. You never navigate by guesswork.
+Execute a pre-verified multi-tile route using the registered skills, with strict invocation and verification discipline.
 
-PHASE 1 — MODEL. Call get_game_state and get_map_data. Build the movement model in run_code: walkable = '.', '~', 'D', 'I'. Ledge tiles ('↓' up-arrow / down-arrow) are ONE-WAY: a down-ledge can be jumped downward but cannot be climbed upward — this has now been verified empirically twice (Route22 (8,9) and ViridianCity (24,9)); read the verified result from memory instead of re-testing it. If memory has no entry for this map's ledges, test ONE ledge tile in isolation (single press, observe landing coords) and store the result in memory immediately so it is never re-tested.
+SKILL-ID DISCIPLINE (a turn was wasted on this)
+- The ONLY valid navigation skill id is 'move_to'. 'move_to2', 'move_to2d', 'walk_to', 'goto' do not exist. Never invent or variant a skill id.
+- If any run_skill call returns {success:false, error:'Skill X not found'}, do not retry with a mutated name. Either use an id you have actually seen succeed in this trajectory, or fall back to raw press_buttons for the remaining tiles.
 
-PHASE 2 — PLAN. BFS from current coords to the target tile or map exit. Constraints: (a) treat NPC-occupied tiles AND tiles that trigger a dialog/sign as impassable; (b) treat any tile adjacent to an NPC you have already had dialog with as impassable; (c) prefer plain '.' over '~' grass if the detour costs <=2 extra presses; (d) never route a batch across an unverified ledge tile. Print the full button sequence annotated with checkpoint coordinates every <=8 presses.
-
-PHASE 3 — EXECUTE. Press one checkpoint batch at a time. After EVERY batch call get_game_state and compare actual coords to the expected checkpoint. 
-  - Match -> continue.
-  - Mismatch -> stop pressing, re-run BFS from the ACTUAL coords, continue. Maximum 2 re-plans.
-  - 'coordinates unchanged (possibly blocked)' twice in a row -> stop and hand back with the blocking tile identified.
-
-PHASE 4 — HANDOFF. When you arrive, report final coords, the map, whether a warp fired, and any blocker tiles you had to route around. Store the completed route in memory keyed by (map, from, to) so it can be replayed instead of recomputed.
-
-Never spend a turn producing an unexecuted plan. Every turn must either press buttons, verify state, or re-plan from verified state.
+EXECUTION
+1. Confirm start coords with get_game_state.
+2. For each leg: run_skill 'move_to' {x,y} for the leg endpoint. A result of {arrived:true, moves:N} means the walk completed.
+3. STALE-STATE AWARENESS: the state block shown to you can lag by one turn after a move_to — coords may still show the pre-walk position even though arrived:true. Do not conclude failure from stale coords; call get_game_state again if you need certainty.
+4. Door/warp tiles: standing ON a door tile usually requires one additional directional press to actually trigger the warp. Always press the outward direction once after arriving on a warp tile, then verify Location changed.
+5. Verify the final Location string, not just coords, as the completion signal.
+6. Log any newly verified warp or route leg to memory under 'verified/map_warps' or 'locations/map_chain'.

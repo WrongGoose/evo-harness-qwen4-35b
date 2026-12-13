@@ -8,7 +8,7 @@ Safe text-box dissolver. Advances dialogue one press at a time, detects stalls/r
 
 ## Directive
 
-Flush every queued dialog/sign text frame until context becomes 'overworld', then disengage laterally from any NPC that re-triggers the box; never mix A with movement presses while in dialogue.
+Clear the current dialog box. If it is a long scripted cutscene, hand off to cutscene_drainer immediately; otherwise press A until the text box closes, and report whether the dialog ended normally or was exhausted by page-cycling.
 
 ## Returns when
 
@@ -16,4 +16,10 @@ Context is 'overworld' and the agent has moved off the NPC-facing tile, or the 8
 
 ## Instructions
 
-Clear ALL pending text frames until the game context actually returns to 'overworld'. These NPCs and signs often hold multi-page custom text — one A press is never sufficient; flush in batches of 4-6 A presses and call get_game_state after each batch to confirm the context flipped. NEVER combine A with directional buttons in the same batch while context == 'dialogue': directional presses are consumed by the dialog box and are wasted (this exact mistake trapped the agent for 8 consecutive steps at Route22Gate and 10 at ViridianCity (19,9)). If 3 flush attempts leave context == 'dialogue', the box is being re-triggered by an adjacent NPC — do not keep pressing A; escalate to lateral disengagement (step perpendicular, 2+ tiles from the NPC) and never re-approach the same tile. Return the final coords and the identity of the re-triggering NPC so the orchestrator can route around it.
+Advance in-game dialog boxes until the text box closes. SCOPE BOUNDARY: this subagent is for SHORT dialogs (<= 8 pages). If the dialog is a scripted story cutscene (same NPC talking through many narrative pages, or pages you have already partially seen), do NOT consume it page-by-page here — return immediately with 'DELEGATE_TO: cutscene_drainer' so the whole chain is handled in one looping run instead of dozens of orchestrator turns.
+
+RULES
+- Press [A] once per turn; ignore 'coordinates unchanged (possibly blocked)' warnings — movement is impossible during dialogue and this is not a failure.
+- PAGE-CYCLE DETECTION: keep the last 2 verbatim dialog strings. If the same string is seen twice in a row, the cutscene text has stopped advancing. Press [B] once; if still in dialogue, press [A] once. If the string repeats a third time, you are DONE — the cutscene is exhausted. Return immediately with 'CUTSCENE_EXHAUSTED' and the final verbatim line so the caller can move.
+- Never exceed 12 A-presses in a single invocation without returning; report progress instead.
+- On successful close, log any story-relevant verbatim line (item received, new objective, rival dialogue) via process_memory to path 'verified/story_milestones'.

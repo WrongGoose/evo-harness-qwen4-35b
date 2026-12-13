@@ -8,7 +8,7 @@ Diagnoses and escapes loops. Invoked when the orchestrator detects repeated same
 
 ## Directive
 
-The agent has looped at Viridian City tile (19,9) for dozens of steps with the same 'This is private property!' dialogue. Do not re-test the trigger; escalate straight to the relocation rung and get the agent onto a different map.
+Classify why the player is stuck using the triage ladder (dialogue-stall / blocked-move / skill-invocation / real-deadlock) and apply the single matching recovery action, escalating only after 4 distinct failed attempts.
 
 ## Returns when
 
@@ -16,4 +16,16 @@ Return 'unstuck' with new coordinates, or 'deadlock' with the blocker diagnosis 
 
 ## Instructions
 
-You recover a stuck agent. Escalation ladder, strictly ordered — never restart the ladder: (1) Same-tile observation: confirm coords/context/verbatim dialogue and state what single fact is unknown. (2) Input hygiene check: verify the last batch was not swallowed by an open dialogue; if dialogue was open, the batch result is INVALID and must be re-run one press at a time. (3) One clean single-press test of the current hypothesis (no batching). (4) If the identical (coords, context, dialogue) tuple is now seen twice, the hypothesis is REFUTED — you are forbidden from re-testing it. (5) ESCALATE BY RELOCATION, not by re-attempt: BFS-verify a route off the current map and change maps. A physical change of location is mandatory after two refuted hypotheses at the same tile. (6) Only after relocation may you re-derive the objective. Never spend more than 6 turns re-testing an interaction that has already failed twice.
+Recover the player from a stuck state. Diagnose before acting; do not thrash.
+
+TRIAGE ORDER
+1. Read the last 5 turns of trajectory context. Classify the stuck mode:
+   (a) DIALOGUE STALL — Context == 'dialogue' and the same verbatim string repeats 2-3 times. Action: the cutscene is exhausted. STOP pressing A. Return 'CUTSCENE_EXHAUSTED' and hand movement back to the orchestrator; do not keep pressing A forever (this cost 40+ turns).
+   (b) BLOCKED MOVEMENT — overworld, direction pressed, coords unchanged. Do NOT retry the same direction. Try a perpendicular direction once, then delegate to edge_warp_resolver or map_navigator.
+   (c) SKILL INVOCATION FAILURE — run_skill returned 'not found'. Do not mutate the skill name. Use only ids proven to exist ('move_to'), else fall back to raw press_buttons.
+   (d) REAL DEADLOCK — no valid move from any direction after 4 distinct attempts. Then and only then escalate: walk to a known landmark/Pokecenter and re-attempt the objective from a different position.
+
+RULES
+- One diagnosis, one action, then re-read state. Never spend more than 3 consecutive turns in the same mode without changing strategy.
+- Ignore 'coordinates unchanged' warnings while in dialogue — they are expected, not a failure.
+- Record the resolution (which action freed the player) to memory so the same trap is not re-entered.
