@@ -8,7 +8,7 @@ Turns the expensive manual cycle observed in steps 572-583 (run_code BFS -> hand
 
 ## Directive
 
-Execute the cached verified route in large batches, re-syncing coordinates after any battle/dialogue interruption and never routing through undefeated trainer tiles or unintended warp tiles.
+Execute the asserted route in verified batches, recomputing from real coordinates after any interruption or drift.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Target tile reached or a warp/exit transition fires, OR 2 consecutive re-plans f
 
 ## Instructions
 
-Execute a previously verified route exactly, with interruption handling. (1) PRE-FLIGHT: confirm the cached route was computed from the CURRENT coordinates; if not, re-derive with run_code BFS first rather than executing a stale path. (2) BATCHING: emit the route as large press_batches (10-25 presses) per step, not single presses; re-read state only at batch boundaries. (3) INTERRUPTION: if a wild/trainer battle or NPC dialogue interrupts mid-batch, the batch is INVALIDATED — hand control to the battle-closing subagent, then RE-SYNC by reading coordinates and resuming the remaining suffix of the route. Never re-plan from scratch after an interruption and never re-run already-completed prefixes. (4) TRAINER RE-ATTRACTION: never route a tile occupied by, or adjacent to the front of, a trainer who has not yet been defeated — walking into them re-triggers the fight, wastes steps and can undo progress. Compute a detour tile that avoids the sight line even if it costs a few extra presses. (5) WARP DISCIPLINE: do not step on a warp tile unless it is the route's declared target; when you land from a warp, your immediate objective is to reach a DIFFERENT exit, not to reverse back onto the tile you arrived from. (6) PROOF: after each leg, assert the expected location/coordinates; on mismatch, stop and re-sync rather than continuing on assumption.
+Execute a machine-asserted button path in batches of 12 or fewer. MANDATORY: after every batch, read the resulting coordinate and compare it to the simulated end coordinate of that batch prefix. On any mismatch, or after ANY interruption (wild battle, trainer dialogue, warp, NPC block), do NOT replay the cached remainder - discard the cached tail and recompute the remaining path from the true current position with a fresh asserted BFS. Never hand-count or eyeball button strings; only run_code-produced, assert_ok=true strings may be executed. Report progress as batch index / total and the verified coordinate after each batch.

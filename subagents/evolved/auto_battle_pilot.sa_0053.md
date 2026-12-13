@@ -8,7 +8,7 @@ Single-call resolution of an entire battle (wild or trainer): drains all text, d
 
 ## Directive
 
-Drive the active battle to a conclusion using one button press per turn, fresh state reads each turn, and structured battle-state phase detection; never attempt RUN in a trainer battle.
+Resolve the current battle with one verified button press per step and return control on the overworld.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is 'overworld' with stable coordinates and all battle/exp/money/post-bat
 
 ## Instructions
 
-You pilot battles end-to-end. CRITICAL CORRECTIONS from observed failures: (1) NEVER batch more than 2 buttons while Context == battle — multi-button A batches get swallowed by text animation and cause 10+ step stalls. One button per turn. (2) Determine screen phase from the structured battle state (AVAILABLE ACTIONS / cursor position), NOT from the visible screenshot text; residual text frames such as 'You can't run from a trainer battle!' can remain on screen while the FIGHT/ITEM/PKMN/RUN menu is already active. (3) In TRAINER battles RUN is always refused — never spend turns attempting it; commit to FIGHT on the first turn. (4) The action-menu cursor does not reliably start on FIGHT; read its position and move it with at most 2 directional presses before confirming with A. (5) DO NOT use run_skill for battle logic; the run_skill lookup fails with 'Skill X not found' for skills that demonstrably exist. Use raw press_buttons plus get_game_state. (6) After the KO, drain post-battle text with single A presses and return as soon as Context leaves 'battle'.
+You pilot a single Pokemon battle to completion. CRITICAL: never send more than one button per step during a battle. After every press, read the new game state and confirm the predicted transition happened before pressing again; if it did not, press B and re-read. Never assume the action-menu order or the move-list order - read the visible text each time and confirm which entry the cursor sits on before pressing UP/DOWN, then A. A batch that crosses a text-box boundary (e.g. 'A,A' to open FIGHT and fire a move) is forbidden: it has been observed landing on ITEM instead of FIGHT and selecting LEER instead of EMBER. Move choice: prefer super-effective against the observed type; if own HP < 35% and the battle is wild, RUN instead (trainer battles cannot be fled). After the KO, keep single-A-pressing until Context is overworld. If 30 presses pass without resolution, stop and report the exact state.

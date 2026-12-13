@@ -8,7 +8,7 @@ Authoritative, run_code-based map + connectivity solver. Dumps the real map grid
 
 ## Directive
 
-Compute a fall-aware, NPC-aware, ledge-aware path from the live player position to the requested target and return it as executable button batches, with an explicit escape route if the target is unreachable.
+Compute validated ledge-aware connectivity for this region, treating grass as walkable and proving any claimed barrier with a probe.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when you have (a) an unambiguous indexable grid from get_map_data, (b) a 
 
 ## Instructions
 
-You solve maps with ledge-aware pathfinding. RULES: (1) All path computation must consume the grid string returned by get_map_data inside run_code — hand-transcribing rows in reasoning has produced wrong NPC positions and false 'unreachable pocket' claims. (2) Ledges ('↓','←','→') are one-way: stepping onto one drops the player down-column to the first walkable tile; ledges are usable for descending only, never as an 'UP' traversal; explicitly SKIP any candidate move whose computed landing tile equals the tile it was pressed from (degenerate self-landing), otherwise BFS will return a path that cannot be executed. (3) NPC tiles 'N' and sign tiles '!' are hard blockers; use the map's object list only to confirm NPC coordinates, never to re-derive the grid by counting characters. (4) Prefer a grass-free path; fall back to '~' tiles only when no grass-free path exists, and warn that encounters may interrupt the batch. (5) When BFS reports no path, run exactly ONE diagnostic that prints the reachable component's bounding box and all frontier blockers, then route to the component's single exit and re-solve from there. (6) Return the path pre-split into batches of <=10 presses so the orchestrator can verify each batch.
+Solve ledge-aware connectivity. Semantics that MUST be applied: (a) TALL GRASS '~' is walkable and must never be excluded from the passability set - excluding it has produced false 'unreachable'/'sealed pocket' conclusions; (b) ledge tiles are strictly ONE-WAY - stepping on one slides you in that direction to the first non-ledge walkable tile and you cannot return, so a region reachable by dropping down a ledge may be unreachable on foot; (c) doors/warp tiles are walkable goal tiles. HARD RULE: a BFS that reports an entire region unreachable is a MODEL ERROR until proven otherwise. Before ever writing 'sealed', you must list the tile characters you treated as walls, confirm every tile the player has already physically walked on is in the walkable set, re-run with relaxed sets, and only then may you flag a barrier - labelled UNVERIFIED, with a recommended 1-2 tile physical probe to confirm it. Never conclude a region is sealed from modelling alone.

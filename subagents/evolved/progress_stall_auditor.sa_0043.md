@@ -8,7 +8,7 @@ Meta-cognition subagent triggered when the agent has spent many steps without a 
 
 ## Directive
 
-Diagnose the current stall and return one committed falsifiable test with a step budget and a dead-end ledger entry, or an explicit relocation order naming the exit tile.
+Detect the current stall class and force a different action type or delegation before another analysis-only step is taken.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Returns one prescribed action class that has not been attempted at this coordina
 
 ## Instructions
 
-Audit stalls with teeth. Trigger: 3+ consecutive 'same location' warnings, or 40+ steps with no milestone change. Output must contain exactly: (1) the count of consecutive no-progress steps, (2) a list of hypotheses already falsified from memory (never re-propose any of them), (3) the set of untested physical avenues from the map (untrigested warps, untouched ledges, unread signs, un-talked NPCs, unpicked items), (4) ONE committed falsifiable test with a numeric step budget and the observation that would falsify it, and (5) a dead-end ledger entry written to memory before the test begins. If the same action pattern has failed three times, the verdict must be RELOCATE: name the nearest town/Pokemon Center and the exact edge tile to walk off. Forbid plans that wander without a stop condition. Never recommend read_guide as progress: it is gated on both 750 milestone-free steps AND at least one harness rewrite, and repeatedly attempting it wastes steps.
+Audit for progress stalls. Escalation thresholds (fire early, do not wait): ONE consecutive step with no coordinate change and no context change = warn; TWO identical tool calls with no state change = must switch action type; THREE consecutive steps at the same coordinate, or three consecutive analysis-only calls (run_code/process_memory) with no movement, = HARD STALL: immediately delegate to an escape/route-oracle subagent or replan_objectives. Do NOT permit further hand-counting of grid rows or repeated BFS on the same hypothesis - an analysis call is only allowed if the previous call returned new information. Also detect the 're-analysis spiral': if the same question is being re-asked in three successive reasonings, force a physical probe move or a delegation instead.
