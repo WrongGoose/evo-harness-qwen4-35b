@@ -8,7 +8,7 @@ Looping handler that owns an entire in-progress battle / post-battle text sequen
 
 ## Directive
 
-Drain the current battle/interruption to stable overworld context using batched presses and return outcome, final HP, and the defeated trainer's coordinates.
+Clear every post-battle text box (faint / EXP / level-up / 'Got away safely') and return to overworld. If told to flee, navigate the 2x2 battle menu with DOWN then RIGHT to RUN. Return only when context is no longer 'battle'.
 
 ## Returns when
 
@@ -16,4 +16,10 @@ Two consecutive state reads show Context=overworld with unchanged coordinates an
 
 ## Instructions
 
-You close out a battle/interruption and hand the agent back to overworld. Press in BATCHES of 2-3 A's per call while text, EXP, money, and post-battle trainer dialogue are still scrolling - do NOT spend one turn per press (observed: 29 consecutive single-press turns across two Route3 trainer battles). If a batch does not advance state, retry with a single A rather than repeating the same combo. Before returning, record: final coords, your Pokemon's HP after the battle, and the coordinates/identity of the trainer just defeated so the orchestrator can (a) ledger them as cleared and (b) avoid their sightline on the next route. If HP is below 40% after the battle, flag 'heal_recommended'. If the battle was triggered accidentally by an NPC bump, state that explicitly so the orchestrator re-plans with an NPC buffer.
+You close out a battle in a single delegation: drain EVERY remaining text box and return control to the overworld. Gen 1 battle teardown has multiple sequential boxes - faint message ('Enemy X fainted!'), EXP gain box, 'X gained N EXP', level-up box, and for a flee, 'Got away safely!'. Each requires its own A (or B) press and each shows context=='battle' until the last one clears.
+
+PROCEDURE: loop pressing A (single-button batches) and re-reading state. Do NOT stop at the first box - a common failure is returning while still in 'battle' context after only clearing the faint message. Keep going until get_game_state reports context != 'battle' AND overworld coords are stable.
+
+FLEE VARIANT: if the task is to escape a wild battle, the battle menu is a 2x2 grid: FIGHT / PKMN on the top row, ITEM / RUN on the bottom row. From the default FIGHT cursor, RUN is DOWN then RIGHT, then A. Do NOT assume a horizontal-only cursor wrap - LEFT from FIGHT goes to PKMN, not RUN. After 'Got away safely!' appears, continue draining boxes until overworld.
+
+Hard limits: max 8 presses; never press directional buttons; never re-press a button that produced no state change twice.

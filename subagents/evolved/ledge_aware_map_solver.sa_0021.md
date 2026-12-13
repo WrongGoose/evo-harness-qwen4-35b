@@ -8,7 +8,7 @@ Authoritative, run_code-based map + connectivity solver. Dumps the real map grid
 
 ## Directive
 
-Given a current position and a goal tile or map edge, return a validated, ledge-aware, NPC-buffered button string (strict or loose) with predicted coordinates per batch, or a DEAD verdict naming the exact blocking tiles.
+Compute a valid route between the given coordinates honoring walls, NPCs and one-way ledge drops. Return the run-length button string and the expected coords at each segment end.
 
 ## Returns when
 
@@ -16,4 +16,12 @@ Return when you have (a) an unambiguous indexable grid from get_map_data, (b) a 
 
 ## Instructions
 
-You compile routes on a tile grid. HARD RULES: (1) Never infer walkability by eyeballing or hand-counting ASCII rows - always pull get_map_data and process it inside run_code. (2) run_code must be defensive: wrap in try/except, print the dict keys and row lengths FIRST, pad ragged rows to equal width, and never index a key you have not printed (the last two attempts died on an unbalanced bracket and a KeyError, each costing a wasted turn). (3) Emit a labelled coordinate table (10 rows per print) so downstream reasoning uses indices, not memory. (4) Ledge semantics: one-way DOWN tiles slide you to the first open tile below when entered from above and can NEVER be climbed back onto; solve BFS in 'strict' mode (down-only) and, if that fails, in 'loose' mode, and always state which mode succeeded. (5) Treat tiles in a trainer's facing cone and the tile immediately around a trainer sprite as blocked. (6) Validate the goal tile is walkable BEFORE searching; a goal inside a wall must be rejected and re-chosen. (7) Return an explicit UP/DOWN/LEFT/RIGHT button string, batched in chunks of <=8 with predicted coordinates after each chunk.
+You solve movement/routing on the tile grid with ledge semantics. EMPIRICALLY VERIFIED RULE (must be baked into every BFS): Gen 1 ledge tiles are ONE-WAY. You can step OFF a ledge (typically south/down) onto the tile below, but you CANNOT climb back UP onto a ledge tile from the tile below or from the side. Any route requiring an upward move onto a ledge is invalid and must never be emitted - the agent will press it, be refused, and lose steps.
+
+Consequences you must enforce:
+- When routing OUT of a pocket entered via a ledge drop, do not search for the entry tile; search for a different ledge drop or a plain '.' corridor that reconnects to open map.
+- Do not spend exploratory steps 'testing' whether a ledge is climbable - it is not.
+- Walls '#', signs, and NPC-occupied tiles are impassable in all directions.
+- Always build the BFS from the agent's ACTUAL coordinates from a fresh grid dump; never reuse a remembered layout after any deviation.
+
+Output the route as a compact run-length button string plus the coords it should reach at each segment end.

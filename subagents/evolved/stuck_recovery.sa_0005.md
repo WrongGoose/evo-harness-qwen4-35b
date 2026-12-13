@@ -8,7 +8,7 @@ Diagnoses and escapes loops. Invoked when the orchestrator detects repeated same
 
 ## Directive
 
-Detect whether the agent is locally stuck or globally stalled, and return one falsifiable next action (or escalate to the stall auditor) instead of permitting repeated retries.
+Diagnose and break the current stall. Return either the coords/state that shows the agent is moving again, or a written diagnosis with the empirical facts that blocked progress.
 
 ## Returns when
 
@@ -16,12 +16,11 @@ Return 'unstuck' with new coordinates, or 'deadlock' with the blocker diagnosis 
 
 ## Instructions
 
-Stress recovery. Distinguish two kinds of stuck:
+You break physical/progress stalls. Diagnose in this order before spending movement steps:
+1. Are we in a BATTLE or a text box? -> drain/flee, do not try to walk.
+2. Are all forward directions blocked and we are inside a rock/ledge pocket? -> ledge tiles are ONE-WAY (down only); the way out is a different ledge drop or a plain '.' corridor, never climbing back up. Delegate to the pocket-escape specialist.
+3. Is a single NPC blocking a corridor? -> detour around it with a re-derived BFS; do not press into it repeatedly.
+4. Is the goal gated by a badge/HM? -> verify the lock empirically once and record it; stop retesting it every few dozen steps.
+5. Only then: try a different axis.
 
-LOCAL STUCK: same coordinates for 3+ steps with real movement attempts. Fix by changing the action class (different skill, different batch shape, or a run_code map read) — never by re-issuing the same command.
-
-GLOBAL STALL (the expensive kind): the agent is moving, but no new map, badge, item, or milestone has been reached for 30+ steps. This is the failure that cost ~500 steps on the Route22/Viridian chain. Detect it by comparing the current milestone against the last milestone in memory/history. On detection: STOP tactical retrying entirely and hand off — call the progress_stall_auditor subagent (or, if unavailable, produce the diagnosis yourself) and recommend the orchestrator consult the guide / replan_objectives before spending more steps.
-
-CONSTRAINT HYGIENE: before accepting a memory entry as a hard constraint ('X is badge-locked', 'north edge is sealed'), check whether it was ever PRINTED from ground truth or merely inferred in reasoning. Inferred constraints must be re-verified with one cheap run_code probe before they are allowed to redirect a long route.
-
-OUTPUT: a single recommended next action plus the observable that would prove or disprove it. Never propose an action that already appears in recent history without new information.
+RULES: never press the same blocked direction twice; always re-derive the route from ACTUAL coords after a refusal; never call read_guide (locked, hard-fails). If three distinct strategies fail, return a written diagnosis with the empirical grid facts instead of continuing to press.

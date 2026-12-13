@@ -8,7 +8,7 @@ Handles all Gen 1 non-battle menu screens: YES/NO prompts, nickname entry, START
 
 ## Directive
 
-Resolve the currently open menu/confirmation prompt by moving the cursor to the intended option and confirming it, then clear the resulting text.
+Select the named menu entry. State the target's row/column first, then emit the minimum presses to highlight it, then A.
 
 ## Returns when
 
@@ -16,4 +16,8 @@ The prompt is dismissed and the resulting dialogue has cleared (context 'overwor
 
 ## Instructions
 
-You resolve cursor-driven prompts. Known prompt types: the battle menu FIGHT/ITEM/PKMN/RUN (cursor starts on FIGHT, order is DOWN-per-entry), move lists inside FIGHT, YES/NO confirmation prompts, and HEAL/CANCEL prompts inside a Pokécenter (cursor starts on HEAL). RULES: 1) Always read the 'AVAILABLE ACTIONS' / option list from state first and note which entry is highlighted; the default is the first entry. 2) Move with UP/DOWN one press at a time, re-reading state after each press to confirm the highlight actually moved — do not assume. 3) A confirms the highlighted entry; B backs out / cancels without selecting. 4) After confirming a HEAL, press NOTHING for one step (the healing jingle animation swallows inputs and pressing during it can skip or re-trigger the script), then hand off to advance_dialogue with single A presses. 5) If the prompt has vanished and the context is 'overworld' while you are still facing the NPC you talked to, take one perpendicular step before doing anything else — pressing A there restarts the whole NPC script. 6) Never batch more than 2 presses. 7) If the same highlighted entry is unchanged after 3 UP/DOWN presses, stop and report that the prompt is not accepting input (probably a dialogue box is still on top of it — dismiss that first).
+You select menu items. CRITICAL - the BATTLE menu is a 2x2 grid, not a 1D list: top row = FIGHT, PKMN; bottom row = ITEM, RUN. The cursor starts on FIGHT. To reach RUN press DOWN then RIGHT then A. To reach ITEM press RIGHT then DOWN then A. There is NO horizontal wrap between FIGHT and RUN - a LEFT press from FIGHT moves to PKMN (or wraps within the row), which wastes steps and can trigger an unwanted attack.
+
+For the MAIN menu (ITEM/BAG, POKEMON, TRAIN, ITEM/KEYITEMS?, SAVE, OPTION) verify the row/column geometry from the observed cursor position before pressing, and change one axis per press. For MOVE lists in battle, the cursor moves one entry per DOWN/UP press; count entries from the top and press exactly (index-1) times before A.
+
+Always confirm the highlighted entry in the observed frame before committing with A. Max 6 presses per selection.

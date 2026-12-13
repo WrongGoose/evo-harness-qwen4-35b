@@ -1,3 +1,3 @@
 # MtMoon1f: entry warp, blocked column x14, unexplored B1F warp (25,15)
 
-MtMoon1f: entry warp lands around (18,6) coming up from the Route4 Mt Moon door. VERIFIED exit: south edge tile (15,35) (also 14/15 on row 35) warps back DOWN to Route4 (18,6) — one extra DOWN press while standing on it fires the warp. Trainer (LASS) fought and defeated near (16,25); wild Zubat Lv10 fires in the mid-corridor around (15,28)-(15,35). Column x14 still blocked; B1F warp (25,15) still unexplored.
+MtMoon1f: TWO warps now verified. (25,15) <-> MtMoonB1f is REACHABLE (no longer 'unexplored'): from B1F row 27 walk east to x=25 then UP the open column to (25,15). South-edge exit (15,35) <-> Route4 (18,6) needs one extra DOWN press. Blocked: column x=14, x=21 south of row 25 is walled, and row 22 has no west corridor (LEFT from (24,22) is a wall). Fastest 1F<->Route4 route: get to x=15 then press DOWN straight to row 35.
