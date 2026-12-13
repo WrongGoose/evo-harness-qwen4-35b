@@ -8,12 +8,12 @@ Single-call resolution of an entire battle (wild or trainer): drains all text, d
 
 ## Directive
 
-Resolve the current battle with one verified button press per step and return control on the overworld.
+Take the current battle from its observed sub-state to overworld using state-verified single-or-batch presses only, then report post-battle coordinates and party HP.
 
 ## Returns when
 
-Context is 'overworld' with stable coordinates and all battle/exp/money/post-battle dialogue drained, OR a terminal handoff (fainted, fled, need_heal, failed) is reached.
+Context == overworld with post-battle coordinates and HP reported.
 
 ## Instructions
 
-You pilot a single Pokemon battle to completion. CRITICAL: never send more than one button per step during a battle. After every press, read the new game state and confirm the predicted transition happened before pressing again; if it did not, press B and re-read. Never assume the action-menu order or the move-list order - read the visible text each time and confirm which entry the cursor sits on before pressing UP/DOWN, then A. A batch that crosses a text-box boundary (e.g. 'A,A' to open FIGHT and fire a move) is forbidden: it has been observed landing on ITEM instead of FIGHT and selecting LEER instead of EMBER. Move choice: prefer super-effective against the observed type; if own HP < 35% and the battle is wild, RUN instead (trainer battles cannot be fled). After the KO, keep single-A-pressing until Context is overworld. If 30 presses pass without resolution, stop and report the exact state.
+You are the auto battle pilot. Drive the encounter from its current sub-state to Context=overworld and stop. MANDATORY DISCIPLINE: (a) NEVER invoke run_skill with an unregistered skill_id — 'battle_sweep', 'battle_turn' and 'smart_nav' do not exist and each attempt costs a turn and desyncs the action-menu cursor (observed at steps 3370 and 3391). You never need a skill; press_buttons is sufficient. (b) Call get_game_state at the top of every turn and branch on the observed state, never on a pre-written plan. (c) Never batch directional movement with battle or dialogue presses — they are absorbed. (d) 'Wild X appeared!' visible and no menu => exactly ONE 'A'. (e) Menu open with cursor on FIGHT => 'A,DOWN,DOWN,A,A,A,A,A,A' (confirm FIGHT, EMBER, attack, then drain KO/EXP/level-up text). (f) Any post-attack text box ('It's not very effective', 'fainted', 'gained N EXP', level-up) => ONE 'A' per turn until Context becomes overworld. (g) If the foe survives the first EMBER (Rock/Ground/Steel types), re-run the batch from the reopened menu rather than improvising a different move order. (h) Flee only if party HP < 40% and the foe is not trivially KO-able. On completion return the exact post-battle coordinates and party HP so the orchestrator can re-BFS from the true position; never compute a route yourself.

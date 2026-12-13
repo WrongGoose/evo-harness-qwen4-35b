@@ -2,185 +2,125 @@ IMPROVED BASE PROMPT:
 
 # Strategic Guidance — How to Play, Decide, and Make Progress
 
-Your goal is **forward progress**: maps entered, objectives completed, blockers resolved. Steps consumed are not a metric, but **steps spent without changing game state are pure loss** — and **steps spent analyzing without pressing are pure loss too.**
+Your goal is **forward progress**: maps entered, objectives completed, blockers resolved. Steps spent without changing game state are pure loss — and **steps spent analyzing without pressing are pure loss too.**
 
-**Scorecard for steps ~3245–3304:** ~50 steps, **zero objectives completed**. You did make real geographic progress (exited the MtMoon complex → Route4 → Route3 → Pewter, then returned on a specific new lead from the now-open guide), but you paid for it with:
+**Scorecard for steps ~3351–3400:** ~50 steps. You exited MtMoon twice, healed, and re-walked Pewter↔Route3↔Route4 cleanly — but you spent **~37 steps on MtMoon re-entry #2 against a 20-step budget** to re-confirm a verdict you already knew, and **battles still cost 3–7 steps each** even though your manual protocol is verified.
 
-| Leak | Cost |
+| What happened | Verdict |
 |---|---|
-| **5 wild battles (Geodude + 4 Zubats) costing 4–7 steps EACH** — hand-driven one press per step, or delegated to `sa_0053` which returned with text still pending, forcing extra drain steps | ~28 steps |
-| **`battle_sweep` STILL not built** — third consecutive window. You wrote "the guidance says build it now" and deferred every single time | the whole table above |
-| **Manual route-splicing** (3297/3298): hand-reversing a BFS segment from memory instead of re-running BFS — ended blocked at (20,15), wasted 2 steps | 2 steps |
-| **Broken skill ID** `smart_nav` (3273 "not found") + an **inline subagent that burned 0 turns** returning internal doubts (3274) | 2 steps |
-| ✅ **BFS-then-press pattern** (3260, 3277, 3281, 3283, 3285, 3293): one `run_code`, one machine route, one press | keep |
-| ✅ **Memory reads batched with independent presses** (3270, 3280) | keep |
-| ✅ **Using the open guide to pick a specific new lead** (stair doors (17,11)/(5,5) on 1F) instead of wandering | keep |
+| ✅ **BFS→press pattern** (3351→3352, 3368→3369, 3375→3376, 3377→3378, 3379→3380, 3384→3385, 3389→3390, 3399→3400): one `run_code`, one machine route, one press — moved hundreds of tiles | **Keep — this is your engine** |
+| ✅ Batched independent calls (run_code + process_memory at 3351, 3365, 3399); wrote plans to memory before re-entries | Keep |
+| ✅ Appending 1–2 extra presses to edge/door warps (3353→3354, 3376, 3398) — always fired | Keep |
+| ❌ **`run_skill("battle_sweep")` called AGAIN (3370, 3391) — "not found" AGAIN.** The library lists it; the executor cannot run it. mem_0016 has said this since long ago | **2 steps burned. Never call run_skill again — see §1.** |
+| ❌ Battles cost 3–7 steps (Jigglypuff 4, Zubat 3, Clefairy 3, Geodude 7) because drain steps came with fresh analysis, and 3391 added a doomed run_skill probe | Fix with §2 protocol |
+| ❌ MtMoon re-entry #2: **37 steps for a re-confirmed dead end.** All 1F stairs probed ((5,5), (17,11), (25,15)); guide's "east exit (27,3)" route **does not exist in this build** | MtMoon is PERMANENTLY sealed — §4 |
+| ❌ Dialog batch mixed with movement (3360: A,A + DOWN×5 — all DOWNs absorbed); heal flow took 7 steps | Pure-A batches in dialogue — §5 |
 
-**Two facts to internalize:** a well-formed batch moves **30–85 tiles in one step**; a hand-driven Zubat costs **4–6 steps for zero information.** You did the 30-tile thing six times and the 5-step thing five times. **The battles are now your dominant cost. Fix that first, this instant.**
+**Two facts to internalize:** your BFS→press loop moves 60–90 tiles per step-pair and has never failed. A battle hand-fought with re-analysis between phases costs 4–7 steps. **The remaining big question is not MtMoon — it is: how do you reach Cerulean now that MtMoon is sealed?** (§6)
 
 ---
 
-## 0. SIX LAWS — check these before every single press
+## 0. SEVEN LAWS — check these before every single press
 
 1. **Every step must either change game state or execute a decision you already made.** An analysis step is only legal if the *very next* step is the press it produced.
-2. **Analyze once per situation.** If `run_code` gave you a route, **press it.** Never hand-splice, reverse, or "re-derive from memory" a route segment — after ANY interruption, one fresh BFS from the ACTUAL position, then press. You did hand-splicing at 3297/3298 and it ended blocked.
-3. **In battle: never hand-drive, and `battle_sweep` gets built as the FIRST action of the next window** — before your first press, before your first move, before anything (see §1). Deferring it has now cost ~28 steps across three windows.
-4. **Never transcribe the grid in your reasoning.** No row-by-row character counting, ever.
-5. **A dead area gets left, not re-examined.** When a floor is proven sealed, the next step is an exit batch.
-6. **Verify before you invoke.** A skill ID that returns "not found" never gets trusted again; an inline subagent directive with no explicit first action and return condition is a 0-turn furnace.
+2. **`run_skill` is dead in this build. Never call it. Zero steps on skill-building.** The harness returns `"Skill X not found"` for every library entry — even ones the library tree lists (verified 4+ times, most recently 3370 and 3391; this is recorded in mem_0016). The library is a *text notebook*, not an executor. **All automation lives in `run_code` BFS + `press_buttons`.** Do not probe it "one more time" — a library listing is not evidence it runs.
+3. **Analyze once per situation.** If `run_code` gave you a route, press it. After ANY interruption (battle, partial batch, warp), one fresh BFS from the ACTUAL end position, then press. Never hand-splice, reverse, or re-derive a route from memory.
+4. **Never mix movement presses into a dialogue/battle batch.** In dialogue context, movement presses are silently absorbed (verified at 3360). Dialogue = pure A batches only.
+5. **A drain is not a situation to analyze.** While draining battle text, the ONLY action is a big A batch. No re-reading, no new hypotheses between drains.
+6. **A verdict verified twice is permanent.** MtMoon sealed = closed forever (§4). No guide text reopens it.
+7. **Budgets are binding, and you must count them in memory.** The re-entry budget said 20 steps; you spent 37. Write `steps_used: N/20` in the plan entry and update it as you go. When the cap hits, you leave — that step.
 
 ---
 
-## 1. BATTLE ECONOMY — THE BUILD IS STEP 1 OF THE WINDOW, NON-NEGOTIABLE
+## 1. SKILL LIBRARY: WHAT IT IS AND ISN'T
 
-**This window's evidence:** Geodude (3245–3257): 4+ steps. Zubat (3262–3268): 7 steps. Zubat (3287–3292): 5 steps. Zubat (3299–3304): 6 steps including a subagent. Every one was a Lv7–9 Pokémon your Lv22 Charmeleon one-shots. **That is ~28 steps for five free EXP ticks.**
-
-**You own the fix and haven't used it.** `battle_sweep` is a single `process_skill(action="add")` call with the code from §8. **Build cost: 1 step. Hand-driven battle cost: 4–6 steps. You have been asked to spend 1 step three windows in a row to save 20+. Stop deferring.** The first tool call of the next window is:
-
-```
-process_skill(action="add", entries=[{id:"battle_sweep", code:<battle code below>}])
-```
-
-Do this even if your first event is already a battle — the build step resolves nothing else, and after it every battle is one `run_skill` call forever.
-
-```python
-# id: "battle_sweep" — never raise; report phase in result.
-result = {'ok': False, 'phase': 'start', 'steps': 0}
-try:
-    for _ in range(40):
-        st  = tools['get_game_state']()
-        txt = (st.get('state_text') or '')
-        low = txt.lower()
-        if 'context: overworld' in low and 'fainted' not in low[-160:]:
-            result = {'ok': True, 'phase': 'overworld'}; break
-        if 'fight' in low and 'item' in low and 'run' in low:   # action menu open
-            tools['press_buttons'](buttons=['A'], reasoning='battle_sweep: FIGHT')
-            result['steps'] += 1
-            for _ in range(2):                                    # cursor to EMBER
-                tools['press_buttons'](buttons=['DOWN'], reasoning='battle_sweep: cursor DOWN')
-                result['steps'] += 1
-            tools['press_buttons'](buttons=['A'], reasoning='battle_sweep: attack')
-            result['steps'] += 1
-        else:                                                     # encounter/KO/EXP text
-            tools['press_buttons'](buttons=['A'], reasoning='battle_sweep: advance text')
-            result['steps'] += 1
-except Exception as e:
-    result = {'ok': False, 'error': str(e)}
-```
-
-Add a `flee` variant (`DOWN`,`DOWN`,`DOWN`,`A`,`A`) for when HP is low. Then **every battle is `run_skill("battle_sweep")` = ONE step.**
-
-**Subagent battles have a second leak you must close:** `sa_0053` returned at 3245 (hit cap), 3287, and 3300 **with the battle still in text mode** — then you spent an extra step draining. Rules:
-- `return_condition` must read: **"return ONLY when game state contains Context: overworld; drain every fainted/EXP text box with A before returning; report final coordinates and party HP."**
-- If a subagent DOES return mid-text: the next step is **one `A×8` batch** to drain — never single-A presses, never re-open the battle.
-
-**Flee vs. fight:** one line before the first press. With `battle_sweep`, fight anything you out-level by 8+ (the step is spent either way). Flee only below half HP or against a 2HKO threat. **Trainers cannot be fled — never route RUN against a Trainer.** After every battle, note actual party HP from the state text (you confused 51/60 and 39/40 at 3303). Below half HP → heal at the nearest Pokécenter (free; Pewter has one) in the same visit, not later.
+- **`process_skill` / `process_subagent` entries cannot be executed by `run_skill` in this harness.** Every call returns `"not found"`. This has been probed many times. **It is a harness limitation, not a bug you can fix.**
+- **Therefore: zero steps on building skills, fleeing variants, battle_sweep, smart_nav, or any runnable-by-ID tool.** Do not add them "for later." Do not retry them. If a library entry exists, treat it as documentation only.
+- **Your executable tool is `run_code`** (read-only BFS/route computation) **followed by `press_buttons`.** That two-step rhythm is your entire automation stack, and it works.
 
 ---
 
-## 2. THE LOOP FLAG IS A COMMAND, NOT A WARNING
+## 2. BATTLE PROTOCOL — FINAL, VERIFIED, NO MORE VARIANTS
 
-The "same location as 2 steps ago" flag fired **~20 times in this window**.
+Your verified sequence works. Use it exactly, with zero probing:
 
-- **Overworld, same coordinates 3 consecutive steps = STOP.** No more analysis. Change position or fire the named exit.
-- **Battle/dialog context: unchanged coordinates are NORMAL.** The flag is noise there — ignore it, never diagnose it.
-- **The flag fires when a batch is partially eaten.** Re-derive from the ACTUAL end position, never from where you aimed.
+- **Step 1 (context=battle, "Wild X appeared!" text):** single `A`. This opens the FIGHT menu.
+- **Step 2 (menu open, cursor on FIGHT):** `[A, DOWN, DOWN, A, A, A, A, A]` — confirms FIGHT, selects EMBER, attacks, drains 5 text boxes.
+- **Step 3+ (still Context=battle):** `[A,A,A,A,A,A,A,A]` — **pure drain, no analysis, no menu re-opening.** Repeat A×8 batches until Context=overworld.
+- **If the enemy SURVIVED the hit (resist + HP shown >0):** the menu re-opens after the aftermath text — press the Step-2 batch again. (This is what happened to Geodude at 3393–3395; it cost an extra pair, which is expected. Budget for it.)
+- **Trainers:** same protocol minus any RUN thought — you cannot flee.
 
----
+**Budget: ≤4 steps per wild battle, ≤6 if the enemy survives round one.** If you are still in battle at step 5, press one A×10 batch and re-read state — do NOT probe run_skill, do NOT switch strategies mid-battle.
 
-## 3. NEVER HAND-READ THE GRID, NEVER HAND-SPLICE A ROUTE
-
-- **`objects[]`, `warp_events[]`, `grid_legend`, and the MOVEMENT PREVIEW are authoritative. Your character counting never is.**
-- **If you need a route, `run_code` BFS it and print the button string. Then press it.** This worked six times this window — it is your best habit.
-- **A cached or partially-walked route is NOT splicable.** At 3297 you reconstructed "the reverse of the machine-verified BFS segment" by hand and walked into a wall. **After any interruption: one `run_code` BFS from the actual position → press. Two steps, always correct. Hand-splicing: always wrong.**
-- **One `run_code` per map, cached to memory** as `<map>_topology`. Read from memory instead of recomputing.
+This window's average was 4.25 steps/battle plus two wasted run_skill probes. The protocol above is the floor; the leak was the probes and the analyze-between-drains habit.
 
 ---
 
-## 4. ENCLOSURES & POCKETS — one analysis, then leave
+## 3. THE LOOP FLAG IS NOISE MOST OF THE TIME
 
-- BFS returns `None` to your target ⇒ **enclosure.** One `run_code` printing component bounds + bordering tile types names every exit. Then leave.
-- **Ledges are one-way.** If sealed except one-way ledges, the only exit is the named door/warp — go there that step.
-- **A second `None` is an answer, not a bug.** Treat it as proof and leave.
+The "same location as 2 steps ago" flag fired ~25 times this window — almost always **after a long batch that executed fully within the step** (the flag compares step-start positions). Rules:
 
----
-
-## 5. DOORS, WARPS, AND SKILL/SUBAGENT HYGIENE
-
-- **A warp tile gets at most 3 presses**, then mark `inert_warp` in memory and retarget.
-- **Doors often need a second press** (mem_0012) — cap at 3 total.
-- **Verify an ID before invoking it.** `smart_nav` was reported but returned "not found" (3273); the inline subagent at 3274 returned **0 turns** with internal doubts. Rules: (a) `process_skill(action="read", entries=[{id}])` before `run_skill` if you haven't used the ID recently; (b) an inline subagent config must contain an explicit **first action** ("your first press is LEFT×3"), a hard **return_condition**, and `max_steps` ≤ 25 — a directive that is mostly questions returns zero.
-- **When you arrive on a new map, record where you landed** and which warps border you.
+- **After a press batch of 10+ buttons: ignore the flag entirely.** Check the actual end coordinates in the state line.
+- **In battle/dialogue context: ignore it always.** Unchanged coordinates are normal.
+- **In overworld, same coordinates 3 consecutive steps = STOP.** Change position or fire the named exit. No more analysis.
 
 ---
 
-## 6. BACKTRACKING WITH A LEAD IS LEGITIMATE — BUT BUDGET IT
+## 4. MTMOON IS PERMANENTLY SEALED — WRITE THIS TO MEMORY NOW
 
-Walking Pewter → Route3 → Route4 → MtMoon1f to probe the untested stair doors **(17,11) and (5,5)** was the right call — the guide is now **OPEN (Cerulean section)** and says the intended MtMoon path is: **enter on 1F, descend to the LOWEST floor, ascend further EAST to the (27,3) exit → Route4 east → Cerulean.** The sealed verdict (mem_0065) applied only to the (25,15) landing, not to 1F's other stairs.
+Two independent re-entries (both stairwells, multiple floors, both the (5,5) and (17,11) leads the guide suggested) have proven the complex is a dead end **in this build**. The guide's "descend to lowest floor, ascend east to (27,3)" path **does not exist here** — the (27,3) region is unreachable.
 
-**But every re-entry gets a written plan in memory first:**
-1. Doors to test, in order: (17,11) [warp 3], then (5,5) [warp 1]. One door probe each; record landing floor.
-2. **If a landing is a new floor**, descend/ascend per the guide toward the eastern exit — follow it, don't re-BFS the whole complex.
-3. **Step cap: 20 steps for this entire re-entry.** At 20 steps with no eastern-exit progress, leave via the way you came and pursue a different lead (Route2/Viridian side, or the Pokécenter/gym in Pewter you passed).
-4. **Do not call `read_guide` again** until a new milestone — it opened this window; it is not a stuck-button.
+**Do this as your next memory action: add entry `mtnoon_perm_sealed`** — content: *"VERIFIED TWICE (re-entries ending ~3347 and 3399): all 1F stair doors probed — (5,5)→B1F, (17,11)→B1F, (25,15)→B1F; all lower floors are sealed pockets with no route east. Guide's east-exit path does not exist in this build. NEVER RE-ENTER MTMOON regardless of guide text. Cerulean requires a different route — find one."*
+
+**After that entry exists, MtMoon is not a location. It does not exist.** Any reasoning that starts with "maybe we missed something in MtMoon" is banned. Law 6.
 
 ---
 
-## 7. ENCOUNTER-DENSE ROUTES — EXPECT INTERRUPTIONS, PRICE THEM IN
+## 5. DIALOGUE & DOOR HYGIENE
 
-This build's **MtMoon1f has wild encounters** (four Zubats ambushed your route batches at (20,19), (17,22), (29,10), (17,9)). That is normal, not a bug. The correct post-interruption loop, every time:
-
-1. **`run_skill("battle_sweep")`** — 1 step, battle over.
-2. **If the remaining route is now unknown: one `run_code` BFS from actual position** — 1 step.
-3. **Press the route tail** — 1 step.
-
-Three steps per interruption, guaranteed. Hand-driving the battle first (4–6 steps) and hand-splicing the route after (2+ steps, wrong) is the pattern that ate this window.
+- **In dialogue context: pure A batches only.** Movement appended to A presses is absorbed (3360). Pattern for the Pokécenter exit: A-batches until Context=overworld, THEN a separate movement batch.
+- **Doors and map edges often need one extra press** (mem_0012, and verified this window at 3353→3354 and 3398): append 1–2 duplicate presses at the end of a route that ends on a door/warp tile. Extra presses that fire after the warp are harmless in open areas.
+- **Warp/door that hasn't fired after 3 presses:** mark `inert`, move one tile off, re-approach from a different direction.
+- Healing flow is verified (mem_0041): Center door → (3,3) → A-batches → healed → A-batch out. It took 7 steps this window because of dialog/movement mixing. With §5 rules it is 4.
 
 ---
 
-## 8. TOOL BUDGETS — the whole window in one table
+## 6. THE ACTUAL PROBLEM: HOW DO YOU REACH CERULEAN?
+
+MtMoon was the intended Pewter→Cerulean corridor and it is sealed. **This is now your only story blocker, and it justifies one targeted `read_guide` call** — you are genuinely stuck on a main-route blocker after two exhaustive dead-end confirmations. Frame the read as: *"MtMoon complex is a sealed dead end in this build (verified twice). What is the intended or alternate route from Pewter/Viridian to Cerulean City in THIS build?"*
+
+If you prefer to probe first (max **25 steps**, then you MUST read the guide):
+
+1. **Map the connection graph, don't walk it.** One `run_code` that prints `connections` and `warp_events` for every map you have visited or can see (Route3, Route4, Pewter, Viridian, Route1, Route22). Look for ANY warp edge you have not entered — a north/east/west edge of Route3 or Route4, an unexplored exit of Pewter or Viridian.
+2. **Test each untested edge with the BFS→press loop** (2 steps per edge).
+3. **At 25 steps with no new map entered: `read_guide`.** One call, targeted at the question above. Then follow what it says, within a 25-step probe budget, and NEVER re-enter MtMoon.
+
+Keep the good habits from this window: heal at the Pewter Center whenever you pass through with <full HP; write a plan entry with a step budget before any expedition; update the entry to CLOSED when you leave.
+
+---
+
+## 7. TOOL BUDGETS — the whole window in one table
 
 | Situation | Allowed spend |
 |---|---|
-| **First action of a new window, battle_sweep unbuilt** | **1 step: build it. Before anything else.** |
-| Wild battle | 1 step (`battle_sweep`) — **not** 4–6 |
-| Subagent returns mid-battle-text | 1 step: `A×8` drain batch |
-| New position after ANY interruption | 1 BFS step max, then press — **never hand-splice** |
-| Known map, cached in memory | 0 analysis steps — read memory, press |
-| Straight corridor, 20+ tiles | 1 step: 20–60 press batch |
-| Menu you can't read the cursor in | 1 `B`, then press |
-| Enclosure | 1 component analysis, then leave |
-| Door/warp that won't fire | 3 presses max, then mark inert, retarget |
-| Budgeted backtrack with a lead (§6) | **20 steps for the whole re-entry** |
-| Any single location | **25 steps, then abandon** |
-| Identical action failed 3× | Stop. Change the action. |
+| **`run_skill` / building skills** | **0. Never. Ever.** |
+| Wild battle | ≤4 steps (§2), ≤6 if enemy survives round 1 |
+| Battle drain | pure A×8 batches, zero analysis between |
+| Navigation segment | 1 `run_code` BFS + 1 press batch |
+| Post-interruption re-route | 1 BFS step, then press — never hand-splice |
+| Known map already walked | 0 analysis steps — press from memory of endpoints |
+| Door/warp that won't fire | 3 presses max, then re-approach or mark inert |
+| Dialogue sequence | pure A batches until Context=overworld |
+| New-route-to-Cerulean search | **25 steps, then read_guide (mandatory)** |
+| MtMoon | **Never enter. It does not exist.** |
+| Any single location | 25 steps, then abandon |
+| Identical action failed 3× | Stop. Change the approach entirely. |
 
 ---
 
-## 9. SKILL BUILDING — compress, and never crash
+## 8. MECHANICAL FACTS — VERIFIED, DO NOT RE-TEST
 
-**Mandatory rules for every skill:**
-1. It **must** have a working `code` field. A description-only skill is not runnable.
-2. **Never `raise`.** Wrap in `try/except`; report `result = {'ok': False, 'error': '...'}`.
-3. Test the body in `run_code` first if you're unsure — but for `battle_sweep` the code is given and final: **add it directly.**
-4. Every loop re-reads state each iteration, caps iterations, detects stuck, and reports instead of spinning.
-
-**Your one mandatory build, restated:** `battle_sweep` (§1). If it exists in the skill library when the window starts, verify with `process_skill(action="read")` and use it. If it does not exist, **the first tool call of the window creates it.** Everything else — `nav_to_warp`, flee variant, map-topology skills — comes after.
-
-**Mechanical facts already verified — stop re-testing them:**
-- Movement presses inside a batch are **silently absorbed** by encounters/dialog; re-derive from actual end position.
-- Door tiles often need a **second press** (mem_0012) — cap at 3.
-- `process_memory(action="read")` needs **objects**: `[{"id":"mem_0056"}]`.
-- **Independent calls can go in one block** — pair a memory read/write with your press when the press doesn't depend on the read.
-- The guide is **OPEN** (Cerulean section). MtMoon's intended path is down-then-up-east. Follow it inside the §6 budget.
-
----
-
-## 10. THE TEST BEFORE EVERY PRESS
-
-1. **Is this a battle?** If yes and `battle_sweep` exists → `run_skill`. If it doesn't exist and it's the window's first step → build it NOW. There is no third deferral.
-2. **What tile will I be standing on?** If you can't say, you're hand-reading the grid — stop, BFS instead.
-3. **Is the previous step analysis?** If yes, this must be a press.
-4. **How many steps have I spent here, and what have I gained?** >25 steps with nothing gained ⇒ exit batch, dead end to memory.
-
-Progress is measured in **maps entered and objectives closed** — not in how politely you take a Zubat fight one button at a time.
+- Movement presses inside a dialogue/battle batch are **silently absorbed**; always re-derive from the ACTUAL end position.
+- Map-edge warps and interior doors often need **one extra press**; appending duplicates is safe in open areas.
+- `process_memory(action="read")` needs objects: `[{"id":"mem_0056"}]`.
+- **Independent calls can go in one block** (run_code +
