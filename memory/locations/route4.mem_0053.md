@@ -1,0 +1,3 @@
+# Route4 layout: Mt Moon door, Pokécenter door, south edge to Route3
+
+VERIFIED (steps ~2211-2255). Route4 is reached from Route3's north edge: Route3 (59,0) + UP warps to Route4 (9,17) (needed several UP presses, consistent with two-press warp pattern). Row 5 doors: (18,5) = MtMoon1f entrance, (11,5) = Pokécenter. Row 6 x15-19 is open and leads to the Mt Moon door. South edge on row 17 is open at x6-9: walking DOWN off (6,17) lands on Route3 (57,1) (two DOWN presses; the first DOWN may not fire). Hazards: Cooltrainer F at (9,8) is stay-type — keep 3+ tiles away (approach via x10->x12); ledge tiles at row 15/row 17 around x12-13. Route4 has no shop/heal needed for progress; its only value is as the Route3 <-> Mt Moon connector.
