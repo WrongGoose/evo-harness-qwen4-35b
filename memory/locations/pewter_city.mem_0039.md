@@ -1,0 +1,3 @@
+# PewterCity layout: Gym door (16,17), Center door (13,25), warp landing points
+
+VERIFIED (steps ~1484-1499). PewterGym exit warp lands Red at (16,18) — directly south of the Pewter Gym door (16,17); Gym door (16,17) leads back into PewterGym at (4,13). Pokécenter door is (13,25); entering lands Red at PewterPokecenter (3,7), and exiting the center warps Red back to PewterCity at (13,26). Note a wall band around row 21 (roughly x0-18) forces a small detour between the two buildings. Long press_batches are safe for movement here: a run_code BFS path that was validated by simulation (endpoint check + blocked-tile check) executed 40 directionals in one press_buttons call twice without drifting.

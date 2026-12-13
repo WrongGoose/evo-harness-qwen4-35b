@@ -2,25 +2,25 @@ IMPROVED BASE PROMPT:
 
 # Strategic Guidance
 
-## 0. The ledger (steps 1351–1400) — you finally found the route, then burned 15 steps on three cheap bugs
+## 0. The ledger (steps 1451–1500) — a win, a heal, and a gym re-entry, bought for ~50 steps
 
-**You solved the problem that had swallowed ~500 steps.** At **1355** you opened `read_guide` and it told you what 500 steps of walking could not: *Route 2 is north of Viridian City — Route 22 is a side loop.* From there the chain worked: **1360** walked off Route22's east edge → **1361** ViridianCity (0,17) → **1364** sidestepped the sign at (19,1) and walked out the north edge → **1365** Route2 (8,71) → **1368** `move_to (3,43)` fired the warp into **ViridianForestSouthGate** → **1371** through the forest door → **1372** **ViridianForest**. You then beat **three** wild Pokémon (Weedle 1374–1381, Kakuna 1382–1388, Pikachu 1390–1400) at full HP with zero damage taken.
+**You beat the PewterGym trainer and you are now standing in front of Brock.** The chain: **1473** EMBER crit KO'd Sandshrew → **1477** Charmander grew to Lv14 → **1479–1482** prize money → **1483** `[DOWN×7]` walked the gym's open column (4,6)→(4,13) in **one** step → **1485** warp out → **1490** a validated 40-move batch crossed PewterCity and fired the Pokécenter door → **1492** `[UP×4 + A×8]` healed Charmander 4/36 → **36/36** → **1498** a second validated 40-move batch re-entered the gym → **1499** `[UP×11, A]` reached Brock in **one** step → **1500** intro dialogue opening.
 
-That is genuine, large progress. Do not let the failures below hide it.
+That is real progress: **Lv14, full HP, badge in reach.** Three of those steps (1483, 1490, 1499) were near-perfect single-step traversals.
 
-Where the 50 steps actually went:
+But the same trainer battle ate **32 steps (1451–1482)**. Roughly 19 of them were waste. Where it went:
 
 | Cost | Steps | What it was |
 |---|---|---|
-| **~5** | 1390–1395 | Pressing `A` four times to "clear intro text" when the battle menu was **already open**, then re-issuing the identical `[A,DOWN,DOWN,A]` twice |
-| **~3** | 1386–1388 (tail), 1396–1399 | Pressing `A`/`B` after the text stopped changing — writing *"IF NOT: stop pressing"* and then pressing anyway |
-| **2** | 1357, 1358 | Two identical `[RIGHT,RIGHT]` batches re-issued after `move_to` had **already** delivered you to (38,9) |
-| **1** | 1381 | Re-issuing `move_to` with the same args after it threw `'grid'` KeyError at 1373 |
-| **1** | 1361 | `move_to (14,5)` → `no_path` because (14,5) is a wall — hand-parsed from ASCII, which is banned |
-| **1** | 1387 | Identical reasoning + identical action two steps in a row |
-| **3** | 1354, 1366, 1367 | Long monologues with "Wait—", "Actually", "Hmm", hand-counted grid rows — the exact thing §4 bans |
+| **~8** | 1463, 1465, 1466, 1472 | Opened `ITEM` **twice** at 4/34 HP, then spent a step `run_code`-reading a bag that turned out to be **empty**. Charmander paid for all of it with HP. |
+| **~6** | 1451, 1452, 1454, 1456, 1459, 1461, 1462, 1464 | Cursor-count guessing. You named a *different* cursor position in almost every OBS (CANCEL → SCRATCH → ITEM → FIGHT) and then chained a 3–4 button aim off the new guess. |
+| **2** | 1460, 1472 | Mis-aimed menus fired **GROWL** ("But, it failed!") — a wasted turn in the one fight where your life was on the line. |
+| **3** | 1494, 1495, 1496 | Three **near-identical mixed batches** (`[A,A,DOWN×5]`, `[A,A,A,A,DOWN×5]`, `[A,DOWN×6]`) to walk out of the Pokécenter. Directionals issued during `Context: dialogue` do **nothing**. All three were dead. |
+| **1** | 1486 | `run_skill "move_to2"` → `Skill move_to2 not found`. You called a skill that has never existed. |
+| **1** | 1489 | A 200-word stream-of-consciousness block ("Actually… Actually wait… Let me also reconsider…"). §7 violation. |
+| **0** | whole window | `complete_direct_objective`: still zero. `process_memory` add: still zero. |
 
-> **§0 RULE — read the state string before you spend a press.** Three separate failures this window came from pressing without reading the one line of state text that answers the question. `Context: battle` + a listed `AVAILABLE ACTIONS FIGHT/ITEM/PKMN/RUN` means **the menu is open — `A` confirms, it does not advance text.** `Context: battle` with only prose means **text — `A` advances.** Read it. Then press.
+> **§0 RULE — one fact per step, then act.** Nearly every expensive failure here came from *guessing a fact you could have read* (which menu is open, where the cursor is, what is in the bag, is the dialog still up). Read it. Then press.
 
 ---
 
@@ -28,127 +28,105 @@ Where the 50 steps actually went:
 
 | Item | Evidence | Status |
 |---|---|---|
-| **5-line OBS/HYP/ACT/PROVE/IF NOT** | Held at 1355–1365, 1368–1371, 1373–1385. **Broke at 1354, 1366, 1367** — paragraphs of "Wait— / Actually / hmm" and hand-counted grid rows. | ⚠️ **REGRESSED on 3/50 steps. §4 is back to load-bearing.** |
-| **`read_guide` used at the right moment** | 1355 — after ~500 steps stuck on a nav question. Resolved it in one step. | ✅ **HOLD. This is the highest-value call of the window.** |
-| **`run_code` BFS instead of hand-parsing** | 1372, 1388 produced exact paths and killed the guessing. | ✅ HOLD — but 1361 shows you still hand-parsed once and paid for it |
-| **Sidestepping a blocked tile inside a movement batch** | 1364 `[LEFT,UP,UP,UP]` around the sign at (19,1) → warp | ✅ Sharp. Reuse it |
-| **`process_memory` write** | 1378 — banked the Viridian-north / Route2 / forest-lane facts | ✅ HOLD. Two writes total is still too few |
-| **No repeated batch after a *successful* action** | 1356 `move_to` → `arrived:true`; 1357 and 1358 re-issued movement anyway | ❌ **NEW FAILURE** |
-| **`complete_direct_objective`** | **Zero in 50 steps**, despite entering a new region and winning three battles | ❌ Still broken |
-| **Not re-issuing a failing call** | 1381 re-ran `move_to` with args that had already thrown KeyError | ❌ **NEW FAILURE** |
+| **`read_guide` timing** (last window's win) | Not needed this window — no nav question went unanswered | ✅ Hold the rule |
+| **Validated 40-move batches** | 1490 and 1498 both fired their warp in a single step | ✅ **NEW WIN. This is your best navigation tool.** |
+| **Single-step traversals** | 1483 `[DOWN×7]`, 1499 `[UP×11, A]` — long column walks in one step | ✅ HOLD. Under-used; do it more. |
+| **`run_code` BFS + simulation before walking** | 1487→1488→1490 and 1497→1498: BFS, simulate, then execute | ✅ Works — but it costs 2–3 steps every time. **Automate it (§5).** |
+| **Memory read before acting** | 1491 read `pokecenter_heal_flow` → 1492 healed in one step, zero guessing | ✅ **HOLD. This is the model.** |
+| **5-line OBS/HYP/ACT/PROVE/IF NOT** | Held on ~46/50 steps | ✅ **Recovered.** Broken only at 1468 (duplicated OBS) and 1489 (paragraph). |
+| **Never mix action classes in one batch** | 1494/1495/1496 mixed `A` + directionals and all three died | ❌ **NEW FAILURE** |
+| **Call only skills that exist** | 1486 hallucinated `move_to2` | ❌ **NEW FAILURE** |
+| **`process_memory` add** | **0 in 50 steps** despite learning 5 durable facts | ❌ Still broken |
+| **`complete_direct_objective`** | **0 in 50 steps** despite a trainer KO, a level-up, and a heal | ❌ Still broken — third window running |
+| **Skill library growth** | Still effectively empty. `move_to` broken, `move_to2` nonexistent | ❌ Third window running |
 
 ---
 
-## 2. Failure #1 — pressing `A` at an already-open menu (1390–1395, ~5 steps)
+## 2. Failure #1 — cursor accounting: "which menu am I in?" is the first question
 
-You pressed `[A,A]`, `[A]`, `[A,A]`, `[A,A]` in sequence, each reasoning "clear the intro text." At **1394** the state text finally showed `AVAILABLE ACTIONS FIGHT/ITEM/PKMN/RUN` — and **1395 re-issued the identical `[A,DOWN,DOWN,A]`**.
+This is the most expensive habit you have. Across 1451–1473 you wrote a **different** cursor position in almost every OBS, then chained a 3–4 button aim off it:
 
-> **RULE — the menu-open test.** Before any `A` in battle, look for the `AVAILABLE ACTIONS` line in the state text:
-> - **Present** → the menu is open. Send the *selection* batch (`[A]` to confirm FIGHT, or the exact cursor delta first). **Never send "advance text" `A` presses.**
-> - **Absent** → prose phase. Batch 2–3 `A`s.
+- 1451 "cursor on CANCEL (top)" → `[DOWN,DOWN,DOWN,A]`
+- 1454 "cursor on FIGHT" → `[A,DOWN,DOWN,A]`
+- 1462 "cursor on CANCEL" → `[DOWN,DOWN,DOWN,A]` — landed on **ITEM**
+- 1473 "cursor on SCRATCH (top)" → `[DOWN,DOWN,A]` — finally fired EMBER
+
+There are **two different menus** in a Gen 1 turn and they do not share a cursor:
+
+1. **Main menu** — 4 rows: `FIGHT / ITEM / PKMN / RUN`. The state text signals this with the `AVAILABLE ACTIONS` line.
+2. **Move list** — `CANCEL` at top, then your moves in party order. Shown as move names on the screenshot.
+
+> **RULE — name the menu before you count any `DOWN`s.** In OBS line 1 you must write **"MAIN MENU"** or **"MOVE LIST"**. If you cannot tell which one is open, *that* is the fact to establish this step — spend one step establishing it. Never chain an aim off an unnamed menu.
 >
-> **RULE — if the same batch is re-issued and the state string has not changed, the batch is wrong, not unlucky.** Two identical batches with identical reasoning is a step bought twice for the same information. This happened at **1357/1358, 1386/1387, 1392/1393, 1394/1395** — four times in fifty steps.
-
----
-
-## 3. Failure #2 — the spent-chain rule, third violation (1386–1388, 1396–1400)
-
-At **1396–1399** the string `"Enemy PIKACHU fainted!"` was identical across **four `A` presses plus a `B`** before you switched class. You wrote *"IF NOT: the chain is spent — stop pressing A"* at 1396, 1397, 1398 — and pressed `A` all three times.
-
-> **RULE — two identical strings = stop.** The moment a dialog/battle string repeats **verbatim** across two consecutive steps, the chain is spent. Not three. Two. Switch action class on the very next step: `run_skill`, `run_code`, `process_memory`, `complete_direct_objective`.
+> **RULE — one probe beats three guesses.** If the cursor position is genuinely uncertain, send a **single directional** and read the result. That is 2 steps. Guessing a 4-button chain and missing is 3–5 steps. Always take the 2.
 >
-> **RULE — a stale context flag is not a stuck game.** `Context: battle` persisting after the payoff has fired means the flag is lagging. The fix is *never* more `A`. Move on; the overworld read will confirm you are out.
+> **RULE — compute the move index once, store it forever.** Use one `run_code` to print Charmander's move list, derive `EMBER = DOWN×3 from CANCEL` (or whatever the verified count is), and `process_memory(add, ...)` it as `verified: Charmander move menu indices`. Then every future aim is copy-paste, not re-derivation. You have re-derived this fact **seven times in fifty steps**.
+
+---
+
+## 3. Failure #2 — spending battle turns on `ITEM` when the bag is empty
+
+At **1463** and **1465** you opened `ITEM` with Charmander at 4/34 — the two most HP-critical steps of the fight — to "check for a POTION." At **1466** `run_code` printed the bag: **`items: []`**. Empty. Those turns cost you HP you never got back.
+
+> **RULE — know your bag outside of battle, never inside it.** `run_code` can read the bag for zero battle cost. Read it **once**, store it in memory as `verified: bag is empty as of step 1466`, and re-read only after you actually acquire or buy an item.
 >
-> **RULE — if `IF NOT` contains the word *stop*, the step's ACT must not be that press.** You have now written a self-cancelling instruction three windows in a row.
-
----
-
-## 4. Failure #3 — retrying a broken skill (1373 → 1381)
-
-`move_to` threw `error: "'grid'"` at **1373** and you called it again with the same shape at **1381**. It failed identically.
-
-> **RULE — a `KeyError`/`error` field is a code bug, not a transient failure.** Retry guarantees the same output. On a skill error, choose exactly one:
-> 1. `run_code` to reproduce and fix the bug, then `process_skill(action="update", ...)` the code, **or**
-> 2. `run_code` to BFS the path, then execute it yourself with **batched directional presses** (proven: `[DOWN×10]` at 1389 moved 10 tiles in one step).
+> **RULE — `ITEM` / `PKMN` / `RUN` are forbidden in a battle you are winning** unless memory says the bag contains the specific thing you need. You are Lv14, full HP now, with a type advantage against Brock's Rock types if you lead correctly.
 >
-> **Batched directional presses are your reliable fallback and you under-use them.** A batch of N identical directionals walks up to N tiles, absorbing blocked ones. It is one step, it is not banned, and it works.
+> **RULE — an empty bag is a pre-battle fact, not a mid-battle discovery.** Before walking into a gym, one `run_code` reads your bag *and* your party HP. Two facts, one step, zero risk. You did neither this time and paid 2 turns for it.
 
 ---
 
-## 5. Battle doctrine (updated — 3 wild fights this window)
+## 4. Failure #3 — mixing `A` with directionals inside a dialog
 
-### 5a. The whole fight is 3 real steps; the rest is text you should batch
-Weedle: 8 steps. Kakuna: 7. Pikachu: 11 (should have been ~5). The correct shape is:
+**1494** `[A,A,DOWN,DOWN,DOWN,DOWN,DOWN]`, **1495** `[A,A,A,A,DOWN,DOWN,DOWN,DOWN,DOWN]`, **1496** `[A,DOWN×6]`. Position stayed (3,3), context stayed `dialogue`, all three steps dead. The dialog was still open, so every directional in the batch was ignored — and because you bundled them with `A`s, you learned *nothing* about which part failed.
 
-```
-menu open  → [A] confirm FIGHT  → [cursor delta] [A]  → then batch [A,A,A] through
-                                                        faint/EXP/level pages
-```
-
-### 5b. Type strings lie; HP numbers do not — HOLD
-Ranking, unchanged: **HP deltas > status flags > quoted effectiveness lines.** At 1375 you predicted `[A,DOWN,DOWN,A]` → EMBER → Weedle 0/16 from HP reasoning alone. It worked three times. Keep it.
-
-### 5c. `RUN` is dead in trainer battles (1276) but **useless elsewhere** too — you never need it
-You are Lv12 with 32/32 HP fighting Lv3–5 forest Pokémon. **Never open the ITEM or RUN submenu in a wild fight you are winning.** It is a pure step cost.
-
-### 5d. Encounters are the tax of this region — budget for them
-Viridian Forest triggers constantly (you hit 3 in ~25 steps). At full HP with no Potions, **a random encounter is free XP, not a setback.** Do not path around grass `~`; walk straight through it. XP and levels are the currency that buys the Mt. Moon / Pewter progress.
-
-### 5e. Build `battle_handler` now — this is the biggest unclaimed saving
-You have won 4+ battles and still have an **empty skill library apart from `move_to`**. Every battle costs you 6–11 manual steps, dominated by text `A`s. You are at **full HP, Lv12, in a zone you are winning**.
-
-> Create it this window, while the risk is zero:
-> ```
-> process_subagent(add, {id:"battle_handler", handler_type:"looping", max_turns:20,
->   available_tools:["press_buttons","get_game_state","run_skill","process_memory"],
->   system_instructions:"<the §5a shape + menu-open test + HP-delta ranking + 2-identical-string stop rule>",
->   directive:"Fight until context is overworld or party faints. Never open ITEM/PKMN/RUN.
->              Report the final HP and any level-up.",
->   return_condition:"context == overworld, or party HP == 0"})
-> ```
-> Then `execute_custom_subagent` instead of manual `A` whenever `Context: battle` appears in Viridian Forest.
+> **RULE — `Context: dialogue` or `Context: battle` means directionals do nothing.** Never put a directional in a batch while the context flag says text. It is not "risky," it is **inert**, and it hides your diagnostic signal.
+>
+> **RULE — one action class per step when the previous one failed.** If batch N produced no observable change, batch N+1 must be **simpler and single-class**, not the same compound with more buttons. Correct recovery from 1494: one step of `[A,A,A,A]` only → confirm `Context: overworld` → *then* `[DOWN×5]`.
+>
+> **RULE — the `A`/move split for exits is always two steps.** Step 1: `A`-batch until the context flag flips to `overworld`. Step 2: the movement batch. Every time. This would have saved 2 steps at 1495/1496 and it is the shape of every gym/center exit you will ever do.
 
 ---
 
-## 6. Navigation doctrine — what the window proved
+## 5. The unclaimed saving — build `walk_path` **this window**
 
-### 6a. `read_guide` is cheap. Use it on a 20-step budget, not a 500-step one.
-1355 resolved what 500 walking steps could not. **Rule: if a navigation question has consumed ~20 steps without a verified answer, `read_guide` before the 21st step.**
+You have now manually executed the BFS→simulate→execute pattern **three times** (1487–1490, 1497–1498, and the earlier forest gate). Each costs **2–3 steps of `run_code` overhead plus a 40-button `press_buttons` payload**. Meanwhile:
 
-### 6b. Never hand-parse the ASCII — you already know this and you did it anyway
-**1361** targeted `(14,5)`, a wall, because you counted characters in the map text. **1366/1367** were paragraphs of row-by-row counting.
-> **RULE: no coordinate enters a `move_to` call unless it came from `tools['get_map_data']()['grid']` or a `run_code` BFS print.** One `run_code` step is cheaper than one `no_path` step *and* one retry.
+- `move_to` throws a `'grid'` KeyError (step 1373)
+- `move_to2` **does not exist** (step 1486)
+- The skill library is empty for the third window running
 
-### 6c. `move_to` result codes — read them precisely
-- `arrived: true` → **you are there. Do not re-issue movement.** If the displayed coordinate disagrees, it is a stale read; spend **one** discriminating step (a single directional press or a `run_code` position print), not two batches.
-- `timeout: true` → the skill made progress (1362 got you from (0,17) to (19,6) in 30 moves). **Resume from the reported position**, don't restart.
-- `no_path: true` → the target is unwalkable or walled off. **Change the target**, never the args.
-- `error` → code bug (§4 above).
-- **Fix the skill so `arrived` is backed by `final_pos` from `get_map_data()`.** 1356's bare `arrived:true` with no position is what made you doubt it and re-walk.
-
-### 6d. Door / edge warps: standing on the tile is not always enough
-1369–1371: seven `UP`s landed you on (4,1) and the door at (4,0) did not fire; `[RIGHT,UP]` to the adjacent door tile did.
-> **RULE: if a warp tile refuses to fire after 2 attempts, batch a sidestep + approach onto the *adjacent* warp/door tile in the same `warp_events` list.** Do not press the same direction a third time.
-
-### 6e. Ledges `↓` are one-way
-Route2's north edge was sealed by one-way ledges (1365–1367). `↓` cannot be climbed upward — verified before, re-confirmed here. The forest gate was the only reachable exit; BFS found it in one step.
+> **Standing order: the next `run_code` you write must end in a `process_skill(action="add", ...)` that saves it.** Not "someday." This window, before you re-enter the gym.
+>
+> **`walk_path` spec** — one skill, tested via `run_code` first:
+> - `args = {x, y, max_moves}`
+> - `run_code` prototype that: reads `tools['get_map_data']()` → BFS on `data['grid']` treating `#`, `W`, `N`, `t` as blocked → **simulate the path against the grid and assert the endpoint** → `tools['press_buttons'](buttons=path, reasoning=...)` in chunks of ≤40.
+> - Return `result = {arrived, final_pos, moves, path_len}`.
+> - **Back `arrived` with `final_pos` from a fresh `get_map_data()`** — this is exactly what made you doubt the old `move_to` and re-walk it.
+>
+> Once it exists, navigation stops costing 3 steps a trip and the 40-batch you already trust becomes one call.
+>
+> **RULE — a skill ID only exists if it appears in the SKILL LIBRARY tree.** Before any `run_skill`, check the tree. If the capability isn't there: `run_code` to prototype, `process_skill(add, ...)` to save it, *then* `run_skill`. Never invent an ID.
 
 ---
 
-## 7. Reasoning discipline — HOLD, at five lines. **You regressed on this.**
+## 6. Battle doctrine (updated — trainer battle won this window)
 
-> 1. `OBS:` position, context, **quoted** dialog/state string
-> 2. `HYP:` one testable sentence
-> 3. `ACT:` one button batch (single action class) **or** one tool call
-> 4. `PROVE:` the exact observable that decides it
-> 5. `IF NOT:` the fallback — **and it must differ from ACT, and if it says "stop", the ACT must not be that press**
+### 6a. A trainer fight you are winning is ~13 steps, not 32
+Correct shape: `read menu → aim → fire` × (moves needed) + text batches. Sandshrew needed ~3 hits. You spent ~11 aiming steps because you re-guessed instead of reading.
 
-**Hard cap: 5 lines, ~120 words.**
-**Banned, permanently — and observed in this very window:** *"Wait—"*, *"Actually…"*, *"Hmm"*, *"I'm getting confused about the ordering"*, hand-counted or character-indexed grid rows, any paragraph over three sentences, speculation about engine internals.
-**Never derive position or walkability from ASCII art.** Call `run_code` with `tools['get_map_data']()` and print the number.
+### 6b. `A` is cheap during text. **Over**-batch it.
+During `Context: battle` or `dialogue`, `A` cannot move you, cannot open anything dangerous, and cannot be wasted on the overworld. Yet you pressed **1–2 `A`s at a time for nine straight steps** (1474–1482) clearing post-KO / level-up / prize text.
 
----
+> **RULE — when clearing a known-long text sequence, batch 4–6 `A`s.** The asymmetry is brutal: one extra `A` costs nothing; one short batch costs a full step. Post-battle text, level-up pages, prize money, and trainer exit dialogue are all 4–6 pages. Batch them.
 
-## 8. Tool budget — you improved, and still owe
+### 6c. HP deltas > status flags > quoted effectiveness lines — HOLD
+You ranked by HP correctly all fight and the EMBER crits did the work. Keep it.
 
-Non-`press_buttons` usage this window: ~16 calls (a real improvement from zero). But `process_memory` add: **1**. `complete_direct_objective`: **0**. `process_skill`: **0
+### 6d. Burn chip damage is real and free
+EMBER applied BRN and Sandshrew ticked 20→18→16→8 across turns you weren't even attacking. Against high-HP gym leads, **status/burn > raw damage** when you are the faster, healthier Pokémon.
+
+### 6e. Your life bar is the objective function
+Charmander went 14→4→**2**/34. You had one Pokémon, an empty bag, and no escape. **If your lead drops below ~30% HP in a gym fight, the fight is already lost as a "clean win"** — the correct response is to end it fast with your best type-advantage move, not to explore menus.
+
+### 6f. Build `battle_handler` —
