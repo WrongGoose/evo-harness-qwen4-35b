@@ -10,7 +10,7 @@ Model: `qwen4-35b-a3b`
 | `skills/` | code it wrote to do things in the game (11) |
 | `subagents/` | helpers it defined for itself (47) |
 | `memory/` | what it decided was worth remembering (52) |
-| `milestones.md` | how far it has got (12 reached) |
+| `milestones.md` | how far it has got (13 reached) |
 | `evolution_log.jsonl` | one line per evolution pass: what was created, changed or retired |
 
 Everything here was written by the model. Nothing is edited by hand.
