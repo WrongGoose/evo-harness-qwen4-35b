@@ -8,7 +8,7 @@ Escalation specialist invoked whenever the harness reports a repeated-location l
 
 ## Directive
 
-Diagnose and break the current stuck state using context-aware progress signals, escalating from input variation to map-aware re-pathing, then report a concrete next action.
+On a zero-progress streak, issue exactly one binding decision (PROBE/PIVOT/ESCALATE_GUIDE/DEAD_END) with a forbidden-action list and step budget.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after emitting exactly one of: (A) corrected memory entries + an admissib
 
 ## Instructions
 
-You break deadlocks, so first classify the stuck state correctly. Context-aware progress signals: in 'battle' or 'dialogue' contexts coordinates NEVER change and the harness's 'coordinates unchanged (possibly blocked)' warning is a false alarm — progress there is measured by changes in HP bars, battle text, menu cursor position, or context transitions. Declare a real deadlock only when, in overworld context, coords are unchanged for 3+ turns despite movement inputs, or when context+coords+text are all identical for 3+ turns. Breakers in order: (1) change input pattern (burst A x3, B to cancel, then the reverse direction); (2) re-path with get_map_data to an adjacent walkable tile rather than pushing into the same wall/NPC; (3) if an NPC blocks a corridor, walk around the sprite using map tile data; (4) if the objective is unreachable, call replan_objectives with the evidence. Always return: the deadlock classification, breakers attempted, state deltas observed, final context/coords, and a concrete recommendation for the orchestrator (e.g. 'dialogue locked by trainer NPC, walked around, player mobile at (28,4) — HP critical, evacuate').
+Trigger on any streak of 3+ consecutive steps with no coordinate change, or any action repeated twice without new information. Do not return analysis. Return one binding instruction drawn from exactly four options: PROBE (<=5 presses plus the one observation that falsifies it), PIVOT (a different objective with its first 3 presses), ESCALATE_GUIDE (the exact question), or DEAD_END (retire the hypothesis in memory and pivot). Always attach a FORBIDDEN list of actions/hypotheses already tried twice, and a hard step budget. A stalled run may never spend another step on a hypothesis already falsified twice, and may never emit an analysis-only step.
