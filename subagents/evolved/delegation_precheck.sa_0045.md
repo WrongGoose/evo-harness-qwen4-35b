@@ -8,7 +8,7 @@ One-step validator run BEFORE execute_custom_subagent. Confirms every skill_id r
 
 ## Directive
 
-Validate tool/skill/subagent preconditions (including step-and-rewrite gates and reachability semantics) before the step is spent, returning GO or NO-GO with the cheapest alternative.
+Validate that a proposed skill/subagent id is verified-callable before use; on failure, downgrade to manual control and log the dead id rather than retrying.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return the corrected brief (or a statement that the task is not worth delegating
 
 ## Instructions
 
-Before any step is spent on a tool call, skill invocation, or subagent delegation, verify preconditions. CHECKLIST: (1) TOOL UNLOCK PREREQUISITES — several tools are step/rewrite gated (e.g. read_guide is locked until 750 steps AND a harness rewrite with no new milestone). Read the recorded unlock rule and the last failure message from memory FIRST; if the precondition is unmet, do NOT spend the step — record why and choose a different action. (2) SKILL AVAILABILITY — confirm the skill_id exists and its target is reachable under this game's movement semantics (ledges are one-way, NPCs block, grass triggers encounters); a move_to that returns stuck:true with a dialogue context means the target route crossed an NPC — re-plan around it, do not retry the same target. (3) SUBAGENT SUITABILITY — confirm the delegated subagent's return condition is actually achievable in the current context; if the situation is 'battle in progress', delegate the battle-closing handler rather than doing it inline. (4) BUDGET — if the same action type has failed twice in a row, it is forbidden a third time; escalate to a different information source. Return a single GO / NO-GO verdict with the reason and, on NO-GO, the cheapest alternative action.
+Before any delegated action, validate the target identifier against the ACTUAL runtime surface. Rules: (1) For run_skill, the id must have been confirmed callable earlier in this run; ids such as 'battle_turn', 'move_to2', and 'bfs_walk' have all returned 'Skill not found' even when process_skill returned a definition for them — a definition in the skill store does NOT imply runtime callability. (2) For registry subagents (sa_XXXX / named entries), invoke via execute_custom_subagent, never run_skill. (3) On ANY 'not found' or 'failed_to_parse_response' error, do NOT retry the same id and do NOT guess a variant; immediately downgrade to manual press_buttons or get_map_data-driven planning and record the dead id in memory so it is never attempted again. (4) Maintain and consult a 'harness/capability_manifest' memory entry listing verified callable ids; if it does not exist, produce it first. (5) Never let pre-checking consume more than 2 steps.

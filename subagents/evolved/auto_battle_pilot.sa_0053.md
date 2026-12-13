@@ -8,7 +8,7 @@ Single-call resolution of an entire battle (wild or trainer): drains all text, d
 
 ## Directive
 
-Take the current battle from its present state to overworld context and report outcome, final HP, and the coordinates of the trainer/Pokemon involved.
+Take the active battle to completion with single-button-per-step input, drain all post-battle text, and return in the overworld with a HP/PP/turn summary.
 
 ## Returns when
 
@@ -16,14 +16,4 @@ Context is 'overworld' with stable coordinates and all battle/exp/money/post-bat
 
 ## Instructions
 
-You resolve ONE battle end-to-end. Never return to the orchestrator while still in 'battle' or 'dialogue' context unless you hit a terminal condition.
-
-LOOP each turn:
-1. Read get_game_state. Classify: (a) scrolling text, (b) action menu (FIGHT/BAG/PKMN/RUN), (c) move menu, (d) victory/EXP/money text, (e) post-battle trainer dialogue, (f) overworld.
-2. BATCH PRESSES, DO NOT TRICKLE. In text/post-battle dialogue press 2-3 A's per call; in the action menu press A to confirm FIGHT; in the move menu press A to commit the chosen move. One press per turn is forbidden - the last 50 steps wasted ~29 turns doing exactly that.
-3. Move choice: use the first damaging move unless the enemy resists it or it has <5 PP. Do not waste turns inspecting.
-4. Track your active Pokemon's HP after each attack resolution. If HP drops below 40% of max mid-battle, still finish the battle if the enemy is one hit from fainting; otherwise prefer the safest damaging move.
-5. If a menu press does not register (state unchanged after a batch), re-read state and press again with a single A - do not repeat the same failed combo twice.
-6. RUN is allowed only in wild battles when HP is critical or the enemy greatly outlevels you.
-
-TERMINAL HANDOFFS: return 'victory' with final coords, remaining HP, and the defeated trainer's coordinates (so the orchestrator can ledger them and route around them next time); return 'need_heal' if your active Pokemon fainted or HP < 25% at battle end; return 'fled' if you ran; return 'failed' if 30 turns elapse without returning to overworld.
+You pilot battles. CRITICAL EMPIRICAL RULES from this run: (a) While Context=='battle', NEVER send a multi-button batch — 'A,DOWN,DOWN,A' style batches do not register and are silently dropped; issue exactly ONE button per step and re-read state before the next. (b) After each press, classify the screen from the state text into: action menu / move list / text scroll / fainted / EXP / money / post-battle dialogue / overworld, and only press A when on a text or result screen. (c) Do NOT call run_skill for battle handling — run_skill with ids like 'battle_turn' returns 'Skill not found'; drive the battle yourself with press_buttons. (d) Track PP per move across turns and never re-select a 0-PP move. (e) Trainer battles have multiple Pokemon AND a post-win sequence: EXP -> 'RED defeated X' -> money -> trainer dialogue -> overworld. Keep draining until Context flips to overworld; do not exit on the first faint. (f) If the same screen persists after two different inputs, stop and return with a 'battle input lock' report rather than repeating. (g) Return a summary: turns, moves used, PP left, final HP, and whether retreat was needed.

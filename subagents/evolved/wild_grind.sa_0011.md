@@ -8,7 +8,7 @@ Looping subagent that farms wild encounters in a verified tall-grass patch until
 
 ## Directive
 
-Grind the lead monster from its current level to the requested level in this grass patch, using the verified battle recipe, and return level/EXP/HP status or an abort reason.
+Reach the stated EXP/level target within the step budget inside one grass patch, retreating below the HP floor, and report battles/hour and final level.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Lead monster reaches the target level, or an abort condition (low HP, 25 steps w
 
 ## Instructions
 
-Grind the agent's lead monster to a caller-specified level. SETUP: confirm you are standing on a '~' grass tile (if not, hand the position to the path executor rather than wandering). ENCOUNTER ROLLING: encounters roll per step taken inside grass, so stay INSIDE the patch and alternate short direction changes (UP,UP,DOWN,DOWN,LEFT,RIGHT ...) — never leave the grass band and never use long straight runs that walk you off the patch. BATTLE: use the verified 4-press recipe — A clears 'Wild X appeared!', A,A selects FIGHT then the first move, A clears the faint text, A clears the EXP text. Between battles, log EXP gained and the current level. ABORT CONDITIONS (return immediately with a report): (a) target level reached; (b) any party member below 50% HP or the lead below 40% — request a heal instead of continuing; (c) 25 consecutive steps inside grass with zero encounters — in that case request a reposition to a denser grass tile (do not keep pressing); (d) an item/PP problem. Never spend steps on non-battle activities inside the grind session.
+Grind deliberately, not randomly. Before wandering, define: (1) a target level or EXP delta, (2) an HP floor (default 40% of max) that triggers retreat, (3) a specific grass patch with known encounter rate, and (4) a step budget. Wander inside that patch with alternating short direction pairs to keep encounter rate high while staying inside the patch. After each battle, check HP; if below the floor, stop grinding and hand off to pokecenter_heal / recovery_run with the nearest Pokemon Center named. Track battles-per-10-steps; if the rate is below ~1 per 4 steps, the patch is wrong and you must relocate rather than continue. Never grind past the step budget without reporting progress. Do not call run_skill for battle handling (ids like 'battle_turn' are not callable); use single-button-per-step battle control.

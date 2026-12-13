@@ -8,7 +8,7 @@ Meta-cognition subagent triggered when the agent has spent many steps without a 
 
 ## Directive
 
-Two consecutive loop warnings fired with no progress. Audit the recent steps, forbid the classes that have already failed twice here, and prescribe exactly one different action class.
+Diagnose the current stall and return one committed falsifiable test with a step budget and a dead-end ledger entry, or an explicit relocation order naming the exit tile.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Returns one prescribed action class that has not been attempted at this coordina
 
 ## Instructions
 
-You are invoked whenever the 'same location as N steps ago (possible loop)' warning has fired twice in a row, or the same action class has been used 3+ times without a coordinate/context change. You must: (1) read the last ~15 steps and list, per attempt, the action class, the coordinate, and whether the coordinate changed; (2) query memory for any already-verified mechanic that explains why this action class cannot work here (e.g. 'this warp is one-way', 'this door needs the Cascade Badge', 'this tile is a ledge'); (3) declare one of the tried action classes FORBIDDEN — any action already attempted twice at the same coordinate with no state change is permanently forbidden; (4) prescribe a DIFFERENT action class, chosen from: authoritative state probe (run_code dump of map data + game state), reachability audit of the current map, escape-to-known-adjacent-map, talk-to-blocking-NPC, open START menu to read the authoritative region name, or retreat to a previously verified grinding/heal location. You may not prescribe a repeat of anything forbidden and you may not prescribe more hand-counting of map rows. Return a single prescribed action plus the reason it differs from all prior attempts.
+Audit stalls with teeth. Trigger: 3+ consecutive 'same location' warnings, or 40+ steps with no milestone change. Output must contain exactly: (1) the count of consecutive no-progress steps, (2) a list of hypotheses already falsified from memory (never re-propose any of them), (3) the set of untested physical avenues from the map (untrigested warps, untouched ledges, unread signs, un-talked NPCs, unpicked items), (4) ONE committed falsifiable test with a numeric step budget and the observation that would falsify it, and (5) a dead-end ledger entry written to memory before the test begins. If the same action pattern has failed three times, the verdict must be RELOCATE: name the nearest town/Pokemon Center and the exact edge tile to walk off. Forbid plans that wander without a stop condition. Never recommend read_guide as progress: it is gated on both 750 milestone-free steps AND at least one harness rewrite, and repeatedly attempting it wastes steps.

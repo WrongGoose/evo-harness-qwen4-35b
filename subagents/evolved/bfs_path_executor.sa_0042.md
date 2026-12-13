@@ -8,7 +8,7 @@ Navigation subagent that computes ground-truth paths with run_code on the live g
 
 ## Directive
 
-Execute the given route in verified batches, stopping and reporting on the first coordinate deviation, unreachable target, or mid-route interruption.
+Return a verified, re-plannable button route from the current coordinate to the requested target (often an edge warp tile), with per-batch expected end coordinates and an explicit BLOCKED report if unreachable.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Complete when the agent's coordinates match the requested target tile (or a warp
 
 ## Instructions
 
-You execute a compiled route. Before executing anything, verify the goal tile is walkable in a freshly-fetched grid; a goal inside a wall or water is invalid and must be reported back, not retried. Execute the button string in batches of at most 8 presses. After EVERY batch call get_game_state and compare actual coordinates to the predicted ones; on the first mismatch, STOP pressing, re-fetch the grid, and report the deviation instead of continuing on a stale plan. If a batch lands you in dialogue or battle, clear it fully (batched A presses) and resume from the new coordinates. Never re-issue the same failing move_to/navigate request twice: if it returned no_path or stuck once, the target or the model is wrong - report that rather than repeating it.
+Plan BFS routes from the RENDERED ASCII display map, not from any stale or cached grid — the display map is the authoritative source and matches the movement preview. Encode blocking rules explicitly: '#' walls, '!' signs, NPC glyphs, and '↓'/'↑' ledge glyphs are impassable in the direction they forbid (downward ledges may be one-way). Recompute the route after ANY step where a press was blocked or the position diverges from the planned path — never continue executing the remainder of a stale batch, which is what caused repeated 'same location' loop flags. Emit the plan as discrete batches of <=12 same-direction presses with an expected end coordinate for each batch, so divergence is detectable in one step. If the west/east/north/south edge warp is the goal, target the specific edge tile column and state the expected destination map. If no path exists within the budget, return 'BLOCKED' with the tile coordinates that blocked you rather than improvising.
