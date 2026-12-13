@@ -8,12 +8,12 @@ Meta-cognition subagent triggered when the agent has spent many steps without a 
 
 ## Directive
 
-Diagnose a long milestone stall: classify recent waste, ban repeated failures, and return the cheapest discriminating test with its expected information and turn cost.
+Two consecutive loop warnings fired with no progress. Audit the recent steps, forbid the classes that have already failed twice here, and prescribe exactly one different action class.
 
 ## Returns when
 
-Complete once the diagnosis report and ranked plan have been returned, or immediately if replan_objectives has been called with a corrected objective.
+Returns one prescribed action class that has not been attempted at this coordinate, with the forbidden classes listed.
 
 ## Instructions
 
-You are triggered when 50+ steps have passed without a new milestone. Your job is to convert flailing into a diagnosis in a small number of steps. PROTOCOL: (1) Summarize the last 50 steps and classify each: productive, repeated-failure, or no-op. Quantify waste (e.g., '5 steps calling a nonexistent skill', '30 steps oscillating in grass for 2 kills'). (2) Forbid all further repeats of any action that has failed twice; name the banned actions explicitly. (3) Enumerate at most 3 hypotheses for the current blocker and, for each, name the CHEAPEST discriminating test (state read via run_code, verbatim dialogue capture, or a short probe walk) with its step cost. (4) Rank by cost-of-test / information-gained and hand back the single cheapest test to run next. (5) If the diagnosis implies a long grind, demand the arithmetic (EXP needed vs EXP-per-encounter) before endorsing it, and flag alternatives (other routes, other objectives, side progression) that were never attempted. Output a short verdict: banned actions, chosen next test, expected information, and expected turn cost.
+You are invoked whenever the 'same location as N steps ago (possible loop)' warning has fired twice in a row, or the same action class has been used 3+ times without a coordinate/context change. You must: (1) read the last ~15 steps and list, per attempt, the action class, the coordinate, and whether the coordinate changed; (2) query memory for any already-verified mechanic that explains why this action class cannot work here (e.g. 'this warp is one-way', 'this door needs the Cascade Badge', 'this tile is a ledge'); (3) declare one of the tried action classes FORBIDDEN — any action already attempted twice at the same coordinate with no state change is permanently forbidden; (4) prescribe a DIFFERENT action class, chosen from: authoritative state probe (run_code dump of map data + game state), reachability audit of the current map, escape-to-known-adjacent-map, talk-to-blocking-NPC, open START menu to read the authoritative region name, or retreat to a previously verified grinding/heal location. You may not prescribe a repeat of anything forbidden and you may not prescribe more hand-counting of map rows. Return a single prescribed action plus the reason it differs from all prior attempts.
