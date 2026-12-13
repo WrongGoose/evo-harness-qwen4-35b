@@ -1,0 +1,3 @@
+# VERIFIED: ViridianForest lane to north gate + wild battle win
+
+verified (1360-1377): Viridian north exit x17-19 row 0 (sign at x19,1 is BLOCKED; use x18) → Route2 (8,71). Route2 north edge SEALED by ledges (BFS 245 tiles, bbox 0-11/43-71); ONLY reachable exit is warp (3,43)→ViridianForestSouthGate (path len 41). South gate (4,1): single UP on (4,0) did NOT fire; RIGHT then UP fired warp into ViridianForest at (17,47). Forest north exit door (1,0), BFS path len 131. Wild battle at (18,9): Charmander Lv12 EMBER crit-KO'd Weedle Lv3 (16→0), super effective. Route to Pewter = through ViridianForest. NOTE: move_to errored once with 'grid' KeyError at 1373 but succeeded on Route2/forest-southgate — retry once, then fall back to follow_path with exact path.

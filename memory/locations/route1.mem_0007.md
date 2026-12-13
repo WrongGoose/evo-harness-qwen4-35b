@@ -1,3 +1,0 @@
-# Route1 layout, warps, trainers, encounters
-
-Route1 layout, warps, trainers, encounters (NOW BEHIND THE PLAYER — entered from PalletTown north edge x=10-11, exited north x=10-11 to Viridian City at (20,35)). ~40x36 map. The straight-north line is blocked by stone ledges; the passable corridor THREADS them at roughly row 27 (open x=7-9), row 23 (open x=12-15), row 19 (open x=5/x=9), rows 13/9/5 (open x=14+), then row 0 exit at x=10-11. Trainers: (5,24) and (15,13), both skippable by hugging the central x=9-11 corridor. Wild encounters in the grass are Lv.2-4 (Rattata Lv.3, Pidgeot-line Lv.3 seen). NOTE: move_to BFS timed out (40 moves) on this map because of the zig-zag ledge threading — finish the last stretch with manual directional presses.

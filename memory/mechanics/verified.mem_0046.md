@@ -1,3 +1,0 @@
-# TRAP: skill_id 'battle_turn' does not exist — fight battles manually
-
-VERIFIED by repeated failure: run_skill with skill_id 'battle_turn' returns {success:false, error:'Skill battle_turn not found'} instantly. The agent burned 5 consecutive orchestrator steps (1850-1854) on it and a 60-turn subagent produced 1 battle because it inherited the same mistake. There is NO battle skill in the skill tree; valid run_skill IDs are navigation (move_to) and process_* helpers only. In Context=battle, the ONLY working tool is press_buttons. Any subagent tasked with battles MUST be told explicitly: do not call battle_turn, drive the A-button sequence manually.

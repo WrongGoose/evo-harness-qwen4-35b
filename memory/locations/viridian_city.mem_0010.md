@@ -1,0 +1,3 @@
+# hypothesis: Viridian door warps (unexplored)
+
+hypothesis: ViridianCity full grid (step 464 dump) contains door tiles 'D' at (21,9), (21,15), (29,19), (25,25), (32,7). Warp destinations NEVER dumped. (21,9) enterable from below at (21,10); (21,15) enterable from (21,16); (29,19) from (29,20); (25,25) from (25,26). These may be the missing link to the sealed pocket / Route 2. ALSO: Viridian west edge x0 open at rows 14-17 (northwest strip x0-7, reachable from main area via row 17→18) — untested as edge exit. Pocket rows 28-30 x0-2 confirmed SEALED on foot (wall col x3, row 31 gaps only x0-2 & x20-21); Chamber A (x0-12 rows 32-35) only reachable via pocket or via Route1 strip x0-2 (itself sealed).

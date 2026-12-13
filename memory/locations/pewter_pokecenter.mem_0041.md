@@ -1,3 +1,0 @@
-# PewterPokecenter heal flow (3,7)->(3,3) nurse, exit to PewterCity (13,26)
-
-VERIFIED (steps ~1491-1497). Entry warp drops Red at (3,7). Nurse NPC at (3,1); counter row blocks. Walking [UP×4] to (3,3) and pressing A triggers the full-party heal. The heal script is 3 dialogue pages ('We heal your POKéMON...' -> 'fighting fit' -> 'We hope to see you again'); movement is blocked while any page is open (mem_0024), so batch A's to clear BEFORE directionals. Exit: DOWN×5 back to (3,7) plus one extra press warps to PewterCity (13,26). Same pattern should apply to other Pokécenters: door tile, ~4 UP, face nurse at top, A, clear all pages, then walk back down.

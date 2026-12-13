@@ -1,0 +1,3 @@
+# Viridian south chambers + Route1 loop verified
+
+Verified: walking OFF ViridianCity south edge at (20,35) warps to Route1 (10,0) [same x]. Route1 north edge (17,0)-(19,0) warps back into Viridian chamber x20-21 row 32. KEY INSIGHT: edge warps use SAME x coordinate. So any south chamber of Viridian (rows 32-35) can be exited south onto Route1 and re-entered at a DIFFERENT column, allowing cross-chamber travel. West pocket (rows 28-30, x0-2) of Viridian is NOT reachable on foot (BFS-verified); theory: exit chamber x23-27 south, walk Route1 to x1, re-enter Viridian at (1,32) in chamber x0-12, walk north to pocket (1,28).

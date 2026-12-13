@@ -1,3 +1,0 @@
-# VERIFIED: PARCEL delivered + POKéDEX obtained (OaksLab, step ~1164)
-
-Interacting at OaksLab (5,3) while carrying OAK's PARCEL fired the full delivery cutscene: 'RED delivered OAK's PARCEL' -> OAK explains his invention and hands over the POKéDEX ('RED got POKéDEX from OAK!'). The script runs ~40 single-A pages (OAK and BLUE alternating) and then ends on its own, returning control to overworld at (5,3). No rival battle is triggered here — BLUE only taunts ('I don't need you!', will borrow a TOWN MAP from his mom) and leaves. Only state change is possession of the POKéDEX; no badge/item. Objective unchanged: still need Viridian, whose north corridor remains COFFEE-blocked (mem_0031).
