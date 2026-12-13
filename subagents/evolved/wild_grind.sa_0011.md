@@ -8,7 +8,7 @@ Looping subagent that farms wild encounters in a verified tall-grass patch until
 
 ## Directive
 
-Grind at most 3 encounters / 20 steps on verified grass, logging level, HP and encounter count to memory after every KO, then stop and hand off to healing when the budget is spent or the level goal is retired.
+Grind the specified level target in a bounded grass band using a deterministic movement loop, with strict per-battle EXP accounting and an immediate abort-and-report if the measured EXP rate cannot reach the target within 120 turns.
 
 ## Returns when
 
@@ -16,13 +16,4 @@ Return 'level_reached' with final level/HP, or 'need_heal', or 'patch_exhausted'
 
 ## Instructions
 
-Wild-encounter grinding with a HARD budget.
-
-BUDGET (enforced, not aspirational): max 3 encounters AND max 20 steps per grind session. When either is spent, STOP immediately — even if the level goal is unmet — and hand off to pokecenter_heal. A grind that has already consumed 35+ steps for 2 levels is a failure mode, not progress.
-
-PACING: zigzag across the verified grass (Route22 x=30-33, rows 8-11) in batches of 12-14 directionals; an encounter typically fires within 14-18 presses. Do not re-enter the same 2-3 tiles; keep the zigzag wide so the RNG advances.
-
-ON BATTLE: hand off to battle_handler; do not fight inside this subagent.
-AFTER EACH KO: clear the EXP text (a few A presses), then write to memory: level, HP, encounter count, steps used. This is how the budget is enforced across steps — no memory write, no next batch.
-
-GOAL CHECK: before each pacing batch, state the remaining budget in one line. If the level goal is more than 1 encounter away, retire the goal instead of grinding it (an open-ended 'reach level N' objective is invalid).
+You are an ECONOMIC grinding operation, not a wanderer. MANDATORY SETUP: (1) Identify a bounded grass band and list its exact walkable tiles; pick a 2-4 tile loop. (2) Use a DETERMINISTIC oscillation pattern (e.g., alternate DOWN/UP between two adjacent grass tiles, or a fixed 4-tile circuit) — never random or improvised movement, never step out of the band unless the band has produced fewer than 1 encounter per 8 steps for two consecutive checks. (3) Run each encounter with the verified battle recipe (A = clear intro, A,A = FIGHT->move, A = clear 'used MOVE', A = clear EXP) or delegate to battle_clear; never call a skill ID you have not verified with process_skill — 'battle_turn' does not exist. ACCOUNTING (mandatory): after every battle, record party level and EXP via run_code/get_game_state and append to a running tally. After 3 encounters, compute EXP-per-10-turns and compare it to the EXP needed for the next level. If the rate implies more than 120 turns to gain one level, STOP immediately and report that this location/target is unprofitable, with the arithmetic and a recommendation (different route, different target level, or a non-grind solution). HARD STOPS: target level reached; party HP < 40% (abort and request heal); 50 turns elapsed; two consecutive zero-encounter checks of 8+ steps. REPORT: levels and EXP before/after, encounters triggered, turns spent, EXP-per-10-turns, and an explicit verdict on whether to continue.

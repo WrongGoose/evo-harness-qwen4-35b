@@ -1,86 +1,64 @@
-"""move_to (defensive v2)
+"""move_to (defensive v3)
 
-BFS navigation robust on all maps (uses .get() guards, clears battle/dialogue text, stuck detection). Args: {x, y, max_moves=60}. Returns {arrived, moves, final_pos, error?}.
+BFS pathfinding walker, replans every step from live map data. run_skill args {x, y, max_moves}. Returns status arrived/interrupted/no_path/stuck. Fixed version replacing the old KeyError 'grid' implementation.
 
 effectiveness: high
 """
-import re
+tx, ty = args.get('x', 0), args.get('y', 0)
+max_moves = args.get('max_moves', 150)
 from collections import deque
-
-tx, ty = args.get('x'), args.get('y')
-max_iter = args.get('max_moves', 60)
-WALK = set('.~IDO!?*=TU')
-
-def get_ctx(st):
-    t = st.get('state_text', '') or ''
-    m = re.search(r'Game State:\s*(\w+)', t)
-    return m.group(1) if m else 'unknown'
-
-def bfs(grid, sx, sy, ttx, tty):
-    h = len(grid)
-    w = len(grid[0]) if h else 0
-    if not (0 <= ttx < w and 0 <= tty < h):
-        return None
-    dq = deque([(sx, sy)])
-    prev = {(sx, sy): None}
-    while dq:
-        x, y = dq.popleft()
-        if (x, y) == (ttx, tty):
-            path = []
-            cur = (ttx, tty)
-            while prev[cur] is not None:
-                path.append(cur)
-                cur = prev[cur]
-            path.reverse()
-            return path
-        for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
-            nx, ny = x + dx, y + dy
-            if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in prev and grid[ny][nx] in WALK:
-                prev[(nx, ny)] = (x, y)
-                dq.append((nx, ny))
-    return None
-
+dirs = [(0,1),(1,0),(0,-1),(-1,0)]
+names = {(0,1):'DOWN',(1,0):'RIGHT',(0,-1):'UP',(-1,0):'LEFT'}
 moves = 0
 stuck = 0
 last = None
-result = {'arrived': False, 'moves': 0, 'final_pos': None}
-for _ in range(max_iter):
+status = 'gave_up'
+for i in range(max_moves):
     st = tools['get_game_state']()
-    md = tools['get_map_data']() or {}
-    grid = md.get('grid') or []
-    if not grid:
-        result = {'error': 'no grid', 'final_pos': None}
-        break
-    p = md.get('player') or {}
-    px, py = p.get('x', 0), p.get('y', 0)
-    if (px, py) == (tx, ty):
-        result = {'arrived': True, 'moves': moves, 'final_pos': (px, py)}
-        break
-    ctx = get_ctx(st)
-    if ctx in ('battle', 'dialogue'):
-        tools['press_buttons'](buttons=['A', 'A', 'A', 'A', 'A'], reasoning='move_to: clearing text')
-        continue
-    if last == (px, py):
-        stuck += 1
-        if stuck >= 3:
-            result = {'error': 'stuck', 'moves': moves, 'final_pos': (px, py), 'stopped_at': (px, py)}
+    stext = st.get('state_text','')
+    if 'overworld' not in stext.split('MOVEMENT PREVIEW')[0][:200] and 'Game State: overworld' not in stext:
+        if 'Game State: overworld' not in stext:
+            status = 'interrupted'
             break
+    md = tools['get_map_data']()
+    grid = md['grid']; px, py = md['player']['x'], md['player']['y']
+    W, H = md['dimensions']['width'], md['dimensions']['height']
+    if (px, py) == (tx, ty):
+        status = 'arrived'; break
+    walk = set('.~DIO?!')
+    prev = {(px, py): None}
+    q = deque([(px, py)])
+    found = None
+    while q:
+        x, y = q.popleft()
+        if (x, y) == (tx, ty):
+            found = (x, y); break
+        for dx, dy in dirs:
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < W and 0 <= ny < H and (nx, ny) not in prev:
+                if grid[ny][nx] in walk:
+                    prev[(nx, ny)] = (x, y)
+                    q.append((nx, ny))
+    if found is None:
+        status = 'no_path'; break
+    path = []
+    n = found
+    while prev[n] is not None:
+        path.append(n); n = prev[n]
+    path.reverse()
+    nxt = path[0]
+    btn = names[(nxt[0] - px, nxt[1] - py)]
+    tools['press_buttons'](buttons=[btn], reasoning=f'move_to v3 step {i}: toward ({tx},{ty})')
+    moves += 1
+    md2 = tools['get_map_data']()
+    np_ = (md2['player']['x'], md2['player']['y'])
+    if last == np_:
+        stuck += 1
+        if stuck >= 5:
+            status = 'stuck'; break
     else:
         stuck = 0
-    last = (px, py)
-    path = bfs(grid, px, py, tx, ty)
-    if not path:
-        result = {'error': 'no path', 'moves': moves, 'final_pos': (px, py)}
-        break
-    nx, ny = path[0]
-    if ny < py:
-        btn = 'UP'
-    elif ny > py:
-        btn = 'DOWN'
-    elif nx < px:
-        btn = 'LEFT'
-    else:
-        btn = 'RIGHT'
-    tools['press_buttons'](buttons=[btn], reasoning=f'move_to step {moves}: ({px},{py})->({nx},{ny}) toward ({tx},{ty})')
-    moves += 1
-    result = {'arrived': False, 'moves': moves, 'final_pos': (px, py)}
+    last = np_
+else:
+    status = 'max_moves'
+result = {'status': status, 'moves': moves, 'final': last}
