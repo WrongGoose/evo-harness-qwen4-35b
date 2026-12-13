@@ -1,0 +1,3 @@
+# TRAP: shop purchase-confirm loops on A — only B backs out
+
+VERIFIED step 1565-1576: at the 'That will be ₮X ... OK?' screen with cursor ▶YES, A-batching (A, A×5, A×6) does NOT exit — each batch confirms another purchase and money drops $200 per loop ($1382->$1182->$982) before the agent noticed. Correct escape: single [B] cancels the confirm and returns to the BUY item list, then [B,B,B] walks back out one level at a time (item list -> clerk BUY/SELL/QUIT -> 'Thank you!' -> clean overworld); total ~5 B presses. Rules: (a) never batch A through a shop confirm, use single A per purchase; (b) B always retreats exactly one menu level; (c) Context flag said 'overworld' while menus were visibly open — trust the screenshot, not the flag, when a menu is on screen.

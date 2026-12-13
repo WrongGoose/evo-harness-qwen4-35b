@@ -1,0 +1,3 @@
+# TRAP: run_skill navigation IDs — move_to2 missing, move_to can error with 'grid'
+
+TRAP: run_skill navigation IDs — move_to2 does not exist, and move_to can error with 'grid'. ADDITIONAL VERIFIED: move_to also returns {'no_path': true} on any map containing a ledge '↓' band even when a walkable route exists — confirmed on Route22 (26,5)->(8,6), Route22 (8,6)->(31,9), and Route23 (7,139)->(4,32). Fix: spend ONE run_code call to BFS with ledge rules (tile '↓' enterable only when moving DOWN, never UP; walk set '.~D?I') from the current position, print the button string, then execute it as press_buttons batches. Do NOT register a custom path skill and call run_skill on it — process_skill entries are not runnable (mem_0016); that cost 2 steps.

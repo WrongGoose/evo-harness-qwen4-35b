@@ -1,3 +1,0 @@
-# HYPOTHESIS: Coffee unlocks sleeping grandpa (north corridor)
-
-Step 892-896: GIRL (17,9) said 'Oh Grandpa! Don't be so mean!' then 'He hasn't had his coffee yet.' GAMBLER_ASLEEP (18,9, facing up, sprite TEXT_VIRIDIANCITY_OLD_MAN_SLEEPY) blocks north corridor and says "You can't go through here!". Hypothesis: COFFEE wakes him / lifts block. Test: buy coffee at VIRIDIAN_MART (door 29,19, warp) with $3175, then use/give it, or talk to grandpa after purchase. Route from (17,10): DOWN col17 x6 to (17,16), RIGHT to (18,16), DOWN x3 to (18,19), RIGHT x9 to (27,19), DOWN (27,20), RIGHT x2 (29,20), UP into door (29,19). Verified row strings: r13-17 x17-19 open; r19 x28 '#', x29 'D'; r20 open.

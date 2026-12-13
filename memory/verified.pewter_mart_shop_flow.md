@@ -1,3 +1,0 @@
-# VERIFIED: PewterMart shop flow + purchases (step 1570)
-
-VERIFIED step 1558-1569: PewterMart clerk at (0,5) is talkable from (2,5) via [UP,LEFT,A] (past counter C tiles). Flow: clerk dialog -> BUY/SELL/QUIT menu (A=BUY) -> item list (cursor starts on POKé BALL; DOWN to POTION) -> quantity screen (A=confirm x01) -> 'That will be ₮XXX. OK?' confirm (A=YES) -> 'Here you are! Thank you!' text. NOTE: after each purchase A-batching can loop back into a fresh confirm on the cursor item — expect to confirm again or the shop just re-runs. Bought: 1 POTION ($300) + 2 POKé BALL ($200 each) from $1882 -> $982. Exit doors at (3,7),(4,7).

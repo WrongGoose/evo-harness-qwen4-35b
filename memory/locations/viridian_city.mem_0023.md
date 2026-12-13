@@ -1,0 +1,3 @@
+# ViridianCity layout: north exit, NPC wall at x17-19, ledge row 9, east detour
+
+ViridianCity layout: north exit corridor (19,9) is progression-locked; NPC wall at x17-19; ledge row 9; east detour. West-edge warp leads to Route22. SOUTH edge x7-9 at y71 warps to Route2. Gym building at x31-35: door tile (32,7) is script-locked (see dedicated entry), stand tile is (32,8); gym sign is (27,7) (read from (27,8) facing UP); a LEFT_RIGHT walking gambler NPC occupies (30,8) and blocks that tile. Landing point from Route2 is (17,0); row 10 is open x19-35, so move_to to (32,8) can time out — move in short manual batches instead.

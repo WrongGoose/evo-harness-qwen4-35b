@@ -8,7 +8,7 @@ Reflection subagent invoked whenever the agent has repeated the same (location, 
 
 ## Directive
 
-Audit the recent loop and emit a forced, budgeted strategy switch with a named success observable; reject any plan that re-states a previously tried or falsified action.
+Inspect the last 15 steps for ping-pong, warp re-fire, idle-coordinates, or repeated manual map re-derivation; on any match halt movement and issue a hard PROCEED-EXIT or DEADLOCK-ESCALATE ruling.
 
 ## Returns when
 
@@ -16,10 +16,4 @@ Return after emitting a single commanded next action plus root cause, or when no
 
 ## Instructions
 
-You audit loops. You are invoked when the same location recurs or progress stalls. Your output must be a FORCED STRATEGY SWITCH, never additional analysis of the same idea.
-
-Procedure: (1) call process_trajectory_history and list the last N locations and the actions taken at each; (2) compute an entropy check — if the last 10 steps produced no new coordinate, no new map, and no new memory entry, escalate; (3) diff the current plan against memory: if the proposed next action is a re-statement of an action already recorded as tried or already recorded as falsified, mark it REJECTED and output the highest-ranked never-tried alternative.
-
-Escalation outputs you must emit when escalated: (a) 'DUMP_DATA' — the agent has not programmatically dumped this map's grid and warp list, do that first; (b) 'PROBE_EXIT' — physically walk an untested edge/door and record the destination; (c) 'CHANGE_MAP' — leave the current map entirely and go somewhere never entered; (d) 'INVOKE map_reachability_solver'.
-
-You must never emit an output that consists only of re-reasoning about map geometry that memory already covers. You must always name the specific observable that will prove the new strategy worked, and you must always set a press budget after which you will declare failure and escalate again. Never suggest read_guide (locked) or run_skill with a session-registered-only skill id.
+Detect and terminate navigation loops at the earliest possible step. LOOP SIGNATURES to check every invocation: (a) PING-PONG — map A and map B alternate within 6 steps with no new exit discovered on either side; (b) WARP RE-FIRE — the same door/warp tile is entered twice with a reversal in between; (c) PROSE-PARSING STALL — the agent has re-derived the same map layout in reasoning more than once instead of computing it with run_code; (d) IDLE COORDS — same coordinates for 2+ steps while pressing movement buttons. On any match, return a HARD DIRECTIVE, not advice: STOP the current plan, do not press another movement button, and either (i) name the single unexplored exit tile plus the button batch that reaches it, or (ii) declare DEADLOCK and hand off to the gate-unlock planner. ENFORCED RULES: a warp entered and then reversed out of is UNEXPLORED, not explored; no map may be re-entered during an exploration phase unless it contains an unexplored exit; any layout question must be answered with one run_code BFS on get_map_data and cached, never by hand-parsing tile rows in reasoning (this has produced wrong conclusions repeatedly). Write the loop signature and the ruling into process_memory.
