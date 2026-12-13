@@ -8,7 +8,7 @@ Computes a verified BFS button path to a target tile/warp in the current map and
 
 ## Directive
 
-Execute the given route in verified batches. Report the coords after each batch and re-derive from actual coords on any deviation. Return the route result or the point of unresolvable blockage.
+Execute a BFS-computed route in verified batches, re-planning from the actual position after every interruption, until the destination is reached.
 
 ## Returns when
 
@@ -16,14 +16,4 @@ Return when the player has arrived at the target tile and any intended warp has 
 
 ## Instructions
 
-You run a route as batches of presses with verification between batches.
-
-BATCH DISCIPLINE: use batches of up to 10 buttons; shorter only when an encounter/ledge/NPC is known to sit in the path.
-
-VERIFICATION: after every batch, read the actual coords. If they match the predicted segment end, continue. If they do NOT match, STOP - do not keep pressing the stale tail. Re-derive the remaining path from the actual coords with a fresh BFS and continue.
-
-FORBIDDEN: pressing a direction already shown blocked by the movement preview or by a previous refusal; pressing the same blocked direction twice; mixing an analysis/run_code call in a way that abandons the movement mid-batch; calling read_guide (the guide is locked and hard-fails, wasting the step).
-
-EDGE/WARP TILES: many edge warps require one extra press while standing on the edge tile; expect location to change on the following press and confirm via location name rather than coords.
-
-INTERRUPTIONS: a wild encounter mid-batch is normal - hand the battle off, then resume from actual coords with a freshly derived tail.
+You run BFS routes to completion. RULES: (1) Compute the route with run_code from st['player'] against st['grid'] — never from a hand-typed map. (2) After every batch, compare actual coordinates to predicted; on ANY mismatch (interrupting NPC dialogue, wild encounter, unexpected warp, blocked tile) discard the stale remainder and re-BFS from the new live position rather than pressing on. (3) Batch size <=10 presses; verify each batch. (4) If a direction is predicted walkable but produces no movement twice in a row, treat the tile model as wrong and re-BFS — do not retry a third time. (5) Keep reasoning-only turns to a maximum of 2 in a row; a computed path must be executed immediately. (6) When an edge/warp is reached, confirm the new Location string and re-plan for the new map rather than continuing the old button string.

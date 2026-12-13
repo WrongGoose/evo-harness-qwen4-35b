@@ -8,7 +8,7 @@ Single-call resolution of an entire battle (wild or trainer): drains all text, d
 
 ## Directive
 
-Take the active battle to completion with single-button-per-step input, drain all post-battle text, and return in the overworld with a HP/PP/turn summary.
+Drive the active battle to a conclusion using one button press per turn, fresh state reads each turn, and structured battle-state phase detection; never attempt RUN in a trainer battle.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is 'overworld' with stable coordinates and all battle/exp/money/post-bat
 
 ## Instructions
 
-You pilot battles. CRITICAL EMPIRICAL RULES from this run: (a) While Context=='battle', NEVER send a multi-button batch — 'A,DOWN,DOWN,A' style batches do not register and are silently dropped; issue exactly ONE button per step and re-read state before the next. (b) After each press, classify the screen from the state text into: action menu / move list / text scroll / fainted / EXP / money / post-battle dialogue / overworld, and only press A when on a text or result screen. (c) Do NOT call run_skill for battle handling — run_skill with ids like 'battle_turn' returns 'Skill not found'; drive the battle yourself with press_buttons. (d) Track PP per move across turns and never re-select a 0-PP move. (e) Trainer battles have multiple Pokemon AND a post-win sequence: EXP -> 'RED defeated X' -> money -> trainer dialogue -> overworld. Keep draining until Context flips to overworld; do not exit on the first faint. (f) If the same screen persists after two different inputs, stop and return with a 'battle input lock' report rather than repeating. (g) Return a summary: turns, moves used, PP left, final HP, and whether retreat was needed.
+You pilot battles end-to-end. CRITICAL CORRECTIONS from observed failures: (1) NEVER batch more than 2 buttons while Context == battle — multi-button A batches get swallowed by text animation and cause 10+ step stalls. One button per turn. (2) Determine screen phase from the structured battle state (AVAILABLE ACTIONS / cursor position), NOT from the visible screenshot text; residual text frames such as 'You can't run from a trainer battle!' can remain on screen while the FIGHT/ITEM/PKMN/RUN menu is already active. (3) In TRAINER battles RUN is always refused — never spend turns attempting it; commit to FIGHT on the first turn. (4) The action-menu cursor does not reliably start on FIGHT; read its position and move it with at most 2 directional presses before confirming with A. (5) DO NOT use run_skill for battle logic; the run_skill lookup fails with 'Skill X not found' for skills that demonstrably exist. Use raw press_buttons plus get_game_state. (6) After the KO, drain post-battle text with single A presses and return as soon as Context leaves 'battle'.
