@@ -1,3 +1,0 @@
-# hypothesis: Chamber A via Route1 offset warp
-
-hypothesis: warp pairing uses offset x_V = x_R + 10 (Route1 (11,0)→Viridian (21,35) verified; Viridian (20,35)→Route1 (10,0) verified). If Route1 row 0 is open at x1-9 and UP at (1,0) warps to Viridian (11,35) inside Chamber A (x0-12 rows 32-35), then route to pocket is: Chamber C → Route1 (10,0) → walk row 0 west to (1,0) → UP → Viridian (11,35) Chamber A → UP through row 31 gap x1 → pocket rows 28-30 x0-2 → (1,28) LEFT off west edge → ROUTE_2. This bypasses the 'sealed' problem (Chamber A south edge x0-9 may not warp due to negative x). TEST: press LEFT+DOWN at (21,35) → Route1 (10,0), then walk west.

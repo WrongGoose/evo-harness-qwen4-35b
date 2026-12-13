@@ -1,0 +1,3 @@
+# Ledge (↓) physics and correct BFS model
+
+Ledge (down-arrow) physics, augmented with ViridianCity step 599: a down-arrow tile can be entered from above (agent jumps to the tile two rows down when the intermediate tile is walkable), but an UP press onto a down-arrow tile from the south is BLOCKED - the harness movement preview may still label it WALKABLE, so never trust the preview for ledges. Consequences: (1) BFS northbound routes must treat down-arrow tiles as impassable upward and only allow the down direction; (2) in ViridianCity row 9 x24-29 is a one-way wall going north - use the gap at x30. Downward jumps are safe to batch (observed twice on Route22), upward attempts are not.

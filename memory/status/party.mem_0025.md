@@ -1,0 +1,3 @@
+# Run snapshot (step ~600): party, money, badge state, current objective
+
+Run snapshot step ~1100: Party = Charmander 30/30; $3175 unspent (no purchasable shop menu found yet); 0 badges; Bag = OAK's PARCEL only. Position cycle: ViridianCity (0,15) west-edge warp <-> Route22 (39,7-9); east edge of Route22 returns to Viridian. ~150 steps burned re-testing three dead hypotheses (Viridian Mart coffee purchase, VIRIDIAN_GYM (32,7) entry, Route22 north exit). Current objective: obtain COFFEE to wake the sleeping gambler at Viridian (18,9) and open the north corridor (19,9) toward ROUTE_2 — the primary untried lead is OAK's PARCEL delivery.

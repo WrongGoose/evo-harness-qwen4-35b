@@ -1,0 +1,3 @@
+# Battle UI: A-press sequence and batching quirks
+
+Battle UI A-press rhythm (verified over 3 wild fights): the FIRST batch after an encounter opens is absorbed by the intro/enemy-HP text — no move registers. Always double-batch: send the confirm batch (e.g. A×6 for FIGHT→SCRATCH), read state, and if the enemy is still at full HP, send an identical second batch. Mid-fight, each opponent message (TACKLE / miss / 'DEFENSE fell') eats one batch, so expect ~1 landed attack per batch. After the KO, ~5 A presses clear EXP + level-up stat screens before returning to overworld (level-up does NOT return you to overworld in the same batch).

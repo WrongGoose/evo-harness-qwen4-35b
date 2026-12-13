@@ -1,3 +1,0 @@
-# Route22Gate gatehouse layout & exit
-
-VERIFIED LOCKED: Route22Gate north door (4,0) requires BoulderBadge — guard says 'You don't have the BOULDERBADGE yet! ... By the rules, I can't let you through.' Movement blocked without badge. So Route22->gatehouse->north is NOT the way to Route 2 pre-Brock. South door (4,7) returns to Route22 (8,6). FORWARD ROUTE: Viridian west pocket rows 28-30 x0-2 → press LEFT at (1,28) to warp to Route 2. Pocket unreachable on foot from Viridian main map; theory (mem_0007): exit a Viridian south chamber onto Route1, walk to x~1, re-enter Viridian at a different column in chamber x0-12, walk north to (1,28). Route22 east edge rows 6-8 open at x35-39 → walk off x39 to return to Viridian.

@@ -1,0 +1,3 @@
+# TRAP: process_skill entries are not runnable via run_skill
+
+TRAP (verified 3x): process_skill / process_memory entries are NOT runnable skills. run_skill with an id you just created returns {"success": false, "error": "Skill walk_buttons not found"} — it wasted 3 consecutive steps. Only pass skill_ids that exist in the harness skills registry. Fallback for multi-step movement: press_buttons with a hand-verified list (20-30 press batches work on verified plain-tile corridors; keep to <=8 near ledges/NPCs). SECOND API TRAP (verified): process_memory read fails with "'str' object has no attribute 'get'" if entries are passed as strings — always pass objects, e.g. [{"id": "mem_0004"}].

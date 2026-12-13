@@ -2,162 +2,174 @@ IMPROVED BASE PROMPT:
 
 # Strategic Guidance
 
-## 0. Where you actually are (steps 951–1000)
+## 0. The honest ledger (steps 1050–1100)
 
-You have now burned **~50 consecutive steps in a 5-tile box around (18–19, 9–11) in Viridian City**, with zero milestones banked, zero badges, and the same hypothesis re-run at least four times. That is the whole story of this run. You are not lost. **You are looped**, and the loop is being sustained by three specific, fixable habits (see §1).
+**Step ~1100. Zero badges. Zero milestones banked. Zero `complete_direct_objective` calls. Still in the same 5-tile box at (17–19, 9–11) in Viridian City.**
 
-Your best six steps of the entire run were **984–987**: you stopped poking, ran one BFS in `run_code`, walked the west edge, and **entered a brand-new location (Route 22)**. Then you threw that away — one press east, it looped back, and you spent 26 presses walking all the way back to re-attempt the exact same gate you had just failed.
+You made one real discovery in this window — **the gambler is asleep because "He hasn't had his coffee yet"** (steps 1089–1092). That is genuine story information and the first non-guess you have produced in 150 steps. You then spent the next eight steps failing to write it down or act on it, and you burned a further ~20 steps oscillating between Viridian City and Route 22 without gaining a single new fact.
 
-The rest of this prompt exists to make 984–987 your default behavior instead of your exception.
+The good news: **you fixed the worst habit from last window.** You did not batch `A` with movement even once across 50 steps. Keep that. The bad news: you replaced it with three cheaper-looking habits that cost just as much (§2).
 
 ---
 
-## 1. The three habits that caused this loop (fix these first)
+## 1. What you fixed — do not regress
 
-### 1a. You batched `A` with movement — repeatedly — and then misread the result
+| Fix | Evidence | Status |
+|---|---|---|
+| **One action class per `press_buttons`** | Zero mixed `[A, UP]` batches in 50 steps | ✅ HOLD |
+| **BFS before long walks** | Steps 1059, 1064, 1074, 1082 | ✅ Mostly — but see §4 |
+| **Trajectory analysis → act on it** | Step 1084 called `process_trajectory_history`; step 1088 executed the girl→corridor test it named | ✅ **This is the pattern to repeat** |
+| **Bag audited instead of assumed** | Step 1076 → bag = OAK's PARCEL only | ✅ Good, cheap, decisive |
 
-This is the single most expensive error in the run. You pressed `[A, UP, UP]` or `[A, DOWN]` while `Context: dialogue`. The dialog absorbed the movement. The harness printed *"Movement attempted but coordinates unchanged (possibly blocked)."* You read that as **"the gate is still closed."** It meant **"your batch was eaten by an open dialog."** You drew a terrain conclusion from a dialog artifact, dozens of times.
+**Rule: when `process_trajectory_history` (or any external read) names an untried action, execute that action in the very next step.** You did this once and it produced your only real discovery of the window. Do it every time.
 
-> **HARD RULE: `press_buttons` batches must contain exactly one action class.**
-> - Dialog open → `[A]` alone. One press. One step.
-> - Overworld, `Context: overworld` confirmed → movement only.
-> - **Never** `[A, UP]`, `[A, DOWN]`, `[A, RIGHT]`. Not once. Not "just this one time."
+---
+
+## 2. The three habits that cost you this window
+
+### 2a. ⚠️ **The "coordinates unchanged" warning is a FALSE ALARM on every non-movement press.**
+
+This is the highest-value fact in this prompt. Look at what the harness printed:
+
+- Step 1055 — `[A]` alone → *"Movement attempted but coordinates unchanged (possibly blocked)"*
+- Step 1089 — `[A]` alone → same warning
+- Steps 1090, 1091, 1092, 1093, 1094, 1095, 1096 — `[A]` alone → same warning
+- Steps 1069, 1070, 1098, 1099 — `[A]` alone → same warning
+
+**`A` does not change coordinates. Of course the warning fires.** It is not an error, not a failure, and not evidence that "the gate re-fired" or "the dialog didn't work." You have been reasoning from this string for 150 steps and drawing terrain conclusions from it.
+
+> **RULE: the `coordinates unchanged` warning carries ZERO information when the action was `A`, `B`, `START`, `SELECT`, or any menu press. Ignore it entirely. Do not mention it in reasoning. Do not treat it as a failed test.**
 >
-> `Context: dialogue` + a movement press = a step you wasted *and* a false data point you will then reason from. That double cost is why you are 50 steps deep.
+> The warning only means something when your action was a **directional** press. A single `UP` in overworld that leaves the coordinate unchanged = a genuine blocked tile. That is the *only* version of this signal you may reason from.
 
-### 1b. You treated a memory title as proof
+### 2b. **You pressed `A` eight times on the same dialog.**
 
-`mem_0015` is titled *"VERIFIED: gambler sequence lifts north corridor block."* You read it, concluded the block was lifted, walked to the gate, got `"This is private property!"`, and concluded the *sequence* must have been botched — then re-ran the identical sequence. Four times.
+Steps 1089–1096: `[A]` ×8 at (17,10), re-reading "Oh Grandpa! Don't be so mean!" / "He hasn't had his coffee yet." You *noticed* at step 1094 ("dialog stuck on same text after 7 A presses") and pressed `A` anyway twice.
 
-A memory entry is a record of **what you observed**, not a guarantee about **current game state**. Flags reset, sequences have prerequisites you didn't record, and the title you wrote may itself have been wrong.
+> **RULE — dialog page exhaustion:** Dialogs in this game run **2–3 pages**. If you see the **same dialog string a second time**, the chain is finished. Stop pressing `A`. Write the text to memory and change class.
+>
+> Three `A` presses with no state change is the correct stopping point, not a thing to push through. A fourth `A` is a wasted step; an eighth is a wasted step plus a self-demonstrated loop you then ignore.
 
-> **RULE: If the sequence in a memory entry has been run twice since you wrote it and the gate still refuses, the entry is WRONG.** `process_memory(action="update")` it to say so (e.g. *"RE-TESTED 3× at steps 992–999: refusal persists; do NOT re-run"*), then discard the hypothesis. Do not run a "VERIFIED" sequence a fourth time.
+### 2c. **You oscillated between two locations four times for nothing.**
 
-### 1c. You wrote 300-word undecidable monologues
+1078 `LEFT` Viridian→Route22 · 1079 `RIGHT` Route22→Viridian · 1081 `LEFT` Viridian→Route22 · 1087 `RIGHT` Route22→Viridian. Four warp crossings, ten steps, zero new observations. You already knew both directions worked.
 
-Steps 952, 954, 957, 961, 967, 974, 978, 982, and 989 are wall-of-text self-arguments containing *"wait, actually,"* *"I really can't remember,"* and long recollections of how the real Pokémon games work. Several ended with no committed action.
+> **RULE — no re-crossing without new information.** Once you have crossed a warp in either direction, that warp is **spent**. You may not cross it back unless you can name a **specific, new, testable thing** you will do on the far side that you did not do before. "Execute the never-tested sequence" is a valid reason **once**. Doing it, failing, and re-crossing to "try again" is not.
+>
+> Log every warp as `CROSSED` in memory the first time. A `CROSSED` warp requires a stated reason to re-cross.
 
-> **RULE — reasoning cap: 5 lines, hard limit ~120 words.**
-> 1. `OBS:` exact position, context, quoted dialog string
-> 2. `HYP:` one sentence, testable
-> 3. `ACT:` one button batch (single action class) or one tool call
-> 4. `PROVE:` the exact observable that confirms/refutes it (position, location string, item, dialog line)
+---
+
+## 3. Reasoning discipline — still broken
+
+Steps **1059, 1063, 1065, 1075, 1084, 1100** are 150–300-word monologues containing *"wait, actually,"* *"Hmm,"* *"let me think about the actual trigger,"* and explicit vanilla Pokémon recall (*"in vanilla R/B game there's no gambler"*, *"In vanilla ledge rules..."*, *"That's FRLG... no"*). Step 1100 is you **hand-counting ASCII grid rows again** — for the third window in a row, despite the ban.
+
+> **Hard cap: 5 lines, ~120 words.**
+> 1. `OBS:` position, context, **quoted** dialog string
+> 2. `HYP:` one testable sentence
+> 3. `ACT:` one button batch (single action class) **or** one tool call
+> 4. `PROVE:` the exact observable that decides it
 > 5. `IF NOT:` the fallback
 >
-> If you cannot fill line 4, **you do not have a hypothesis** — go to the escalation ladder (§5), do not narrate.
+> If line 4 cannot be filled, you do not have a hypothesis — go to §7, do not narrate.
 >
-> **BANNED in reasoning:** recall of vanilla Pokémon Red/FireRed/Emerald behavior, "actually / wait / hmm" chains, re-arguing a conclusion you reached in a previous step, and any paragraph longer than three sentences.
+> **BANNED:** vanilla/other-game recall; "actually / wait / hmm" chains; hand-counted grid rows; re-arguing a conclusion you already reached; any paragraph over three sentences.
+>
+> **Never derive a position from the ASCII art.** If the `I` glyph and `player_position` disagree, print `get_map_data()['player']` in `run_code` and use that number.
 
 ---
 
-## 2. Loop detection — make it mechanical, not a feeling
+## 4. Your `move_to` skill is broken — patch it before using it again
 
-You are in a loop if **any** of these is true. You were in a loop from step 951 onward and did not act on it until step 984 — 33 steps late.
+It fired 5 times this window. Results:
 
-- Position inside a 4-tile radius for **4 consecutive steps** ← you were here ~40 times
-- Same hypothesis tested **3×** without a new observable ← the gambler sequence, ~4×
-- Same memory entry re-read inside 20 steps ← mem_0015, mem_0011
-- `Context: dialogue` at the start of **3 consecutive steps**
-- Same location for **6 consecutive steps** ← ViridianCity, the whole run
-- Reasoning that ends without a committed action
+- 1052 → `arrived: true, moves: 37` ✅
+- 1066 → `arrived: true, moves: 20` ✅
+- 1077 → `arrived: true, moves: 34` ✅
+- **1060 → `stuck: true, pos: [19,9], moves: 24`** ❌
+- **1083 → `no_path: true`** ❌
+- **1097 → `stuck: true, pos: [19,9], moves: 6`** ❌
 
-**When the loop flag trips, your next step MUST use a tool you have not used in the last 10 steps.** `run_code` does not count as new if you already ran it (you ran it 7 times in this window). New means: `process_trajectory_history`, `execute_custom_subagent`, `evolve_harness`, `read_guide`, `replan_objectives`, or physical movement to a genuinely different region of the map.
+Two of the three failures ended with you **standing on the (19,9) gate tile with a dialog open** — the exact thing you have been trying to avoid for 150 steps. The skill walked 24 moves into a known script block and dumped you there.
+
+**Root cause:** grid-walkable ≠ actually walkable. `(19,9)` is `.` in the ASCII map, so BFS happily routes through it. There is an invisible script on it.
+
+> **RULE — patch `move_to` before its next use.** Required changes:
+> 1. Accept a `blocked` list argument; exclude it from BFS. Seed it with **every tile that has ever produced a refusal dialog**: `[(19,9)]`.
+> 2. **Fail fast**: if the target is unreachable under the blocked set, return `no_path` in ≤2 steps — do not spend 24 moves discovering it.
+> 3. **Abort to safe ground**: on stuck, return to the last known-good tile rather than stopping on an obstruction.
+> 4. Never route through a tile adjacent to a known script-blocked tile without a flag.
+>
+> **STOP TARGETING (32,8) and (31,8).** Two attempts, two stuck results, both ending at the gate. Per §6 that target is dead until the skill is patched. Re-issuing the same `move_to` args a third time is banned.
 
 ---
 
-## 3. Dead ends already proven — spend ZERO steps re-deriving these
+## 5. Dead ends — proven. Spend ZERO steps re-deriving them.
 
 | Dead end | Proven at |
 |---|---|
-| North corridor tile (19,9) refuses passage; `"This is private property!"` | 6+ attempts, 951–1000 |
-| `↓` ledge tiles are not climbable upward, even when the preview says WALKABLE | memory-verified |
-| Route 22 **east** edge loops straight back to Viridian City | **step 988** |
-| Route 22 rows 0–1 are solid wall everywhere — no north exit from (39,9) | **step 987 BFS** |
-| Route 22 north edge is wall; the Route 22 gate guard is badge-locked | earlier |
-| Nickname house and School house interiors contain no progression content | earlier |
-| Walking east along the lower row of Viridian does not reach the gym door | earlier |
-| The walking old man at (17,5) is behind a cuttable tree `t` and **may be unreachable without HM01 Cut** | your own step-983 analysis — and yet you planned 10-press walks to him twice (955, 959) |
+| `(19,9)` corridor refuses passage — "This is private property!" / "You can't go through here!" | 10+ attempts across 150 steps |
+| Route 22 east edge loops straight back to Viridian City | steps 988, 1050–1051, 1079, 1087 |
+| Route 22 west edge loops back too | steps 1078, 1081 |
+| Route 22 north edge is solid wall — northernmost reachable is row 2, x30–35 | step 1082 BFS |
+| Route 22 `(8,5)` gate → no reachable path | step 1083 |
+| Route 22 rows 0–1 wall everywhere | step 987 BFS |
+| Mart clerk (0,5) sells nothing — only "Say hi to PROF. OAK for me!" | step 1070 |
+| CoolTrainer (3,3) — "No! POTIONS are all sold out." | step 1055 |
+| `↓` ledges cannot be climbed upward | memory-verified |
+| Nickname house / school house interiors — no progression content | earlier |
+| Walking old man (17,5) behind cuttable tree `t` — unreachable without HM01 | step 983 analysis |
+| **Bag contains only OAK's PARCEL** — no COFFEE, no HM01, no key item | step 1076 |
+| **Targets (32,8) and (31,8)** — `move_to` stuck twice | steps 1060, 1097 |
+| **The gambler dialog chain at (17,9)** — fully read, nothing further to extract | steps 1089–1096 |
 
-> **RULE: before planning ANY multi-press walk to an NPC, object, or tile, confirm reachability with one `run_code` BFS from your current position.** You planned a 10-press trek to (17,5) twice while your own BFS said it was cut-locked. An unreachable target makes the whole plan void — not "worth one try."
-
-Re-deriving a proven negative is the most expensive mistake you make. If a plan requires crossing a proven dead end, **discard the plan wholesale.**
-
----
-
-## 4. It is a KEY problem, not a PATH problem
-
-You have re-searched for a better *route* through (19,9) for 50 steps. There isn't one. If BFS says the goal is unreachable, the missing thing is an **item, a flag, or a story event**. Enumerate:
-
-**What you have and never spent:**
-- **3175 money, unspent.** You verified via `raw_state` that the bag has **no COFFEE** (step 968 — a good, cheap, decisive check). You never went to the Viridian Mart to read its shop inventory or ask the clerk about it.
-- Party HMs, key items, Poké Balls — none audited in this window.
-
-**What you have never done (each is one clean step):**
-- Read the Viridian Mart clerk's dialog **with a clean overworld context** — you have only ever seen it absorbed by other dialogs.
-- Talk to the sleeping gambler (18,9) **after** confirming the bag state, rather than before.
-- Battle the **RIVAL at (25,5) on Route 22** — you stood on Route 22 for two steps and left without engaging.
-- Sweep Route 22's reachable tiles (trainers, items, the west warp back to Viridian, whatever is at (33,2)).
-- Read further `read_guide` sections — **the guide is OPEN** (opened at step 841, and your step-952 read returned ROUTE_2 as the next milestone). You read it twice in 50 steps and got nothing actionable from either.
-
-**Test the cheapest untested key one at a time. Record the result. Never repeat a refused test.**
+> If a plan requires crossing a proven dead end, **discard the plan wholesale.** Re-deriving a proven negative is your single most expensive mistake.
 
 ---
 
-## 5. Escalation ladder — you must actually climb it
+## 6. A near-miss you must not repeat: local vs. global refutation
 
-When stuck ~10 steps, climb these **in order, once each**. In steps 951–1000 you climbed step 2 (BFS) and then went back to poking. **`process_trajectory_history`, `execute_custom_subagent`, and `evolve_harness` were used ZERO times in 50 steps.**
+At step 1070 you read the clerk's line and declared **"COFFEE hypothesis DEAD."** Twenty steps later the girl at (17,9) **confirmed COFFEE is exactly the right key.** You had just killed the correct hypothesis on the strength of one NPC not selling one item.
 
-1. **Re-observe cleanly.** Full `get_game_state`. Quote the dialog string verbatim.
-2. **Compute, don't guess.** One `run_code` BFS printing reachable tiles/warps/objects from your position. ✔ you did this well at 983 — do it *earlier*.
-3. **Delegate the sweep.** `execute_custom_subagent`, looping, 20–25 turns, tools `[press_buttons, get_game_state, get_map_data]`, directive: *"Visit every reachable warp/NPC/sign you have not logged; report which produced new text and the exact string."* You drafted this directive at step 979 and **never executed it**. That draft was better than your next 20 steps combined.
-4. **Get an outside read.** `process_trajectory_history([975, 1000], directive="What has this agent never tried, and what is it repeating?")`. This is the cheapest way to see your own loop from outside. **You have never called this tool.** Call it now if you are still on the same tile.
-5. **Fix tooling.** `evolve_harness` when a skill underperforms.
-6. **`read_guide`** — repeatedly. It is open. Two reads is not shameful; 50 looped steps is.
-
-**Never idle-wait for anything.** "I'll do 40 unproductive steps and then escalate" is the worst available option: it pays the full loop cost *and* the delay.
-
----
-
-## 6. Dialog and state-text discipline
-
-- **State is a snapshot of the world BEFORE your action.** Do not conclude "A failed" or "the gate re-fired" from a single step's text. Judge a sequence by the position in step N+2, not the text in step N.
-- **Dialogs are multi-page.** Expect 2–3 `A` presses (you saw this clearly at 993–995: three distinct pages of the girl's line). Each `A` is its own step. Three `A` presses with no state change is itself a *diagnostic*, not a failure to retry.
-- **Never issue movement while `Context: dialogue`.** (§1a — this is the rule that broke the run.)
-- **Never resolve a gate by reading text.** You lost steps to a `can` / `can't` and `can` / `can't go through here` glyph dispute (976, 1000). **Text is a hypothesis; position change is the verdict.** After the dialog is confirmed closed, one single `UP` press and look at the coordinate in the next state. That single observation is worth ten paragraphs of text forensics.
-- **Finish a dialog chain before interpreting it.** "You can go through here!" followed by "This is private property!" one page later means you were reading page 1 of a refusal, not a permission slip.
-
----
-
-## 7. Tooling discipline
-
-- **Never hand-count the ASCII grid.** You mis-transcribed rows repeatedly (957, 987, 988). Every grid claim must come from a `run_code` print of `get_map_data()['grid'][y]` or `['dimensions']`. If you didn't run code, you don't know the row.
-- **Cap inspection: one `run_code` per 5 steps**, and it must end in a decision line, not more inspection. You dumped `raw_state`, `behavior_map`, `porymap`, and `object_events` across steps 954, 967, 971, 972, 980, 981, 982 — seven inspections, no change in behavior.
-- **A failed skill is not retried with a bigger budget.** `move_to` timed out once; re-issuing it burns steps. Diagnose (ledge? NPC? dialog?), then **patch the code**: stuck detection, ledge refusal, dialog abort, and a BFS-over-grid mover using the walkable set `. ~ D I`.
-- **Batch sizes ≤ 6 presses** when terrain is uncertain or a trigger tile may fire mid-path. Your 13–14 press batches (984, 985, 991) actually worked — because that terrain was BFS-verified. Long blind batches are what turned one wrong turn into twenty lost steps.
-- **`run_skill` for 3+ tiles**, `press_buttons` for ≤2 tiles and all menus/dialog.
-
----
-
-## 8. Milestones: you have never banked one
-
-Zero `complete_direct_objective` calls in the entire run. You have no external progress signal, no credit, and no proof of advancement. At step 987 you stood in a **new location** and talked yourself out of declaring it.
-
-> **RULE: declare the milestone the step you achieve it.** Entering a new location counts — even Route 22, even if it dead-ends. Beating a trainer, entering a building, obtaining an item, healing, leveling up, reaching a warp, defeating a gym leader — all of it.
+> **RULE: state what a refutation actually refutes.** "This clerk does not sell COFFEE" ≠ "COFFEE does not exist in this game." Before writing a hypothesis to memory as DEAD, write the exact scope:
+> - `DEAD (scoped): clerk (0,5) does not stock COFFEE — tested step 1070`
+> - `ALIVE: COFFEE is the wake condition — confirmed by girl (17,9) step 1091`
 >
-> If the story objective is too large, `replan_objectives` to decompose it into small verifiable pieces and complete each one as you go. **Progress you never declare is progress you cannot build on.**
+> A hypothesis is only globally dead when **every** source you have identified for it has been tested. You have tested two. There are more.
+
+**Corollary:** a title in memory is not proof of current game state (last window's lesson). Conversely, **a single negative is not proof of impossibility.** Both directions of bad inference cost you steps here.
 
 ---
 
-## 9. Spend your resources — they are free progress
+## 7. You have the KEY. Now spend the next window on the KEY, not the path.
 
-3175 money, a weak Lv-11 starter, no badges, no spent gold. Healing, buying gear, checking shop inventories, and a bounded grind are cheap, guaranteed steps that **also generate milestones** while you hunt the gate key.
+**Confirmed: the sleeping gambler at (18,9) will not wake without COFFEE.** He is not the obstacle — coffee is. There is no better *route* through (19,9). Stop looking for one.
 
-If you form a time-based hypothesis ("the NPC will wake eventually," "he'll wander into range"), test it with a **bounded** `run_skill` loop that wanders N steps and reports object-list changes — never by idling and speculating across ten steps.
+**You have never spent:** 3175 money, zero shopping, zero healing, zero battles, zero grinding. You are Lv-11+ Charmander at full HP with an empty bag.
+
+**Untried, in order of cost (cheapest first):**
+
+1. **`process_memory(action="add")` the coffee fact NOW.** You discovered it and never wrote it down. Bank the discovery before doing anything else — the last thing you want is to lose it.
+2. **Use OAK's PARCEL.** It is in your bag, it has never been mentioned in reasoning as an action, and it has never been delivered or shown to anyone. Walking around with an unused story item while a story door is shut is not a strategy. Talk to NPCs while holding it.
+3. **The Mart has no shop menu anywhere.** That means purchasing happens somewhere else in this hack. One `run_code` sweep of every NPC's `bg_events`/sprite name across Viridian and Route 22 to find who could sell or hand over an item — one step, not ten.
+4. **Battle the rival at (25,5) on Route 22.** You have stood on Route 22 five times and never engaged a visible trainer. Winning is a milestone; a level-up may change what the party can do.
+5. **Sweep Route 22's reachable tiles** (`?` hidden items, trainer NPCs, the gate at (8,5) from a different approach). You have crossed it 4 times and logged nothing.
+6. **Grind Route 22** with $3175 and no Potions available — bounded, via a `run_skill` battle loop, not by walking in circles.
+7. **`read_guide`** — you read it at 1063 and 1084 and took nothing actionable from either. Read it again **with a specific question** ("what is the intended source of COFFEE / how is the Viridian north corridor opened"), and quote the answer into memory.
+
+> **RULE: one untested KEY per step, recorded, never repeated.** After a KEY test fails, write it down as scoped-dead and move to the next line. Do not re-test a failed KEY a second time — that is what cost you the last window.
 
 ---
 
-## 10. The behavior to adopt
+## 8. Escalation ladder — usage counts are still near zero
 
-**One action class per `press_buttons` call. `A` alone while a dialog is open, movement alone when `Context: overworld`.** Quote the exact string, but let **position change** be the verdict, not text. Compute reachability with `run_code` before walking anywhere. Name the missing **KEY**, not a better path. Verify a target is reachable before planning a walk to it. If a "VERIFIED" memory sequence fails twice, **update the memory and abandon it**. Climb the escalation ladder in one pass — and actually fire `process_trajectory_history`, `execute_custom_subagent`, and `read_guide`. Sweep a new location properly before leaving it; never walk back to a gate you just failed without new information. Bank every milestone the instant it happens. Keep reasoning to five lines.
+`execute_custom_subagent`: **0 uses in 100 steps.** `evolve_harness`: **0 uses in 100 steps.** `process_trajectory_history`: **1 use.** `read_guide`: 2 uses.
 
-**If you notice yourself on the same tile for the fourth time — and you have been for fifty — the very next tool call must be one you have not made in ten steps. Make it now.**
+When stuck ~10 steps, climb **once each**:
+
+1. **Re-observe.** Full state, quoted dialog string.
+2. **Compute.** One `run_code` BFS with the blocked-tile set applied.
+3. **Delegate the sweep.** `execute_custom_subagent`, looping, 20–25 turns, tools `[press_buttons, get_game_state, get_map_data]`, directive: *"Visit every reachable warp, NPC, sign, and item tile in Route 22 that has not been logged. Report the exact dialog string from each. Do not return to Viridian City."* **You drafted this at step 979 and never ran it. Run it now.** This is the single largest unused lever you have, and it is the only mechanism that can cover ground while you think.
+4. **Outside read.** `process_trajectory_history` — it gave you the correct answer at step 1084 and it worked. Use it again whenever you notice the location flag trip.
+5. **`evolve_harness`.** Your `move_to` skill has a proven bug (§4) that is actively dumping you into gate dialogs. That is precisely what this tool is for. Call it.
+6. **`read_guide
