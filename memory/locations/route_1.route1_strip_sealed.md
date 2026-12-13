@@ -1,0 +1,3 @@
+# VERIFIED: Route1 west strip x0-2 sealed by wall col x3
+
+verified (step 504, full Route1 grid dump): column x3 is '#' on ALL 36 rows of Route1, so the west strip x0-2 (rows 0-35) is completely sealed from the main Route1 area — Chamber A can NEVER be entered on foot from Route1. Also row 0 segments x4-8 and x13-17 are dead-ends (row 1 below them is wall, x3/x9/x12/x18 walls). CONCLUSION: offset-warp-into-Chamber-A theory is DEAD. Remaining untested leads for pocket/Route2: (a) Viridian WEST edge x0 rows 14-17 (NW strip, reachable) — walk off and record destination; (b) Viridian door (21,15) enterable from (21,16), face up + A; (c) door (21,9) from (21,10). Test (a) first — it matches the objective's 'west edge' wording.

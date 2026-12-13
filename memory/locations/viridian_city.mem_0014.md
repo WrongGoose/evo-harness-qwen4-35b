@@ -1,3 +1,0 @@
-# Viridian City west-edge warp to Route 22 (verified)
-
-ViridianCity (40x36) VERIFIED warps: west edge (0,15) → Route22 arrival at (39,7) — needs two LEFT presses (first moves onto (0,15), second warps). South edge (20,35)/(21,35) does NOT lead to a new map: pressing DOWN just returns to Route1 (10,0). The lower-left west pocket (x0-1, rows 28-30, the intended Route 2 route) is SEALED from the south/east areas — BFS from (20,35) cannot reach it; the only remaining link is a cuttable tree near (8,22), i.e. requires Cut. North corridor gate around (19,9) is a hard gate. Buildings: Pokecenter (23,25), Mart (29,19).

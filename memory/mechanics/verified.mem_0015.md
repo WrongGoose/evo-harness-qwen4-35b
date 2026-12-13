@@ -1,3 +1,0 @@
-# TRAP: harness 'coordinates unchanged' / 'possible loop' flags are false positives in battle, dialogue and grass pacing
-
-verified (steps 127-160, Route22 grind): press_buttons repeatedly emits 'Movement attempted but coordinates unchanged (possibly blocked)' and 'Same location as 2 steps ago (possible loop)' while Context=battle, Context=dialogue, or while pacing in place in tall grass. These do NOT mean the input failed — A presses in battle/dialogue legitimately produce no coordinate change, and grinding in one tile is intentional. Judge progress by Context plus visible text/HP deltas, not by the loop/blocked flags. Treat the warning as a real stuck condition ONLY in overworld with no pending text and a directional that truly failed to move you.

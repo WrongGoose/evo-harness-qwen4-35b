@@ -1,0 +1,3 @@
+# VERIFIED: Route22Gate north passage hard-locked; use Viridian north exit instead
+
+verified (steps 563-568): At Route22Gate, approaching the north doors (4,0)/(5,0) without Boulder Badge re-triggers guard dialog 'You don't have the BOULDERBADGE yet!' and the UP presses are absorbed (player cannot move north past the counter row). The gate north is a HARD dead end without the badge. STRATEGY: the badge comes from Pewter (Brock); Pewter is reached via Viridian's NORTH exit -> Route 2. Entered Route22 at (39,9) walking off Viridian NW edge (rows 14-16), so the east/south edge of Route22 near x39 should lead back to Viridian. Next: exit gatehouse south (5,7)->Route22, find edge back to Viridian, walk Viridian north exit.

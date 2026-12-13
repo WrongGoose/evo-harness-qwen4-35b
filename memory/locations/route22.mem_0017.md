@@ -1,3 +1,0 @@
-# Route22 layout, warps and ledge traps
-
-Route22 (~40x16). CORRECTION (verified steps 751-764, run_code + stepping): the NORTH edge is NOT an exit. The alcove at rows 2-6 / x30-35 is sealed by solid walls at rows 0-1; UP from (33,2) is blocked. Ignore the exits-note claim that the north edge continues to Route 2. Only verified transition: EAST edge at y≈7 warps to ViridianCity (0,15) — that is where you arrive after walking off Viridian's west edge. Ledges: row 13 has a walkable gap at x33 (drop from row 12 to row 14); ledge row 7 x30-33 has a single gap at x31. Route22Gate at the other end stays badge-locked (BoulderBadge). Conclusion: Route22 has zero progression value until the BoulderBadge — do not re-explore its north half.

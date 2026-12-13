@@ -1,0 +1,3 @@
+# Viridian north corridor & gym approach analysis
+
+Step 741 analysis: North exit corridor tile (19,9) is script-blocked ('You can't go through here!' / 'This is private property!') - UP presses absorbed. NPCs flank: GIRL (17,9) STAY, GAMBLER_ASLEEP old man (18,9) STAY facing up. UNTESTED: talking to the sleeping old man repeatedly may wake him / lift block. Gym (32,7) approach: NE strip x34-35 open rows 2-8, but row 8 x24-33 are LEDGE tiles (↓) and (31,7),(33,7) are walls, (32,6) wall - only access to door (32,7) is via ledge (32,8); ledges cannot be climbed from below, so gym door appears unreachable on foot from east side. Row 7 x24-26 open '......' allows DOWN-jump from (24-26,7) over ledge row to row 9. STAMBLER (30,8) STAY stands amid ledge row.

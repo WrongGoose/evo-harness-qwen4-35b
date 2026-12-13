@@ -1,8 +1,8 @@
 """walk_buttons
 
-move_to: ledge-aware pathfinder. Replaced because the old version returned no_path on ledge-heavy maps (Viridian/Route1) and gave no diagnostics. New version runs a one-way-ledge BFS from the current position; if the exact target is unreachable it does NOT silently fail — it walks greedily to the closest reachable tile toward the target and reports the blockage, plus warp hints.
+Walk a button sequence. Kept as a low-level primitive; agent should prefer bfs_path_to for multi-step movement since it verifies the path against the map grid first.
 
-effectiveness: low
+effectiveness: medium
 """
 import collections
 st = tools['get_game_state']() or {}

@@ -1,3 +1,0 @@
-# Dialogue advancement and false loop warnings
-
-VERIFIED: In 'dialogue' context, pressing A advances exactly one text line per press and coordinates stay unchanged — this is correct behavior, not a stuck state, even though the environment repeatedly flags 'Movement attempted but coordinates unchanged' and 'same location as 2 steps ago (possible loop)'. Long scripted cutscenes (e.g., Oak in OaksLab) legitimately require 15-20 consecutive A presses. Do not switch to movement or pathfinding to 'break the loop'; keep advancing dialogue until context returns to 'overworld'. Note: an intro-state observation of $3000 money with an empty party suggests a debug/randomized start — verify party/money before assuming normal game rules.

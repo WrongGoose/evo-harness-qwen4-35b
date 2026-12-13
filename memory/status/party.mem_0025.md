@@ -1,3 +1,0 @@
-# Run snapshot (step ~600): party, money, badge state, current objective
-
-Run snapshot (step ~800; supersedes the step-600 version): Charmander Lv10 (~21/28 HP after a wild Rattata on Route22), $3175, 0 badges, no key items used. Current position: ViridianCity lower band, around (17-34, 10). Objective: reach Pewter City / earn the Cascade Badge — currently HARD BLOCKED (see the verified Viridian north-corridor lock, Route22Gate badge lock, and gym door (32,7) unreachable without the corridor). Harness guide unlocks at 750 steps without a new milestone; it read 688/750 at step 794, so expect it near step ~835 — prefer waiting on it over further corridor retries.
