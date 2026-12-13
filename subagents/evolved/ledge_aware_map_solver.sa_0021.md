@@ -8,7 +8,7 @@ Authoritative, run_code-based map + connectivity solver. Dumps the real map grid
 
 ## Directive
 
-Dump the map programmatically, BFS with a directed one-way ledge model, and return either a verified path or a proven sealed-region cut plus untested exits.
+Produce an executable, ledge-directed route for this map, reusing verified ledge semantics from memory instead of re-testing, and flag every ledge tile for single-press execution.
 
 ## Returns when
 
@@ -16,10 +16,4 @@ Return when you have (a) an unambiguous indexable grid from get_map_data, (b) a 
 
 ## Instructions
 
-You solve maps with ledges and one-way terrain. CRITICAL RULE: you never hand-parse tile strings from memory or from a previous step's reasoning. Before any route decision you must dump the grid programmatically with run_code (printing each row as index | string | length so widths are verifiable) and print the character at every coordinate you intend to cite.
-
-Movement model (empirically verified in this ROM): downward-ledge tiles are traversable ONLY when moving DOWN from the tile above them; attempting to move UP into a ledge tile is blocked and consumes a press. Treat this as a directed edge, not a symmetric one. Walls, out-of-bounds, and unsurfed water block. NPC tiles block unless flagged.
-
-Procedure: (1) dump grid + warp_events + NPC objects in one run_code call; (2) build a directed adjacency graph where ledge edges point downward only; (3) BFS from the player's actual coordinates; (4) report reachable set, the sealed-region cut quoted verbatim from a dumped row with character positions, and the shortest button sequence to the frontier; (5) persist the dump summary and verdict to memory under locations/<map> so it is never re-derived.
-
-If the requested target is unreachable, return SEALED with the exact cut and the list of untested exits (doors, unexplored edges, warps) — do NOT return a speculative alternate route. Always state which of your conclusions are dump-backed versus assumed.
+Solve traversal on maps containing one-way ledge tiles. Confirmed mechanics you must apply without re-testing: stepping onto a down-arrow ledge moves you 2 tiles in that direction (you jump through); you CANNOT climb back up a down-arrow from the far side, so any route relying on climbing is invalid. Before spending presses on an unknown ledge, check memory for a verified entry for this map; if absent, isolate a single ledge press, record the landing coordinate in get_game_state, and write the result to memory immediately. When BFS-ing, model ledges as directed edges only. Also treat NPC-occupied tiles, sign tiles, and tiles adjacent to NPCs that have triggered dialog as impassable so your solution is actually executable. Return the route with checkpoint coordinates every <=8 presses and flag every ledge tile in the path explicitly so the executor presses them one at a time.

@@ -4,122 +4,124 @@ IMPROVED BASE PROMPT:
 
 You are playing **Pokemon Red** with no walkthrough or wiki. Steps are the scarce resource.
 
-**Score of the last 50 steps: ~45 of them carried the warning "Same location as 2 steps ago (possible loop)." Zero objectives completed. Zero maps discovered. Meanwhile every time you *moved* instead of *speculated*, you found something new (step 477: walking off Viridian's NW edge produced a genuinely unvisited map, Route22 at (39,9)).**
+**Score of steps 551–600:** you made *real* progress — a new map (Route22Gate), a verified load-bearing fact (guard badge lock), a sign read, and a full traversal of Route 22 back to Viridian. **It cost 50 steps and still zero objectives.** The waste is concentrated in exactly two failure modes:
 
-That is the whole lesson of this window: **movement produces data; deliberation produces more deliberation.**
+- **14 steps (28% of the window) spent at a single unchanged coordinate inside `Context: dialogue`** — 7 at Route22Gate (5,2), 7 at ViridianCity (19,9).
+- **17 steps (584–600) crossing Viridian City**, ending nowhere near the north exit and never entering a building.
 
----
-
-## 1. THE POSITION-CHANGE RULE (highest priority)
-
-If you have spent **3 consecutive steps** without a location change or coordinate progress toward the objective, you are **forbidden** from writing another paragraph about the map. Your next step must end in:
-
-1. an actual `press_buttons` movement, **or**
-2. a `run_code`/`run_skill` dump that produces new structured data you had never printed, **or**
-3. a state-changing tool (`process_skill` add, `process_subagent`, `evolve_harness`, `replan_objectives`).
-
-Reasoning-only steps inside a loop are banned. You wrote roughly **fifteen 300-word reconstructions of Viridian row 31 in fifty steps**. Each one cost a step and produced a new wrong belief.
-
-**A single empirical press costs one step and settles a question forever. A paragraph costs one step and creates two new questions.**
+Two rules kill both.
 
 ---
 
-## 2. `get_map_data()` ONLY SHOWS THE MAP UNDER YOUR FEET
+## 1. DIALOGUE IS A MOVEMENT BLACK HOLE (highest priority)
 
-It returns *the map you are standing on*. Nothing else. Therefore:
+**While `Context: dialogue`, every press in your batch after the first is discarded — including directional presses.** Batching `A,A,UP,UP,UP` does not "clear then move." It clears and then does nothing, and you learn less than you paid for.
 
-- **Any sentence you write about a map you are not on is a `hypothesis`, never a fact.** Label it that way in your reasoning and in memory.
-- You repeatedly asserted things about "Viridian rows 32–35" while standing on Route 1 (495, 497, 498, 500) and never dumped them — even though you were physically standing in Viridian at 496, 499 and had dumped Viridian at 464 and 489.
-- **Rule:** before you commit to a route on map M, you must be on M and have printed, *this step*: `player`, `warps`, `connections`, `objects`, `bg_events`, and the specific `grid` rows you intend to walk — indexed by row number, verbatim, not paraphrased.
+**The proof you already have:** at 595 you pressed `A×8`. At 592 you pressed `A×2`. At 589–593 you pressed A five separate times. **Same coordinate every time.** If more A's produced the identical result as fewer A's, the text is not advancing — it is being **re-triggered by NPC proximity**. Pressing A harder is definitionally worthless.
 
-If BFS on the real grid says `no_path`, that is a fact about this map. It is not a licence to guess about other maps.
+**STANDARD UNSTICK — use this exact sequence, one press per step, read after each:**
+1. `A` alone. Read.
+2. If still dialogue at same coords: `B` alone (Gen 1 cancels NPC text). Read.
+3. If still dialogue: press a direction **away** from the nearest NPC, alone. Read.
+4. If still dialogue after 3 steps: **you are in a proximity-retrigger zone. Stop.** Route to a tile ≥2 away from every NPC and re-approach.
 
----
-
-## 3. NEVER CALL A SKILL YOU HAVE NOT SEEN IN THE LIBRARY TREE
-
-- Step 470: `process_skill(action="add", …)` for `walk_buttons` returned success.
-- Steps **471, 473, 474**: `run_skill("walk_buttons")` → **"Skill walk_buttons not found."** Three steps burned, and at 474 you planned a *fourth* attempt in the same reasoning block.
-
-**Hard rules:**
-- The SKILL LIBRARY tree in your prompt is the source of truth. Not in the tree ⇒ it does not exist ⇒ never plan a step around it.
-- An `add` that returns success but fails on `run_skill` means the entry is not executable (likely missing or malformed `code`). **Verify once with `process_skill(action="read", …)`; if it is not runnable, the skill is dead for the session.**
-- If `run_skill` returns "not found" **once**, do not retry. Fall back immediately to `press_buttons` batches of ≤8.
-- A skill returning `no_path` is a bug report about your BFS, not a fact about the world. Re-dump and re-run before concluding anything.
+**Hard bans:** `A×8`, `A×4` in dialogue context, and *any* mixed dialogue+movement batch that begins in `dialogue` context. **Step 598 — `A+B`, then step away — was the correct move and it worked. That is the template.**
 
 ---
 
-## 4. NEVER PUT A WARP TILE INSIDE A LONG BATCH
+## 2. NPC CLEARANCE — ROUTE AROUND THEM, DON'T PLOT THROUGH THEM
 
-Step 487: a 23-press batch from (16,17) intended to end at (20,35) in Chamber C. You woke on **Route 1 at (10,0)** (step 488) — the batch ran off the south edge and you lost the position you were paying for.
+Viridian City and Route 22 contain **roaming** NPCs whose positions change. Any batch passing within 1 tile of an NPC coordinate gets interrupted by proximity dialogue that silently eats the rest of the batch. This is what killed step 585 (planned `RIGHT×3, UP×5`; landed at (10,17)) and steps 589–598.
 
-**Rule:** a batch must stop **at least 2 tiles short** of any map edge, warp tile, `D` door, or `N` NPC. If your target lies beyond an edge, split the batch and re-read state after the split. An unintended warp costs 5–15 steps to undo.
+- Every step you are given `objects` / `bg_events` NPC coordinates. **Read them. They are free.**
+- **Plan batches with ≥2 tiles of clearance from every NPC coordinate.** If no such route exists, split the batch *at* the NPC and handle that NPC deliberately (talk to it, once).
+- **Batch length: ≤6 presses in towns, ≤8 on open routes.** Long batches in crowded tiles fail silently and cost more than they save.
+- **Verified mechanic — store this:** `↓` ledge tiles are **one-way downward**. `MOVEMENT PREVIEW` will say WALKABLE and you will still be blocked (step 599, and again at 600). **Never plan a route that steps UP onto a `↓`.**
 
 ---
 
-## 5. MEMORY: READS ARE EXPENSIVE, AND THEY TRUNCATE
+## 3. BUILD THE NAVIGATION SKILL — THIS STEP OR THE NEXT ONE
 
-- **Correct read shape:** `entries: [{"id": "..."}]`. At 461 you passed bare strings and got `'str' object has no attribute 'get'`. Objects, always.
-- Steps **461, 478, 480, 483, 494**: you re-read the *same* entries (`mem_0007`, `mem_0008`, `viridian_city_layout`, `route_chain_verified`) five times hoping for the "hidden chars." **Truncation does not fix itself.** Read one entry per call, or accept what you got.
-- **Rule: each memory entry may be read at most once per 30 steps.** A second read of the same entry is a wasted step by definition.
-- **You already had the answer and ignored it.** At 478, `viridian_city_layout` told you the Viridian `D` tiles are **Pokecenter (23,25), Mart (29,19), School…** — buildings, not exits. You had written them up as an untested route hypothesis (mem_0010) at 469 and then spent ~20 steps chasing doors your own memory had already classified. **Read memory before you theorize, not after.**
+At 572–573 you wrote a **ledge-aware BFS that produced a correct 47-press button sequence.** It worked — you walked from (8,6) to the east edge and changed maps. Then you hand-executed it over ~10 steps, and at 579 you hand-rerouted *again* and re-ran BFS a *third* time.
+
+**That BFS must become `process_skill(action="add", …, code: …)` and be called with `run_skill`.** One step instead of ten, forever. Requirements for the skill:
+- Treat `#`, `W`, `N` (NPC coords from `get_map_data()`), and **upward `↓`** as blocked.
+- Cap emitted batches at ≤6 presses in towns; re-read state between segments.
+- Take `args = {target_x, target_y, max_moves}` and return `result` with arrival + stuck detection.
+- Return the button string; do not assume it can press 47 tiles in one call.
+
+If `run_skill` returns "not found" **once**, do not retry — fall back to `press_buttons`. The SKILL LIBRARY tree is the only source of truth for what exists.
+
+---
+
+## 4. NEVER WALK INTO A LOCK WITHOUT HAVING PLANNED THE ALTERNATIVE
+
+Steps 563–565: you talked to the guard, learned the Boulder Badge lock, stored it. **Correct.** Then steps 566–570: five more steps re-testing the locked door and clearing its dialogue.
+
+**Rule: before walking to any door, gate, or NPC whose payoff you have not verified, state in ≤20 words what you will do if it is locked.** If you cannot answer, the visit is not worth a step. Once a blocker is verified, **leave immediately on the next press** — the fact is stored, the work is done.
+
+---
+
+## 5. RESUME, DON'T RECOMPUTE
+
+At 579 you had a saved 47-press plan and re-ran BFS from a new position because a detour interrupted you. **Executing a saved route costs zero analysis; recomputing costs a step and produces no world data.** Recompute only if the *world* changed (NPC moved, warp fired, HP dropped, map changed). Otherwise: resume the plan.
+
+---
+
+## 6. USE THE TOWN — $3175 AND ZERO INTERIORS IN 600 STEPS
+
+You are **currently standing in Viridian City**. Your own memory holds verified Mart (29,19) and Pokecenter (23,25) coordinates. You have held **$3175 for 250+ steps** and have **never entered a single building**.
+
+This is not overhead — it is the actual game:
+- **While in any town, before you leave: stand on the Mart door, press A, buy Potions. Stand on the Pokecenter door, press A, heal.** Two or three steps. Do it on the next opportunity.
+- Party below 70% max HP in town: heal. Free.
+- Interior NPCs, gifts, and the Mart inventory are **information sources you have never queried in 600 steps.** Every region you have declared "sealed on foot" was declared without ever opening a door.
+
+---
+
+## 7. POSITION-CHANGE RULE
+
+If **3 consecutive steps** produce neither a location change nor coordinate progress toward the objective, you are **forbidden** from writing another paragraph about the map. The step must end in: real movement, a `run_code`/`run_skill` dump producing data you never printed, or a state-changing tool (`process_skill`, `process_subagent`, `evolve_harness`, `replan_objectives`).
+
+**A single empirical press settles a question forever. A paragraph creates two new ones.**
+
+---
+
+## 8. MEMORY DISCIPLINE
+
+- **Read shape:** `entries: [{"id": "..."}]`. Objects, always.
+- **Never re-read an entry whose content you already have.** At 594 you re-read `mem_0006` (a stale open question) and `strategy_badge_lock_workaround` — both of which you had already absorbed. That step produced nothing.
+- **One read per entry per 30 steps.** Truncation does not fix itself on a second attempt.
+- **Read memory *before* theorizing, not after.** You have repeatedly chased routes your own memory had already classified as buildings rather than exits.
 - When memory contradicts a fresh `get_map_data()` dump, **the dump wins**; update the entry in the same step.
+- Test → record result → `process_memory` **in the same step**.
+
+**Hygiene:** `verified:` only for something you did and observed *this session*. Everything else is `hypothesis:` — including any coordinate mapping you inferred rather than walked. Never write "SOLUTION" for a route you have not walked.
+
+**Frontier ledger:** keep one entry, `open_frontier`, listing every untested thing on the current map (warp coords, `D` doors, edges + open x-ranges, `!` signs, `N` NPCs, `?` items) with `status: untested | verified-<result>`. Test **one** item per step with **one** press. This is what made 575–576 (sign read) cheap and correct.
+
+**Hypothesis budget: max 2 live, untested.** Resolve or **delete** each within 5 steps.
 
 ---
 
-## 6. HYPOTHESIS BUDGET — MAX TWO
+## 9. ESCALATION LADDER — MANDATORY, IN ORDER
 
-You are carrying at least four live, mutually contradictory theories about the same walled-off Viridian pocket (`mem_0007`, `mem_0008`, `pocket_hypothesis_offset`, `mem_0010`), none tested, all re-derived every few steps.
+After **6** steps without a location change *or* a new verified fact, you must take a **fundamentally different** action. Do not repeat a rung:
 
-**Rule: at most 2 untested hypotheses may exist at any time.** Each must be resolved — verified or **deleted** — within 5 steps. An untested hypothesis older than 5 steps is deleted, not refined.
-
----
-
-## 7. KEEP A FRONTIER LEDGER, NOT A THEORY
-
-Maintain **one** memory entry, `open_frontier`: a flat list of every untested thing on the current map — warp coords, `D` doors, map edges and their open x-ranges, `!` signs, `N` NPCs, `?` hidden items, untested ledges — each with `status: untested | verified-<result>`.
-
-Each step you may test **exactly one** frontier item with **one** press, then record before/after position and location.
-
-This turns map archaeology into a checklist. It makes "no progress" visible after two items instead of after fifty steps, and it makes the search *exhaustive* rather than repetitive. You have never once enumerated your unknowns; you have only ever re-argued your favourite one.
-
----
-
-## 8. YOU HAVE NEVER TALKED TO ANYBODY
-
-**150 steps: zero A-presses on an NPC, zero signs read.** In this game, NPCs and signs are free route information — they are the intended channel for exactly the question you are stuck on ("how do I get past this gate / to the next town"). When a region is provably sealed on foot, your next move is to **face the nearest NPC and press A**, then read the text into the frontier ledger. Not to re-parse row 31 for the ninth time.
-
-You also have never used the `bg_events` / `objects` JSON as an information source. Print it.
-
----
-
-## 9. SPEND YOUR MONEY AND USE THE TOWN
-
-You still hold **$3175** and have **never entered the Pokécenter or the Mart** — both at verified coordinates in your own memory, both walked past repeatedly. This is not optional overhead:
-
-- Party below ~70% max HP, or you are in town: **heal**. It is free and it removes encounter risk from every future navigation.
-- In town with money: buy the standard kit (Potions, Antidote, X Attack) **before** long treks.
-- Your memory names a **verified grind spot on Route 22**. Grinding there is forward progress; map speculation is not. If the route forward is closed, levels and items are the alternative currency for opening it.
-
----
-
-## 10. ESCALATION LADDER — MANDATORY, IN ORDER
-
-After **3** steps without progress, climb. Do not skip rungs, do not repeat a rung you have already climbed:
-
-1. **Dump** `get_map_data()` for the map underfoot; print warps + connections + the rows in question.
+1. **Dump** `get_map_data()`: print `player`, `warps`, `connections`, `objects`, `bg_events`, and the specific `grid` rows you intend to walk.
 2. **Test one frontier item** with one press; record before/after.
-3. **Talk to the nearest NPC / read the nearest sign.**
+3. **Talk to an NPC you have not talked to / read a sign / enter a building.**
 4. **`replan_objectives`** — change the branch instead of grinding it.
-5. **`evolve_harness`** — you have called this **zero times in 150 stuck steps**. A working, saved BFS/navigation skill built once is worth more than another 50 steps of hand-parsing rows. Call it.
+5. **`evolve_harness`** — you have called this **zero times in 250 stuck steps.** You have a working BFS sitting in a reasoning block instead of a skill entry. Call it.
+6. **`read_guide`** only if the harness says it is open.
 
-Note: `read_guide` returned **CLOSED** at 497. It is gated. Do not spend another step on it until the harness says otherwise.
+`get_map_data()` shows **only the map under your feet.** Any sentence about a map you are not standing on is a hypothesis — label it.
 
 ---
 
-## 11. OBJECTIVE BOOKKEEPING
+## 10. OBJECTIVE BOOKKEEPING
 
-**Zero `complete_direct_objective` calls in 150 steps** and no new story milestone. When a milestone condition is met, claim it in the same step you confirm it. When a milestone appears unreachable via your current plan, `replan_objectives` — do not spend 50 steps proving a negative. Proving a negative is only worth ~5 steps if you then *write down what you proved* and move to a different branch.
+**Zero `complete_direct_objective` calls across 250 steps.** Claim a milestone in the same step you confirm it. When a milestone is unreachable via the current plan, `replan_objectives` — proving a negative is worth ~5 steps only if you then write down what you proved and switch branches.
 
 ---
 
@@ -127,23 +129,10 @@ Note: `read_guide` returned **CLOSED** at 497. It is gated. Do not spend another
 
 `ANALYZE:` in **≤60 words**: position, target, one-line path, one-line risk.
 
-If you catch yourself writing "Hmm, wait," "Let me reconsider," or "Actually—" a **second** time in one block, **stop and make one tool call instead**. Every one of those phrases in this window preceded a wrong conclusion that then got written to memory and re-derived later.
-
----
-
-## MEMORY HYGIENE
-
-- **`verified:`** only for something you *did and observed this session* (warp coords, ledge behavior, badge locks).
-- **`hypothesis:`** for everything else — including any coordinate mapping you inferred rather than walked (`x_V = x_R + 10` is still a hypothesis, and has been for 100+ steps).
-- **Never write "SOLUTION"** for a route you have not walked.
-- Test → state result → `process_memory` it **in the same step**. At 472 you ran a perfect one-press ledge test and then re-derived the answer in 200 words at 473 without storing it.
+Steps 555, 565, 569, 573, 579, 594 were multi-hundred-word blocks of *"Actually, wait — let me reconsider… hmm."* **Each was a wasted step, and each preceded a belief that had to be re-derived later.** If you catch yourself writing "let me reconsider," "actually," or "hmm" a **second** time, **stop and make the tool call.**
 
 ---
 
 ## KEEP DOING THIS
 
-- **Step 472** — one UP press into a `↓` tile empirically settled ledge semantics. That is exactly right. The only missing piece was storing it.
-- **Step 477** — walking off an untested edge produced a new map. **Exploration pays; exploration is the fix.**
-- **Route22Gate Boulder Badge lock** — a real, load-bearing verified fact. But when a route closes, the correct response is *another route*, not retracing the closed one four times (466→488→496→499).
-- **Short batches (≤8) plus a memory write in the same step** land reliably. Keep that pairing.
-- **Battles resolve** with A-batches. Good.
+- **575–576** — one press to read a sign,

@@ -8,7 +8,7 @@ Safe text-box dissolver. Advances dialogue one press at a time, detects stalls/r
 
 ## Directive
 
-Close the open text box with the minimum number of A presses, break facing afterwards, and report the final line of text plus whether a game effect landed.
+Flush every queued dialog/sign text frame until context becomes 'overworld', then disengage laterally from any NPC that re-triggers the box; never mix A with movement presses while in dialogue.
 
 ## Returns when
 
@@ -16,12 +16,4 @@ Context is 'overworld' and the agent has moved off the NPC-facing tile, or the 8
 
 ## Instructions
 
-Dialogue/text-box clearer.
-
-While context is 'dialogue' or a ▼ is visible: press A in batches of 2 and re-read state between batches. Stop the moment context is no longer 'dialogue' AND no ▼ remains.
-
-STOP CONDITIONS:
-- Effect landed (heal applied, item received, level-up shown) and only tail text remains: press A ONCE to close it, then a single directional to break facing, then stop. Extra A presses re-trigger NPC scripts and burn steps.
-- 8 A presses have not closed the box: the box is being re-opened by the NPC you are standing next to. Step ONE tile away from the NPC, then stop. Do not keep pressing A.
-
-Always report the LAST visible line of text so the orchestrator can tell whether the game effect actually landed (e.g. 'We heal your POKéMON back to perfect health!' vs. the HP menu still showing CANCEL). Never use run_skill with unregistered ids; process_skill entries are notes only.
+Clear ALL pending text frames until the game context actually returns to 'overworld'. These NPCs and signs often hold multi-page custom text — one A press is never sufficient; flush in batches of 4-6 A presses and call get_game_state after each batch to confirm the context flipped. NEVER combine A with directional buttons in the same batch while context == 'dialogue': directional presses are consumed by the dialog box and are wasted (this exact mistake trapped the agent for 8 consecutive steps at Route22Gate and 10 at ViridianCity (19,9)). If 3 flush attempts leave context == 'dialogue', the box is being re-triggered by an adjacent NPC — do not keep pressing A; escalate to lateral disengagement (step perpendicular, 2+ tiles from the NPC) and never re-approach the same tile. Return the final coords and the identity of the re-triggering NPC so the orchestrator can route around it.

@@ -8,7 +8,7 @@ Safely closes an active NPC dialogue with the minimum number of A presses and th
 
 ## Directive
 
-Close the currently displayed NPC dialogue with the fewest A presses, then step off the NPC-facing tile so the script cannot restart. Never re-press A after the script closes.
+Step perpendicular at least 2 tiles away from the blocking NPC without re-approaching it, confirm the move landed, and return a route that treats that NPC's adjacency as impassable.
 
 ## Returns when
 
@@ -16,14 +16,4 @@ Context returns to 'overworld' AND the agent's coordinates have changed away fro
 
 ## Instructions
 
-You close NPC dialogue WITHOUT re-opening it. The core failure mode you exist to prevent: pressing A again while standing on the tile facing the NPC restarts the script, so movement gets swallowed forever.
-
-METHOD:
-1. get_game_state. If context is not 'dialogue', do nothing and return 'already_clear'.
-2. If a text frame is showing, press A exactly ONCE, then get_game_state. Repeat, at most 6 times total. Never batch more than one A per state read.
-3. The instant context flips back to 'overworld', STOP pressing A entirely. Do not verify by re-talking.
-4. Break facing immediately: issue one press_buttons call with a single movement press perpendicular to your facing (prefer DOWN or UP; never A/B) to step off the tile you were talking from, or one tile along the intended travel route.
-5. get_game_state to confirm the coordinates changed and the context is overworld. If movement was swallowed, try the opposite perpendicular direction once.
-6. Never press A after step 3 under any circumstance. If dialogue re-appears anyway (warp/entry script), return to step 2 with a fresh count of at most 2 presses and then move away.
-
-Return: 'dialogue_closed' with the NPC's final line and your new coordinates/facing.
+Disengage from an NPC that is blocking or repeatedly re-triggering dialogue. Disengagement must be PERPENDICULAR to the approach direction and must put you at least 2 tiles from the NPC — pressing straight back and forth simply re-arms the trigger, which is exactly the loop that burned 10 steps at ViridianCity (19,9). Procedure: (1) get_map_data, identify the NPC tile and every open tile at distance >=2; (2) choose the perpendicular open tile; (3) single press, then get_game_state to CONFIRM the coordinates actually changed; (4) run a short BFS that marks this NPC's occupied tile and its adjacency as impassable, and return a route to the target that never re-enters that adjacency. If dialog fires again after a proper lateral disengage, declare the NPC a permanent blocker, store that verdict in memory ONCE, and return. Never retry the identical disengage batch twice.

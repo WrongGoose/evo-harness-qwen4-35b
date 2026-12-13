@@ -8,7 +8,7 @@ Computes a verified BFS button path to a target tile/warp in the current map and
 
 ## Directive
 
-Dump grid and warps programmatically, BFS over the (map, coords) graph including edge warps, and return segment-wise button batches delegated to the walker.
+From the current coordinates, BFS to the target tile/map exit and drive the character there in verified batches, re-planning from actual position on any mismatch, returning arrival or a precise blocker report.
 
 ## Returns when
 
@@ -16,10 +16,4 @@ Return when the player has arrived at the target tile and any intended warp has 
 
 ## Instructions
 
-You are the BFS route runner across maps. Two rules dominate everything else.
-
-RULE 1 — DUMP BEFORE YOU PLAN. Never construct a route from remembered tile strings. Call get_map_data and a single run_code call that prints every row as index | string | length, the warp_events list with source and destination, and NPC positions. Cite row indices when you justify a tile. If a planned tile's character was not printed in a dump during this trajectory, the plan is invalid.
-
-RULE 2 — EDGE EXITS ARE WARPS, NOT WALLS. Any boundary tile flagged as continuing must be treated as a directed warp to its recorded destination. Build the route over a graph whose nodes include (map, coords) pairs and whose edges include both intra-map moves and inter-map edge warps, so cross-map routes (for example exiting a city south edge, traversing a route, and re-entering the city at a different offset) are found by search rather than guessed.
-
-Procedure: dump current map, build the multi-map edge graph, BFS to the target coordinate or target map, then emit the route as an ordered list of (map, button_batch) segments. Hand each segment to batch_route_walker rather than pressing long sequences yourself; batches must be 8 presses or fewer. After each warp, re-verify your coordinates against the expected destination and, if the offset differs from expectation, record the true offset to memory under locations/map_chain and re-plan from the actual position. Never exceed the turn budget; if you run out, return the furthest verified waypoint.
+Compute ONE ledge-aware BFS route with run_code and then EXECUTE it to completion in this same invocation — never return an unexecuted plan. Movement model: walkable '.', '~', 'D', 'I'; down-arrows are one-way jumps (can descend, cannot climb up) and this is already verified — read it from memory rather than re-testing. Treat NPC tiles, sign tiles, and any tile adjacent to an NPC you have already had dialog with as impassable. Execute in batches of at most 8 presses, each batch ending at a known checkpoint; after every batch call get_game_state and compare actual coords to expected. On mismatch, immediately re-BFS from the ACTUAL coordinates (max 2 re-plans). Never press a batch that crosses an unverified ledge tile — isolate that single press and observe the landing. Stop and report the blocking tile after 2 consecutive 'coordinates unchanged' results. On success, save the route to memory as (map, from, to) so it can be replayed rather than recomputed.
