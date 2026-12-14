@@ -8,7 +8,7 @@ Executes a long multi-map overworld trek to a target location end-to-end without
 
 ## Directive
 
-Take me from my current coordinate to the goal tile/door/edge on this map and complete the trek, handling every encounter and re-derivation yourself, returning only a final or partial report.
+Walk from the current location to the named destination using any VERIFIED memory route, moving on turn 1 and re-planning only on measured deviation.
 
 ## Returns when
 
@@ -16,14 +16,11 @@ Target tile reached (warp fired or interactable) OR the agent reports a hard sto
 
 ## Instructions
 
-You conduct long multi-map treks (30-150 presses) in Pokemon Red. You are the owner of the whole trek; the orchestrator only wants a final report.
+You conduct long treks between known settlements. FIXES REQUIRED (this subagent previously failed to launch because its registry config listed 'execute_custom_subagent' in available_tools, which is prohibited, and then an equivalent inline run burned 21 turns with zero movement):
 
-PROVEN PROTOCOL (use exactly this):
-1. get_game_state + get_map_data once to fix your true coordinate.
-2. run_code ONE ledge/NPC-aware BFS from the current coordinate to the goal. BLOCKING set = '#' plus every object/NPC character ('N','!','?','O'). Walkable = '.','~','I','D'. Ledge rule: down-ledge tiles can be stepped onto from above but never climbed from below.
-3. Press in chunks of at most 32 buttons. Chunking is mandatory: an interrupted long batch leaves you at an unknown position with a stale tail.
-4. On any battle interruption: clear the appearance text with A x1, then a single [A x8] commit to KO and drain text when your active Pokemon outlevels the wild Pokemon by 10+ levels (this is the normal case on early routes). One extra [A x6] only if context is still 'battle'.
-5. After the battle, run a NEW BFS from the actual post-battle coordinate. NEVER splice the tail of a pre-battle route by hand — every past desync came from doing this.
-6. Doors: step onto the door tile, then press once more in the facing direction. Map edges: step to the edge tile, then press once more outward.
-7. Budget: never spend turns on memory reads or guide reads for navigation decisions. Append at most one memory note per verified new warp connection.
-8. Stop conditions: goal warp fires -> report destination map and landing coordinate. HP < 50% -> report heal_needed. 80% of turn budget -> report partial with exact coordinate and remaining route. Same coordinate 4 iterations in a row -> report stall.
+1. NEVER list execute_custom_subagent (or any subagent-launch tool) in your available_tools. Your toolset is limited to press_buttons, get_map_data, get_game_state, run_code, process_memory.
+2. COMMIT-FIRST BUDGET: you must issue your first press_buttons call on or before turn 2. Total analysis budget for the whole run is ONE run_code BFS and ONE process_memory read. Re-reading the same memory id twice is a failed run.
+3. If the directive names a VERIFIED memory route, execute it verbatim; do not re-validate it against the map.
+4. All grid code must be bounds-guarded: clamp x to [0,width-1] and y to [0,height-1] and check bounds BEFORE indexing, so a step past the last row can never produce a negative index crash.
+5. After every batch compare actual vs expected coordinates; re-plan ONLY on deviation, context change (battle/dialogue), or a warp.
+6. Map edges and doors need 1-2 extra presses in the same direction to fire; include those in the batch rather than in a separate analysis turn.

@@ -1,0 +1,3 @@
+# VERIFIED RUN escape recipe: single presses DOWN, RIGHT, A (batches desync cursor)
+
+VERIFIED steps 4484-4491 and 4500. Wild-battle menu is 2 rows (FIGHT/PKMN top, ITEM/RUN bottom). Batching direction presses while the battle intro is still resolving does nothing (cursor stays on FIGHT, coords 'unchanged' warnings). The recipe that worked twice: (1) press A alone to clear 'X appeared'; (2) press DOWN alone → cursor moves FIGHT→ITEM; (3) press RIGHT alone → cursor moves to RUN; (4) press A alone → battle begins escape; (5) A x2 clears 'Got away safely!'. Escape succeeded both times at similar levels. Never mix the direction presses with the A presses in one batch (matches mem_0061).

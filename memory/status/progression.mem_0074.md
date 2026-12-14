@@ -1,0 +1,3 @@
+# Run snapshot (step ~3700): Charmeleon Lv24, new Route2/Pewter corridor, Mt Moon sealed (expedition #5)
+
+VERIFIED run snapshot (step ~4300, supersedes the ~3700 note): party = Charmeleon Lv25 + Spearow Lv5 (1 of the 2 required captures done, 1 more needed); money $3748; bag 3 Poké Balls (bought 3 at PewterMart, $200 each). Active loop: PewterCity ⇄ Route3 via the verified west-edge warps (see mem_0071). Current objective (story_12): Charmeleon to Lv28+ and one more capture, to be ground in Route3 east tall grass. Mt Moon access still unresolved — the cave ladder gating from mem_0057/mem_0072/mem_0079 has not been retested since step ~3700.

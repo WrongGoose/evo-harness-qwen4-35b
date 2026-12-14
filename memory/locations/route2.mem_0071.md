@@ -1,3 +1,0 @@
-# VERIFIED: Route2 north edge → PewterCity; Pewter east edge → Route3
-
-Step 3960-3962: Walked off Route2 north edge at (9,0) → landed PewterCity (19,35). Crossed PewterCity east (row 17 lane) off east edge (39,17) → landed Route3 (0,9). This corrects mem_0063 (Viridian north edge → Route2 south pocket) and route2_north_pocket_plan: the 'sealed pocket' at Route2 (3,11) IS connected — walk UP×3, RIGHT×6 to (9,8), UP×8 to (9,0), step off north edge → Pewter. Full verified chain: ViridianForest north gate → ViridianForestNorthGate → Route2 pocket (3,11) → Route2 north edge (9,0) → PewterCity (19,35) → Pewter east edge → Route3 (0,9).

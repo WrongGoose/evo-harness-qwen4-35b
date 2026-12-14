@@ -1,3 +1,0 @@
-# B1F (25,9) component: sealed upper pocket, only door is (17,11)→B2F
-
-VERIFIED step 3309: 1F door (17,11) dest_warp_id 3 warps to B1F landing ON (25,9) (which is itself a door→1F). BFS from (25,9) to (23,3) and (27,3) = None both. The upper-right pocket (rows 2-3, x20-27, containing (27,3)→Route4-east exit and (23,3)→B2F) is SEALED — row 4 is solid wall. My component = rows 7-11, x14-25; its ONLY other door is (17,11)→MT_MOON_B2F dest_warp_id 1 (row 11). Separately: (25,15) door pocket (rows 14-17, x24-27) connects down via rows 18-26 x24-27 strip to row 26→(13,27)→B2F, and row 16 x4-21 →(21,17)→B2F and left column (5,5)→1F. So B1F has multiple components; reaching (27,3) requires a warp that lands in the sealed rows 2-3 pocket — candidate: a B2F exit warp.

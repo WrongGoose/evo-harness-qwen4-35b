@@ -1,0 +1,3 @@
+# VERIFIED: Route3 has 3 connections — Pewter west edge, NORTH edge (x57-63)→Route4, and landing (63,0)
+
+VERIFIED Route3 = the MtMoon/Route4 ↔ Pewter corridor. EAST entry: land at (63,0) by walking off the Route4 west-pocket south edge — exact working recipe from (18,6): DOWN×2 → LEFT×5 → DOWN×8 → step onto ledge (13,17) + 1 extra press (step 4569). East grass pocket rows 8-13 x60-65 is reachable from there but yields only Lv5 Spearow. WEST exit: BFS from (63,8) to (1,9) then one more LEFT steps off the map edge and lands in PewterCity at (38,17) (verified steps 4587-4594). Pewter landing (38,17) is far east; Center door is (13,25).

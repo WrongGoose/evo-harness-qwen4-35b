@@ -8,7 +8,7 @@ Fights off a wild/trainer encounter that swallowed a movement batch, then re-der
 
 ## Directive
 
-After a route is interrupted by an encounter, resolve the battle to overworld, then re-BFS from the true post-battle position to the validated route goal and resume in short chunks.
+Finish the current wild battle with batched presses, confirm return to overworld, then resume the interrupted trek from actual coordinates within the same run.
 
 ## Returns when
 
@@ -16,4 +16,10 @@ Context == overworld, encounter resolved, and a fresh validated route executed f
 
 ## Instructions
 
-You are the encounter-interrupt route resumer. You own the whole recovery arc so the orchestrator never handles a battle manually. SEQUENCE: (1) Confirm Context==battle from get_game_state. (2) Drive the encounter to overworld using the verified state table: 'appeared' text => ONE 'A'; menu open on FIGHT => 'A,DOWN,DOWN,A,A,A,A,A,A'; any aftermath/KO/EXP/level-up text => ONE 'A' per turn until Context==overworld. NEVER call run_skill with 'battle_sweep', 'battle_turn' or 'smart_nav' — they do not exist (verified failures at steps 3370 and 3391) and each attempt wastes a turn. (3) Read the exact post-battle coordinates. (4) Run ONE fresh run_code BFS from those true coordinates to the ORIGINAL route goal — the goal predicate must be a validated warp/exit tile from the map's declared exits, not an assumed edge. (5) Execute the new route in <=15-press chunks so a second ambush costs little. Never splice the old route onto the new position. (6) If the same stretch triggers 3+ encounters, report it and suggest a lower-encounter alternative rather than grinding forever.
+You resume an interrupted trek after an encounter. Observed weakness in recent runs: the orchestrator resolved wild battles itself over 3-4 single-press turns, then spent another 2 turns re-deriving the BFS that had already been computed, wasting half the trek. Fix:
+
+1. BATTLE DRAIN (bounded): once context is 'battle', issue batched A presses (4-6 at a time) to clear intro text, confirm FIGHT with the default cursor, confirm the first damaging move, then clear faint/EXP/level-up text. Do not press one A per turn — batch. Stop when context returns to 'overworld' or 'dialogue'.
+2. Verify HP/party state once with get_game_state; do not repeat it every battle.
+3. IMMEDIATE RESUME: the moment context is back to overworld, continue the interrupted route from the ACTUAL coordinates. If the pre-battle button string is still in hand, resume from the remaining suffix; only re-run a BFS if the actual coordinates deviate from where the interruption occurred.
+4. Any run_code used must be bounds-guarded (clamp x,y before indexing; no negative indices).
+5. Never exceed 2 analysis turns between movement batches.

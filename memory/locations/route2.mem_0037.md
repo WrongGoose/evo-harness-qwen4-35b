@@ -1,3 +1,3 @@
 # Route2 layout: entry (8,71), north edge ledge-sealed, sole exit = forest gate warp (3,43)
 
-Route2 layout CORRECTED: north edge tile (8,0) walks off to PewterCity (18,35) — NOT ledge-sealed. South half is sealed behind 't' tree (5,10) requiring Cut. Diglett's Cave door (12,9) is reachable from (9,9). Forest-gate warp side is (3,11)→ViridianForestNorthGate.
+Route2 layout: SOUTH landing = (8-9,71) from the ViridianCity north edge; the Pewter-facing NORTH pocket (rows 0-9) is a SEPARATE connected component — machine BFS at step ~3899 returned UNREACHABLE for (9,0)/(8,0) from (9,71), so the ledge-row gap does NOT join the pockets. Sole link out of the south pocket is the forest-gate door (3,43) → ViridianForestSouthGate (5,1). Route2 south edge (8,71)+DOWN warps to ViridianCity (18,0). Overworld items at (13,45)/(13,54) are unreachable from this pocket — do not detour.
