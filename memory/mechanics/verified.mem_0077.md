@@ -1,0 +1,3 @@
+# TRAP: trailing A in a movement batch + NPC adjacency re-opens shop prompt
+
+VERIFIED Museum1f steps 3788-3800 (12 wasted steps): a batch of movement presses ending in A that finishes adjacent to a talkable NPC does NOT grab a nearby hidden item — the A lands on the NPC and re-opens their dialogue (e.g. 'Would you like to come in?' YES/NO), which then absorbs every remaining press. Distinct from mem_0052 (absorption) and mem_0009 (facing re-trigger). Rule: when the target is a hidden item, split into (a) movement-only batch to the stand tile, (b) a facing press, (c) a single A press with Context confirmed = overworld. Never bundle the A with movement while an NPC is within one tile.

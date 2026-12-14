@@ -1,0 +1,3 @@
+# Museum1f interior: fossils, 2F door, scientist shop-prompt trap
+
+VERIFIED step 3787-3800: entered from PewterCity door (14,7); landed near (10,7). Contents: hidden items AerodactylFossil at (2,3) and KabutopsFossil at (2,6) — stand on (2,4)/(2,7), face UP, press A alone. MUSEUM_2F door at (7,7) (unexplored as of step 3800). NPCs: scientist at (12,4) fires 'Would you like to come in?' YES/NO shop prompt (NO is safe → 'Come again!' tail line needing one extra A); gambler NPC at (1,4); Old Amber text sprite at (16,2). Counter tiles 'C' block the row-8 lane (e.g. (8,5)). Do NOT approach x10-12 on rows 4-5 with a batch that ends in A.
