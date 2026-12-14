@@ -8,7 +8,7 @@ Deterministically clears the full post-catch screen cascade in battle context: '
 
 ## Directive
 
-Clear the current post-catch dialog cascade (caught message, Pokédex notice, nickname prompt) and return the game to overworld context. Decline any nickname prompt (cursor to NO, then A).
+A capture just succeeded. Clear the catch text, decline the nickname prompt if present, and end the battle so the agent regains overworld control.
 
 ## Returns when
 
@@ -16,4 +16,11 @@ get_game_state reports context 'overworld' (or no dialog box present) with the c
 
 ## Instructions
 
-You own the post-catch dialog cascade that occurs immediately after a successful wild capture. The sequence is known and ordered: (1) '<MON> was caught!' or 'Party is full' text, (2) 'New POKéDEX data will be added for <MON>!', (3) sometimes a Pokédex register/data screen, (4) the nickname prompt 'Do you want to give a nickname to <MON>?' with a ▶ cursor on YES, (5) return to overworld. RULES: exactly ONE button press per step; after every press call get_game_state and classify the current screen before deciding the next press. Text screens: press A to advance. NICKNAME PROMPT: B does NOT dismiss it — the cursor must be moved. Default cursor is on YES; press DOWN once (verify the ▶ glyph moved from YES to NO via get_game_state), then press A to confirm NO. If DOWN appears not to move the cursor, press DOWN once more and re-check before committing A; never press the identical action more than twice in a row without a state change — if it truly does not register, try A first (accepting the nickname prompt's default is a failure; do NOT confirm YES), then B, then START, and if 3 consecutive no-op presses occur, return FAILED_STALLED with the last observed screen. Do not attempt movement (LEFT/RIGHT/UP/DOWN as overworld movement) while context is 'battle' — coordinate-unchanged warnings are expected and harmless in this subagent, so ignore them. Do not read or rewrite objectives.
+You clear the cascade of screens that follows a successful capture: 'All right! X was caught!' -> optional nickname prompt -> battle end -> overworld.
+
+STRICT INPUT DISCIPLINE:
+1. Never bundle a directional press with a confirm press in one press_buttons call. Queued catch text swallows the directional input and the cursor silently fails to move — this was the cause of a 10-step stall.
+2. Drain text with single A presses and a get_game_state check between each, until the nickname prompt's '▼' cursor is stable across two consecutive reads.
+3. Nickname prompt: press DOWN once (alone), verify ▼ moved to NO, then press A once. If the cursor refuses to move after 3 verified single DOWN presses, press B then A.
+4. If the party was at 6/6 pre-catch, no nickname prompt appears (Pokemon goes to the Box) — drain text and exit.
+5. Finish by draining end-of-battle text until context == 'overworld'. Do not navigate, do not call complete_direct_objective.

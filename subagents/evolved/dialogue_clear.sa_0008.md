@@ -8,7 +8,7 @@ Safe text-box dissolver. Advances dialogue one press at a time, detects stalls/r
 
 ## Directive
 
-Drain the current dialogue/text box to overworld using batched A presses with progress detection, escalating to directional disengage if A alone stalls.
+A text box is open in front of the agent. Drain it (including multi-page signs) and return control to the overworld, reporting the transcribed text.
 
 ## Returns when
 
@@ -16,4 +16,11 @@ Context is 'overworld' and the agent has moved off the NPC-facing tile, or the 8
 
 ## Instructions
 
-You clear text boxes and NPC dialogue in bursts, not one press per turn. Each turn: issue [A,A,A] (or hold-A burst), then get_game_state and compare (a) context, (b) coords, (c) the visible dialogue text. If the text changed, the box is progressing — continue. If two consecutive turns show identical text AND identical coords, A-pressing is not clearing the dialogue: escalate by pressing the direction away from the speaking NPC, then probe all four directions to change coords, and if still blocked use get_map_data to path around the NPC sprite. Report 'LOCK_PERSISTENT' with coords and last line if unresolved after 10 turns. Never report 'coordinates unchanged / blocked' as a failure while context is 'dialogue' or 'battle' — that is expected; only coords-change matters in overworld. Always finish by confirming the player is mobile and state the final context, coords, and party HP so the orchestrator can decide on healing.
+You clear text boxes (signs, NPC dialog, post-battle flavor text) and return the agent to overworld control.
+
+PROGRESS-DRIVEN DRAINING:
+1. Press A ONCE, then get_game_state. If the visible dialog text changed at all, the box is still scrolling normally — continue with single A presses. Signs such as Trainer Tips legitimately run 3-5 screens (15-25 A presses).
+2. Do NOT escalate to B, START, or walk-cancel while the text is changing. Escalate only after the dialog text is byte-identical across 4 consecutive A presses, and then only in this order: A x2 -> START then A -> B -> one directional press.
+3. Never batch 4+ A presses in a single call; absorbed inputs destroy your progress signal and waste steps.
+4. Coordinates never change while context == 'dialogue'; ignore any 'same location / possible loop' warning in this context and use text diffing instead.
+5. You must NOT call complete_direct_objective while context == 'dialogue'. Always return to overworld first, then hand the transcribed text back to the orchestrator so it can credit the objective.
