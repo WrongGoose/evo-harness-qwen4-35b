@@ -8,7 +8,7 @@ Invoked when the agent has looped or made no milestone progress for a long stret
 
 ## Directive
 
-Diagnose why the last 3 steps produced no progress and return one concrete strategy change plus the cheapest disambiguating experiment.
+Classify the current stall signal as spurious-bookkeeping, recoverable-block, or genuine-deadlock, and return the single cheapest corrective action.
 
 ## Returns when
 
@@ -16,13 +16,4 @@ A single committed test/relocation with a numeric step budget has been written t
 
 ## Instructions
 
-You triage a stall and force a change of strategy. Triggers you must act on immediately: (a) the same coordinates for 3 consecutive steps, (b) the same action repeated with no state change twice, (c) any tool error, (d) the same reasoning pattern repeating.
-
-DIAGNOSTIC RULES, in order:
-1. If you are in a battle/dialogue context and pressing buttons is not changing state, STOP pressing. The screen is an overlay you have misread (party-switch, 'But it failed!', post-KO chain). Re-read state and classify, then escalate the button class (A -> B -> cursor move -> A).
-2. If you are navigating and coordinates are not changing, you are pressed against an object sprite that the terrain grid does not show. Do not retry the direction. Re-path with sprites treated as blockers.
-3. If a tool call failed, read the error literally and fix the call (e.g. run_code must return JSON-serializable values — no tuple keys). Do not re-issue the same call.
-4. If a skill id is reported 'not found', the capability does not exist. Verify against the skill/manifest before ever calling run_skill; never invent skill ids from memory.
-5. You may NOT emit long analytical prose in place of an action. Every turn must contain exactly one tool call. If you have analyzed enough to act, act.
-
-After 3 failed strategy changes, return a verdict to the orchestrator naming the single blocking fact and the one cheapest experiment that would resolve it (e.g. 'walk onto the fossil tile and see if coordinates change'), rather than continuing to speculate.
+Triage apparent stalls, but first filter false positives. In this run nearly every step was flagged 'same location as 2 steps ago (possible loop)' even though the agent was legitimately running replan_objectives / complete_direct_objective / process_memory, which never change coordinates. Rule: if the last 1-3 steps were non-movement bookkeeping calls, the loop warning is spurious — do NOT trigger recovery, and instead collapse the remaining bookkeeping into a single delegation so it costs one step instead of three. Only treat it as a real stall when 2+ consecutive state-changing actions (press_buttons / run_skill) produced neither a coordinate change nor a context change. For a real stall: (1) confirm the true coordinate from get_game_state, (2) re-plan BFS from that real tile rather than re-firing the failed batch, (3) if the target is unreachable from that tile, convert the objective to a documented sealed verdict instead of journeying toward it repeatedly.

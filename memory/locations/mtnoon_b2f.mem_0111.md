@@ -1,0 +1,3 @@
+# VERIFIED: Helix Fossil picked up on B2F; exit chain to (5,7) warp via row 4
+
+Step 6126-6129: At MtMoonB2f (13,7), pressed A facing (13,6) -> 'You want the HELIX FOSSIL?' -> A on YES -> 'RED got the HELIX FOSSIL!'. Fossil was a pickup item, NOT a tile seal. The (5,7) warp to MT_MOON_B1F: from (13,7) the wall column x8 spans rows 5-8; the crossing to the left chamber is ROW 4 (open x3-16). Verified path: (13,7) UP x3 -> (13,4), LEFT x10 -> (3,4), DOWN x2 -> (3,6), DOWN -> (3,7), RIGHT x2 -> (5,7) door (warp, per mem_0012 may need one extra press). NPCs NOT on this path: Super Nerd (12,7), Rockets (11,18)/(15,22)/(29,11)/(29,17).
