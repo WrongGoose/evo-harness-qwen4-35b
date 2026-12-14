@@ -1,3 +1,0 @@
-# MtMoon FINAL SEALED — expedition #5 enumeration evidence
-
-Five expeditions, all machine-enumerated. 1F landing (14,35): all three stairs (5,5),(17,11),(25,15) reachable, ALL warp to B1F. B1F landing from (25,15) stair = (25,15); outdoor exit pocket rows 2-3 with doors (23,3)→B2F/(27,3)→outside is sealed below by solid wall row 4, unreachable from EVERY landing (17,11), (25,15), (13,27). B2F landing (15,27): flood-fill = 94-tile pocket, max x=29, min y=21; doors (25,9),(21,17),(5,7) ALL unreachable; no lower level. VERDICT: MtMoon has no pass-through in this build. NEVER re-enter. Route4 west pocket likewise sealed (max reachable x=19, component 189). Guide text about 'way through MtMoon' does NOT apply to this build's maps.

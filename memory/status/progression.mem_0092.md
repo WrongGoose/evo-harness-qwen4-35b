@@ -1,0 +1,3 @@
+# Party is FULL (4/4) and PewterCity has NO PC — catch objectives must be replanned or deferred to Viridian/Pallet
+
+VERIFIED steps ~5059-5087: party is 4/4, so any objective requiring a new capture (e.g. Jigglypuff on Route3) is unachievable as written — the agent burned several steps discovering this. PewterCity has a Pokécenter and PokéMart but NO Pokémon Center PC / storage box. To free a slot the agent must travel to a city with a PC (Viridian or Pallet Town) or use a party-reorder/Switch mechanic elsewhere. Lesson: before accepting a 'catch X' objective, check party slot count; if full, replan_objectives immediately instead of walking toward the target.

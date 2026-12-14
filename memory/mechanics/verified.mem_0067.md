@@ -1,0 +1,3 @@
+# TRAP: wild encounters mid-batch swallow every remaining press
+
+In encounter-heavy maps (Mt Moon especially) a wild ZUBAT can trigger partway through a long movement batch; all presses after the trigger are consumed by the appeared-text/KO/EXP chain and show as 'blocked'. Never assume a batch completed: read the actual coords/location after every step and RE-DERIVE the route from there instead of re-pressing the same batch (re-pressing identical 17-30 button batches cost ~10 wasted steps each in steps 3075-3086). Practical rule: keep batches <=8 buttons on these floors, and always re-derive post-encounter.

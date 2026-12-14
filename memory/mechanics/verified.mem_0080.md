@@ -1,0 +1,3 @@
+# TRAP: execute_custom_subagent — subagent_id forbidden; inline agents may act zero times
+
+VERIFIED step 4284/4285. execute_custom_subagent with {subagent_id: 'sa_0011'} FAILS: "Forbidden tools in config: ['execute_custom_subagent']. Custom subagents cannot spawn other subagents." The inline-config form DOES launch (returns success), but the spawned agent spent all 5 of its turns on reasoning and returned with the player unmoved (Route3 (0,10) before and after). RULE: if you delegate, always re-read state and confirm coordinates/bag actually changed; if the inline agent returns with no state change, do the work manually instead of retrying. For short navigation+grind loops, driving press_buttons yourself with run_code-verified BFS segments is cheaper than delegation.

@@ -1,3 +1,0 @@
-# Route2 north pocket (rows 0-9) is sealed except (3,11) forest-gate door
-
-Grid analysis of Route2 from (9,1): the north pocket x0-9/rows 0-9 has walls at x10+ (rows 6-9) and rows 10 x4-x9 are wall/tree — the only downward connection is (3,10)→door (3,11) = VIRIDIAN_FOREST_NORTH_GATE warp. Plan: enter forest north gate, traverse to south gate, which re-enters Route2 south component near (3,43); then walk south to south-edge tiles (x7-9, rows 70-71) which continue onto Viridian City (mem_0063 verified the reverse direction landed in Route2 south pocket). Purpose: reach Viridian City for story_09 Gym pivot. Note: Pewter south edge → Route2 north edge (step 3581); Viridian north edge → Route2 south pocket (mem_0063).

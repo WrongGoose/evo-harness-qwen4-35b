@@ -1,0 +1,3 @@
+# VERIFIED: MtMoonB1f is TWO disconnected components; Route4 exit (27,3) unreachable on foot
+
+VERIFIED and RE-CONFIRMED (expedition #5, step 3692-3699): MtMoonB1f is TWO disconnected components and the Route4 outside-exit pocket (rows 2-3, x20-27, door (27,3)) is sealed below by solid row 4 — unreachable from every landing, including the (25,15) stair from 1F and (19,26) after the B2F return. B1F (13,27) → B2F (15,27); that B2F pocket is 94 tiles with no route to doors (25,9)/(21,17)/(5,7). VERDICT: Mt Moon is permanently sealed in this build — do not re-enter (5 expeditions burned). Exit ladder: B2F (15,27) UP→(15,26)→DOWN×2 → B1F (13,27) → row 26 / column x25 → (25,15) → 1F (14,35) → outside.

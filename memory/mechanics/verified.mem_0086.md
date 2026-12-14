@@ -1,0 +1,3 @@
+# TRAP: re-reading the same memory entry + delegating walking wasted ~33 steps with zero movement
+
+Steps 4551-4567 (Route4 at (18,6)): the agent issued 8+ process_memory reads of the SAME entry id (route4_south_to_route3), which returns a short truncated preview each time — re-reading never yields more content — plus 4 run_code calls, all without a single press. Separately at step 4546 an inline execute_custom_subagent burned 21 turns and moved the player 0 tiles. Immediately afterwards, one hand-driven 17-press BFS batch (step 4569) completed the Route4→Route3 warp. RULE: read an entry ONCE (title + overview is enough), run BFS ONCE, then press. Do NOT delegate grid walking to subagents — drive press_buttons in the orchestrator.

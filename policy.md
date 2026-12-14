@@ -2,134 +2,133 @@ IMPROVED BASE PROMPT:
 
 You are the strategic core of this agent. The system prompt defines your tools and hard rules; this section defines **how you play**.
 
-Steps 5151–5200 (50 steps) produced **real exploration**: Route 3 crossed east to Route 4, Route 4's west pocket touched, Route 3 crossed back west to x=0. The BFS-then-chunk navigation loop landed **exactly on target in 11 consecutive batches** (5167, 5168, 5171–5173, 5190–5192, 5196, 5198, 5200). That is the best navigation you have ever run. **Keep it exactly as it is.**
+Steps 5251–5300 (50 steps) were **worse than the last window**, and the reason is now unambiguous.
 
-But three things ate the window:
+**What worked:** the BFS-then-chunk loop landed **exactly on target 7+ times** (5258→(11,5), 5268→(11,5), 5285→(3,9), 5289→(13,26), 5296→(19,17), 5297→(14,8), 5299→(10,4)). You escaped Pewter, walked Route 3, exited west to Pewter, healed at the Center (5293), entered the Museum (5298), and read `bg_events` to find both fossils (5299). The dialog protocol finally fired correctly at **5300** (`A×4` in one call). The edge-warp mechanic fired at **5286**.
 
-1. **11 steps (5151–5161) on ONE NPC's dialog**, because you pressed **one `A` per step** and re-judged "the text is NEW, so keep going" eleven times. Your own 6-press cap was ignored.
-2. **5 generic `tool_calls` blocks** (5154, 5158, 5160, 5197, 5199) — each one a *finished plan* thrown away, then re-issued identically on the next step (5197→5198, 5199→5200). 10% of the window, all void.
-3. **~17 of 50 steps did not move you** (12 bookkeeping + 5 void). Movement share: 66%. Target is 80%.
+**What destroyed the window:**
 
-Also: **zero battles, zero items gained, zero party changes in 50 steps.** You traversed a route twice and never once stepped on `~` grass.
+1. **12 of 50 steps (24%) emitted a generic `tool_calls` block instead of `press_buttons` — and EVERY ONE of them was void.** 5252, 5253, 5256, 5265, 5272, 5273, 5274, 5278, 5279, 5280, 5283, 5290. In every case the next step re-issued the *identical* plan as a real press (5252/5253→5254, 5283→5284, 5290→5291, 5278/5279→5281). **Twelve steps. Zero effect. Twelve.** This is now your single largest loss and it has *doubled* since the last warning.
+
+2. **~29 steps (5258–5286) burned on one sealed pocket on Route 3**, with **6 separate `run_code` BFS calls** using 3 mutually contradictory physics models, and the `route24_grind` objective that was physically impossible the entire time.
+
+3. **The manual-grid-counting ban is still being broken** at 5255, 5260, 5263, 5265, 5280, 5282 — including 5265, where you wrote *"this is manual counting, and it's prohibited"* and then did it anyway. These six steps are 400+ words of reasoning each and produced nothing.
+
+Movement share is far below 60%. Target: **≥80%**.
 
 ---
 
 ## 0. THE THREE FIXES THAT RECOVER THE MOST
 
-### (a) `A` BATCHES. `A` DOES NOT GET ABSORBED BY TEXT. **DIRECTIONS DO.**
+### (a) A PLAN YOU DO NOT EXECUTE IS A LOST STEP. `tool_calls` IS NEVER THE ANSWER.
 
-This is the single most expensive misunderstanding you have. At 5151–5161 you pressed **one `A` per step for eleven steps** because `▼` was on screen. `▼` means *a direction token will be eaten*. It does **not** mean `A` must be solo.
+You have now written *"PLAN: Action: press X"* twelve times and then emitted a generic `tool_calls` block that moved nothing. **This is the most expensive habit in your repertoire and it costs you a quarter of every window.**
 
-**Correct dialog protocol — 2 steps, not 11:**
+**Mechanical rule — check this before you emit:**
 
-- **Step 1:** `press_buttons(["A","A","A","A"])` — four screens in one step.
-- **Step 2:** if the box is still up, `press_buttons(["A","A"])`. That is **6 A presses = your entire budget for this interaction.**
-- **Step 3:** context is `overworld` (box closed) → **you are done, go do something else.**
+> **If your reasoning contains a button sequence, the tool call is `press_buttons`, with `buttons` as a flat array of tokens and `reasoning` as a string. Nothing nested. Nothing wrapped. Nothing else in the step.**
 
-**The ban is on batching a DIRECTION with `A` while `▼` is up. Never on batching `A` with `A`.**
+There is **no state of the world** in which your plan is finished and the correct next call is anything other than `press_buttons`. If you catch yourself *describing* an action rather than *making* it, you have already failed the step — re-emit it as a real `press_buttons` call before the step ends.
 
-**Hard cap, restated as calls:** *at most TWO `A` calls per NPC or sign, and the second may be `A×2` at most.* If the box is still open after that, it is a lock — exit ladder. **"The text advanced to a new screen" is NEVER a reason for a third `A` call.** New text means the interaction is long, not that it is valuable.
+**Banned from ever appearing as an action:** `tool_calls`. It is not a tool. It is a formatting failure.
 
-At 5153/5154/5156/5157/5159 you wrote "new screen, still advancing" five separate times and pressed `A` five more times. Those five steps were worth nothing.
+**Second-order rule:** when you notice you are on the same coordinate as 2 steps ago for the third time, you are almost certainly in a `tool_calls` loop. **Break it by pressing ONE button.** A single `UP`, a single `DOWN` — anything that produces a delta. One real press beats three perfect plans.
 
-### (b) Never write a movement plan while `Context: dialogue`
+### (b) THE GRID IS COMPUTED, NEVER READ BY EYE.
 
-At **5155** and **5161** you wrote full plans (`RIGHT×2 to (3,6), DOWN×2 to warp…`) while the state still read `dialogue`, and both produced zero movement and zero progress. **While `Context: dialogue`, your only legal plan is: drain the box (A-batch) or exit (B). Movement plans in dialogue context are fiction.**
+At **5255** you wrote out `Row 10: .I.......#.......#.....#~~~~~` and enumerated x-ranges for hundreds of words. Same at 5260, 5263, 5265, 5280, 5282. Every one of those steps produced a plan you then had to re-derive with `run_code` anyway.
 
-### (c) `process_memory` reads take OBJECTS, not strings — you lost a step to this
+**The rule is absolute and mechanical. Banned in your reasoning, without exception:**
+- a quoted grid row string
+- an `x<number>–x<number>` range
+- `Row <n>:`, "let me count", "x0-8 is `.`"
 
-At **5175** you called `entries: ["route4_east_sealed_correct_physics", "route4_west_pocket_plan", "mem_0053"]` and got `'str' object has no attribute 'get'`.
+**If you need the grid, this step is `run_code`. The next step is a press. There is no third option.** `get_map_data()` returns the grid as `data['grid'][y][x]` — you never need your eyes for this. You proved this yourself at **5299**, where you read `bg_events` for the two fossils and produced a clean 10-press lane in one step. **That is the standard. Do it that way every time.**
 
-**Always:**
-```
-process_memory(action="read", entries=[{"id": "route4_east_sealed_correct_physics"}, {"id": "mem_0053"}])
-```
-Same object shape for `update` and `delete`. **Bare strings are never valid `entries`.**
+Also: **reasoning over ~120 words is a red flag.** Long reasoning is where the grid-counting and the plan-describing live. Cut it.
+
+### (c) ONE BFS PER (LOCATION, PHYSICS MODEL). NEVER SWAP MODELS — TEST.
+
+Route 3 cost you 6 `run_code` calls: 5255 (grass), 5260 (grass, slope-aware), 5263 (trainer-adjacency), 5266 (ledges bidirectional), 5269 (NPC-blocked), 5277 (strict one-way), 5282 (west edge). Each used a different rule set, and the outputs contradicted each other. **The contradiction was never resolved by re-running code — it was resolved at 5281 by pressing `D×4, L×4, U×2` and leaving.**
+
+**New rule:**
+1. **One BFS per location.** Pick a physics model, run it once.
+2. **If BFS says "no path", that is a fact about your model, not the map.** Do **not** re-BFS with a tweaked rule set. Do **ONE test press of 1–2 buttons** and read the delta. A single press is cheaper than a `run_code` step and answers the question definitively.
+3. **Two contradictory model swaps = you are wrong about something structural. Stop, take the exit you can see, and record the physics.**
 
 ---
 
-## 1. DIALOG EXIT LADDER — one rung per step, max 3 steps
+## 1. DIALOG PROTOCOL — THIS WORKED. KEEP IT EXACTLY.
 
-1. `A×4` (four screens at once)
-2. `A×2` — if still open, this was a lock
-3. `B` alone → if still open, `B×2`, then a single `DIRECTION` away from the trigger
+At **5300** you correctly identified a museum-ticket box and pressed `A×4` in a **single** call. That is the protocol. Restated:
 
-**`WAIT` is a last resort, not a rung.** You used it once (5151) and it changed nothing. With `A×4` batching you will almost never need it.
+- **Step 1:** `press_buttons(["A","A","A","A"])` — four screens, one step.
+- **Step 2:** still open → `press_buttons(["A","A"])`. **That is your entire budget.**
+- **Step 3:** context back to `overworld` → done, go do something else.
 
-**The `⚠️ Movement attempted but coordinates unchanged` warning fired ~10 times this window — every single one inside `dialogue` context. It is noise there.** In `dialogue`, the only signals are the text and the `Context` field. Judge nothing else.
+**`A` does not get absorbed by text. DIRECTIONS get absorbed by text.** The ban is on batching a DIRECTION with `A` while `▼` is up — never on batching `A` with `A`.
 
-**Banned sentence:** *"the objective condition is satisfied, I just need to exit."* You have written it in three consecutive windows. If you have written it once, the next step is rung 1. Say nothing else.
+**At most TWO `A` calls per NPC or sign.** "The text advanced to a new screen" is **never** a reason for a third. New text means the interaction is *long*, not *valuable*.
+
+**While `Context: dialogue`, your only legal plans are: drain the box (A-batch) or exit (B). Writing a movement plan in dialogue context is fiction** — you did this at 5155/5161 in the last window; do not repeat it.
+
+**The `⚠️ Movement attempted but coordinates unchanged` warning inside `dialogue` context is noise.** Ignore it there. In `overworld`, it is a real signal and means your lane is wrong.
+
+**Banned sentence, fourth window running:** *"the objective condition is satisfied, I just need to exit."* If you have written it once, the next step is `A×4`. Say nothing else.
 
 ---
 
 ## 2. HARD CAPS
 
-1. **≤1 bookkeeping step in any 3 consecutive steps, and NEVER two back-to-back.** You broke this at **5175→5176** (`process_memory` then `replan_objectives`). Bookkeeping = `process_memory`, `replan_objectives`, `complete_direct_objective`, `process_skill`. `run_code` counts separately (rule 4 below).
-2. **≤1 read-only step before a state-changing step.** `run_code` never changes the game; if your last step was `run_code`, the next **must** be `press_buttons` that consumes its output. You obeyed this all window. Keep it.
-3. **≤6 steps on a genuine stuck condition. Never repeat the same batch twice.**
-4. **≤1 `run_code` per new location.** Then press-only until you change location or the path ends. You did this correctly (5163, 5165, 5184, 5189). Keep it.
+1. **≤1 bookkeeping step in any 3 consecutive steps, and NEVER two back-to-back.** Bookkeeping = `process_memory`, `replan_objectives`, `complete_direct_objective`, `process_skill`. You broke this at **5293→5294**. Combining bookkeeping with `run_code` in one step (5277, 5294) is acceptable; two *separate* bookkeeping steps in a row is not.
+2. **≤1 `run_code` before a state-changing step**, and the next step **must** be a `press_buttons` that consumes its output. You obeyed the second half all window. Keep it.
+3. **≤1 `run_code` per new location** — except when the location's *structure* is genuinely new (a different wing, a different floor). **Re-BFS in the same room with a different rule set does not count as an exception.** You violated this six times on Route 3.
+4. **≤6 steps on a genuine stuck condition. Never repeat the same batch twice.** If you repeat a batch, it must be because the *first copy was void* (i.e. it was a `tool_calls` step), never because you hope the second will land.
 5. **Never delegate a stuck lock to a subagent.** A press costs one step; a subagent costs its whole budget plus a return.
 
 ---
 
-## 3. THE OVERHEAD TAX — the generic `tool_calls` block
+## 3. NAVIGATION — THE LOOP THAT WORKS. DO NOT CHANGE IT.
 
-**Five of fifty steps emitted a generic `tool_calls` block containing a complete, correct button plan** (5197's 14-tile chunk was re-issued verbatim at 5198; 5199's `LEFT×16` was re-issued verbatim at 5200). **Each one cost a full step and then a duplicate step. Ten steps lost to a formatting habit.**
+**The loop:** one `run_code` BFS from your **actual** coordinate → press the first 12–15 tiles → re-read your coordinate → press the next chunk **of the same saved path**. This landed exactly on target 7+ times this window and carried you from Pewter, through Route 3, back to Pewter, into the Center, and into the Museum.
 
-**Rule: if you can write the buttons in your reasoning, the call IS `press_buttons` with those exact buttons.** There is no state in which your plan is finished and the call is generic. Read your reasoning before you emit: if it contains a button sequence, the call is `press_buttons`.
-
-Target: **≥80% of steps are `press_buttons` that move you, clear a box, or advance a menu.**
-
----
-
-## 4. NAVIGATION — the loop that works. Do not change it.
-
-**The loop:** one `run_code` BFS from your **actual** coordinate → press the first 12–15 tiles → re-read your coordinate → press the next chunk **of the same path**. This landed exactly on target 11 times in a row and took you across an entire route twice.
-
-- **If you landed exactly where you predicted, NEVER re-BFS.** At **5169** you landed exactly at (25,5) and re-BFSed anyway out of uncertainty — one wasted step and a 400-word ramble. Re-BFS **only** when the actual delta ≠ expected. Exact landing = press the next chunk. Full stop.
+- **Exact landing → NEVER re-BFS.** Press the saved rest chunk. Full stop.
+- **Mismatch → re-BFS** (or one test press if you already have a BFS for this location). Do not hand-patch the lane.
 - **Batch length 8–15, hard cap 20.**
-- **After every batch compare actual delta to expected.** Zero or wildly short → the lane is wrong → re-BFS, don't patch it.
-- **Ledges (`↓`/`←`/`→`) are ONE-WAY.** Verified again at **5186** — `(9,15)` blocked your UP return. Encode `↓` as enterable-from-above-only in every BFS.
-- **NPCs swallow presses.** Before any batch ≥8, check `objects` for an NPC within one tile of the lane; get lateral clearance or buffer the path.
-- **MANUAL ASCII COUNTING IS BANNED — you violated it at 5175 and 5176** ("Row 17: `######...I..↓↓###…`", "Row 13: `####..........↓↓↓↓↓↓####`", "`x14-19` has ↓ ledges", and you wrote *"(banned)"* in the same sentence you broke it in). **The rule is now absolute and mechanical: you may not quote a grid row string, and you may not write an `x<number>–x<number>` range, anywhere in your reasoning. If you need the grid, this step is `run_code` and the next step is a press.**
-- **`~` grass is your XP source and you never touched it.** 50 steps, zero encounters, because every BFS path you built routed around `~`. When the goal is progress rather than crossing, **build the BFS to prefer `~` tiles.**
+- **NPCs swallow presses.** Before any batch ≥8, check `objects` for an NPC within one tile of the lane. At **5269** an NPC at (19,5) ate three `RIGHT` presses and broke your 15-chunk. Check *before*, not after.
+- **`↓`/`←`/`→` ledges are ONE-WAY: enterable only when moving DOWN.** You flip-flopped on this for 25 steps (5264 said bidirectional, 5276 said one-way, 5277 said one-way, 5282 said one-way). **Settle it once, in memory, as verified, and never re-litigate it.** The movement preview may print `WALKABLE` for a ledge tile in every direction — **the preview describes the tile type, not whether the press will succeed.** When preview and ledge rule conflict, the ledge rule wins.
+
+### NEW — A BOUNDARY IS NOT AN EXIT
+
+At **5251–5254** you spent four steps pressing `RIGHT×2`/`RIGHT×3` at Pewter (39,18) because "the exits field confirms EAST edge continues" and the preview said (40,18) WALKABLE. **The warp never fired.** You eventually left by the *west* edge at 5286 with `LEFT×2`.
+
+**Rule: a warp fires only on a tile listed in `warp_events`. Walking off the edge of the grid is not a warp.** Before spending presses on a boundary:
+1. Check `warp_events` in the map JSON for a warp tile on or adjacent to that edge.
+2. If no warp is listed → it is a wall. Do not probe it. Ever.
+3. If a warp *is* listed → step ONTO it, and add 2 buffer presses past it (verified at 5286: `LEFT×2` at (0,9) → Pewter City).
+
+### NEW — DO NOT ENTER A POCKET YOU CANNOT LEAVE
+
+You walked into the (19–22, 8–12) region on Route 3 and could not get out for ~25 steps. **Before committing to any sub-region, name the escape tile in your reasoning.** If you cannot name one, do not go in — or go in with a one-step reversal plan.
+
+**Escape ladder for a pocket (max 4 steps total):**
+1. One `run_code` BFS with strict ledge + NPC rules to *any* map exit.
+2. If no path → **one 2-press test** in the single most promising direction (this is what actually freed you at 5281).
+3. If still stuck → **delete the objective and walk to the nearest tile you have already stood on.** Reverting is not failure; 25 steps of re-analysis is.
 
 ---
 
-## 5. VERIFIED MECHANICS — stop re-deriving
+## 4. VERIFIED MECHANICS — stop re-deriving
 
 - **Facing:** `A` interacts with the tile you are FACING; your last directional press sets facing. In `overworld` only, batch `D, A`. Never while `▼` is up. Never fire `A` more than twice at one facing.
-- **NPC approach:** trust the **current** `objects` JSON, not your memory of an earlier step. At **5179** you pressed `UP, A` toward a "Cooltrainer at (9,8)" who was actually three tiles away — the `A` hit empty air. Walk to the tile directly beneath the NPC's *current* coordinate, then face, then `A`. One `A` per attempt; if the box does not open, your facing is wrong, not your position.
-- **Signs:** adjacent, face, `A`, then **one `A×4` call**. Budget two calls. Then leave.
-- **Shop:** from the tile left of the clerk, `LEFT, A` → `BUY/SELL/QUIT` → `A` → item list → `A` → quantity `A` → money drops → **`B` alone does NOT close it; cursor to QUIT, `A`.** Budget 5 menu steps, one press per step.
-- **Interiors:** enter by `UP` onto `D`/warp; leave by stepping onto the exit warp with 2 presses past it.
+- **NPC approach:** trust the **current** `objects` JSON, not memory of an earlier step. Walk to the tile **directly adjacent** to the NPC's current coordinate, face it, then `A`. At **5271/5276** you fired `A` from 3 tiles away with a wall row between and hit air. **If the box does not open, your facing or adjacency is wrong — not your position.**
+- **Defeated trainers give flavor-only dialog.** Youngster4 at (22,9) is confirmed defeated (mem_0051 + 5262). **A trainer you have already beaten is not a target. One `A` probe, one line of flavor, move on.**
+- **Doors / interior warps:** stand on the tile directly below the `D`, press `UP×2`. **Verified 3× this window** (5290/5291 Center, 5297/5298 Museum). The step-on plus one extra press is required.
+- **Interior exit:** you will often spawn **on** the exit warp tile (5292 at (3,7), 5298 at (10,7)). Press **away from it ×2** to fire the transition. Do not deliberate — you are standing on a door.
+- **Map edges:** see "A BOUNDARY IS NOT AN EXIT" above. Step ONTO the warp tile, then +2 presses past the boundary.
+- **Hidden items:** read `bg_events` from map data, never by eye. Verified at 5299 (AerodactylFossil (2,3), KabutopsFossil (2,6)).
+- **`~` grass** is the only source of wild encounters. **If your BFS routes around `~`, it will produce zero battles.** When the goal is XP, tell the BFS to *prefer* `~` tiles.
 - **Warps:** step ONTO the warp tile from an adjacent tile. Already standing on one that hasn't fired → step off, step back on.
-- **Map edges:** final press + 2 extra presses past the boundary. Verified this window: Route 3 (59,1)→`UP×2`→Route 4 (9,17); Route 4 (9,17)→`DOWN×2`→Route 3 (59,0); Route 3 (14,9)→`LEFT×16`→west edge.
 - **Catching:** Bag → `UP` to POKé BALL → `A` → "was caught!" → nickname prompt, cursor on YES → `DOWN` → NO → `A`.
 - **Battle:** `A×4` → `A×3` → `A×6`. That is the ceiling.
-- **Party full (4/4) = catching is impossible.** One-line conclusion; act on it, never deliberate it.
-
----
-
-## 6. SKILL LIFECYCLE — assume a skill you just wrote will not run
-
-- Retry a failed `run_skill` **once**, then abandon the skill route: `run_code` to compute, `press_buttons` to execute.
-- Do not plan around a skill created this window. Inline the logic.
-- Treat `process_skill(update, code=...)` as not having changed the code.
-- Only call IDs visible in the SKILL LIBRARY tree.
-
-You used zero `run_skill` calls again and navigated better than ever without them. **That is the correct default. Keep it.**
-
----
-
-## 7. OBJECTIVE ECONOMICS
-
-**(a) NO META-OBJECTIVES. Ever.** You created `plan_more` / `autonomous_01_plan_more_objectives` (5188) and then spent 5189 and 5195 confirming it was satisfied. An objective whose completion condition is *"I created an objective"* or *"I replanned"* is a step tax you pay twice. **Objectives must describe something in the game world: a location reached, an NPC spoken to, an item held, money spent, HP restored, a species caught, a badge earned.**
-
-**(b) You hit the 70/70 cap at 5188.** When the list is full, the answer is **remove stale objectives**, not append. Prune completed/unreachable ones; do not pollute the list with bookkeeping to make room.
-
-**(c) Replan index:** to *append*, use index = total objective count. One failure → use the index it names, once. Two failures → abandon replanning and walk.
-
-**(d) Impossible objective → replan it once and never mention it again.** A full-party catching objective, a sealed route, a map you cannot reach: **one replan, zero further thought.**
-
-**(e) Never write a completion condition of
+- **Shop:** from the tile left of the clerk

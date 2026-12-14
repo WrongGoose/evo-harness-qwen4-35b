@@ -1,3 +1,3 @@
 # VERIFIED: Route22 is a dead-end loop — no north exit; east edge returns to ViridianCity
 
-Steps 986-990: entering Route22 at (39,9) from ViridianCity, BFS found rows 0-1 are solid wall across the whole width (no north warp), and a single RIGHT off (39,9) at the EAST edge warped straight back to ViridianCity (0,17). Route22 therefore contains no path to Route2/Pewter; it only shuttles between ViridianCity west edge and itself. Do not re-sweep Route22 for a north exit or for the 'Route 2' milestone. Note also the rival NPC at (25,5) (TEXT_ROUTE22_RIVAL) and the unreachable STAY gambler in the east ledge pocket. The only remaining direction toward Pewter/Brock is the ViridianCity north corridor, so treat Route22 as traversal-only.
+VERIFIED: Route22 is a dead-end loop — no north exit; east edge returns to ViridianCity. Rival battle vs BLUE already won here (see progression status). Area abandoned; no further exploration value.

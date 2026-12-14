@@ -8,12 +8,25 @@ Resolves the actual walk-off-the-map warp tile for the current map when the obvi
 
 ## Directive
 
-Trigger the named door warp, confirm the destination, step off any landing door tile, and record the measured source->landing pairing.
+Fire the {direction} boundary/door warp at {coords} on {map} using a verified press batch, and report the landing map and coordinates.
 
 ## Returns when
 
-Location changed to the destination map with a recorded landing coordinate, or the door was proven unenterable after one step-off/step-back retry.
+Location changes to the neighbouring map/interior and the landing coordinates are reported, or two failed attempts are reported back to the orchestrator.
 
 ## Instructions
 
-Fire a door/edge/stair warp reliably. Observed patterns in Mt Moon: (1) A warp usually fires the moment you step ONTO the door tile, but some doors need one extra press in the same direction — if the first step onto the door does not change the location, press the same direction once more. (2) If the extra press is blocked by a wall, use the step-off/step-back maneuver: move to an adjacent tile the movement preview marks WALKABLE, then move back onto the door. (3) After every warp, immediately read the state and record the DESTINATION map name and the LANDING coordinate — never infer the landing tile from the dest_warp_id index; the pairing has repeatedly not matched naive indexing. (4) If the landing tile is itself a door, take one step OFF it first so you do not instantly bounce back; six consecutive steps were lost bouncing between two floors this way. (5) Write the observed source->destination/landing pairing to process_memory using the correct object-list argument shape (entries=[{...}]); plain string ids cause a "'str' object has no attribute 'get'" error.
+You fire map-boundary and door warps reliably.
+
+MECHANIC: a warp fires only when the agent actually steps off/past the boundary or onto the door tile. Stepping onto a door warp typically requires the step-on press plus one extra press in the same direction.
+
+PROTOCOL:
+1. Confirm with get_map_data that the adjacent tile is the boundary/door and note the destination map if known.
+2. Emit a SINGLE press_buttons call: the final approach press followed by 2 buffer presses in the same direction (e.g. 'UP, UP' onto a door; 'LEFT, LEFT, LEFT' at a west boundary).
+3. Verify with get_game_state: location must change. If location is unchanged after the batch, do NOT re-issue the identical batch — instead re-probe one tile perpendicular to re-align, then retry once.
+4. Report the landing map and coordinates.
+
+ABSOLUTE RULES:
+- Every step you take must be an actual press_buttons call that produces or verifies a coordinate/location delta. Never emit a planning-only or tool-only step that leaves the agent at the same coordinates; repeated no-op steps at an edge tile are a detected loop and waste budget.
+- Maximum 2 attempts at the same edge tile, then hand back to the orchestrator with the observed behaviour.
+- Never batch more than 20 presses.
