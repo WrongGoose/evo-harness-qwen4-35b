@@ -1,0 +1,3 @@
+# TRAP: inline battle subagent hits safety cap without resolving battle context
+
+VERIFIED step 6183 (CeruleanGym): execute_custom_subagent with config {max_turns:12} returned success but hit_safety_cap=true after 12 turns and left Context=battle unresolved (Shellder KO'd, EXP text still draining). The inline subagent is NOT a guaranteed full-battle resolver — multi-Pokémon / trainer battles routinely need 15-20 presses (menu → move list → KO → post-KO text → next opponent → EXP → level-up → prize money). Budget it: don't count on the subagent to hand back overworld; expect ~1-2 manual single-press A drain presses afterwards, and never press A into an open switch/party screen ('A is already out!' + 'Bring out which POKéMON?') without first cancelling with B.

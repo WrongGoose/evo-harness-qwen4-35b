@@ -1,0 +1,3 @@
+# Cerulean arc status: Misty NOT yet defeated (as of step ~6200)
+
+Post-MtMoon progress: Route4 east edge → CeruleanCity (verified step 6167); healed full at CeruleanPokecenter (step ~6177); entered CeruleanGym from door (30,19) landing at (4,13). IMPORTANT: the battle won at ~step 6200 was vs SWIMMER's Shellder ('RED defeated SWIMMER!' + £80), NOT vs Misty. Misty is still at (4,2) inside CeruleanGym and must be reached via the central column (nav_v2 hit max_presses=80 stopping at (5,7)). Charmeleon reached Lv28. Story objective list was exhausted (149/150) and needs new objectives for the Rock Tunnel/Misty arc.

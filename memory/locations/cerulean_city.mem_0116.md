@@ -1,0 +1,3 @@
+# CeruleanCity + CeruleanGym layout (VERIFIED steps 6168-6182)
+
+CeruleanCity: Route4 east-edge warp drops you at (0,18). Pokecenter door (19,17), stand on (19,18) facing UP (two-press mem_0012); interior identical to PewterPokecenter — nurse (3,1), talk from (3,3), exit door (3,7). Gym door (30,19), approach from (30,20) facing UP. Rows 18-20 are the open east-west lanes; NPC (SUPER NERD, ~x15-16 row 18) is avoided by nav_v2 grid routing. CeruleanGym interior: entry lands at (4,13); Misty at (4,2); trainer NPCs are grid 'N' so nav_v2 routes around them; nav_v2 to (5,2) returned max_presses at 80 presses stopping at (5,7) — expect to drive the last leg manually or in smaller nav chunks.
