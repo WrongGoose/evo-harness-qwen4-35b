@@ -1,3 +1,3 @@
 # Objective pivot: Viridian Gym needs Cascade Badge (hypothesis)
 
-SUPERSEDED HYPOTHESIS (do not act on): 'Viridian Gym needs the Cascade Badge.' Never confirmed, and the reachable world is now enumerated by run_ledger_final_5570 — no gym/corridor re-probe is worth spending steps on. Retained only as historical context for why the Viridian north corridor (mem_0028, mem_0031) was treated as locked.
+Objective pivot (confirmed by play): Viridian Gym remains locked pending the Cascade Badge; the live route is Pewter -> Route3 east -> north edge (x57-63) -> Mt. Moon 1F. Do not spend steps re-testing the Viridian north corridor (see mem_0028/mem_0031).

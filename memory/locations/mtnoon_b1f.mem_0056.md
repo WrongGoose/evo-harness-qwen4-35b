@@ -1,3 +1,3 @@
 # MtMoonB1f door network + (21,17) door is walled off
 
-MtMoonB1f door network + (21,17) door is walled off. NOTE: area is currently SEALED/unreachable (every 1F stair sealed, mem_0058) and the party pivoted to the Route3/Route4 → Cerulean path; keep for a future revisit only.
+Entered from 1F via door (25,15) (player ends ~(24,17) after the first step). Warps observed: (25,9)→1F, (25,15)→1F, (17,11)→B2F, (23,3)→B2F, (13,27)→B2F. LOWER REGION (rows ~13-26): column x24 is open from row 17 down to row 26, row 26 open x10-27; from (24,26) go LEFT×10-11 to x13-14 then DOWN onto (13,27) to reach B2F. TRAP: door (21,17) is NOT reachable from the (24,17) corridor — tiles x22-23 on row 17 are wall/rock. UPPER REGION (rows 2-11) holds the (23,3)/(17,11) B2F doors and is entered from the right-edge doors (25,9)/(25,15); not walked through yet.

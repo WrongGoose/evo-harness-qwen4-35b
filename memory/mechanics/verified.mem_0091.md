@@ -1,3 +1,0 @@
-# TRAP: PewterCity Police Notice sign (33,19) dialog cycles and cannot be walked out of
-
-VERIFIED steps ~5089-5100 (PewterCity, overworld at (33,18) facing DOWN into the sign tile (33,19)): pressing A opens a multi-screen NOTICE sign whose screens re-cycle back to screen 1 after the last one. Direction presses (LEFT) and B are ABSORBED while the text is animating, so batching A or LEFT never returned Context to overworld within ~12 steps. Mitigation: read the sign once for its text, then stop pressing A; if you are stuck, wait for the text animation to fully finish (screens stop advancing) and press a SINGLE direction key alone (not batched) before re-reading the memory. Do not treat the re-cycling as a lock or keep retrying the same batch.

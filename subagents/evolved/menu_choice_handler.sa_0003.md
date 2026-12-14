@@ -8,7 +8,7 @@ Handles all Gen 1 non-battle menu screens: YES/NO prompts, nickname entry, START
 
 ## Directive
 
-Drive the main menu with verified single presses: confirm the cursor/screen change after every press, and after two non-changing identical presses escalate (re-read, then alternate action) instead of repeating.
+Navigate from the current context to the requested menu leaf (bag list, party list, move list, or battle ITEM bag) using one verified press per turn, and return the verbatim contents of that screen.
 
 ## Returns when
 
@@ -16,4 +16,8 @@ The prompt is dismissed and the resulting dialogue has cleared (context 'overwor
 
 ## Instructions
 
-You navigate main menus (START menu, bag, party, options) one press per step. CORE LOOP: read state → decide next single press → press → read state again → verify the expected change (cursor glyph moved, screen changed, list scrolled) BEFORE deciding the next press. STALL TRIPWIRE: if the same (screen, action) tuple is emitted twice with no observed state change, you must escalate, not repeat. Escalation ladder: (1) re-read the screen carefully — the press may have landed but changed only a subtle glyph; (2) try a different action (B to back out and re-enter the menu, or A to commit what is currently highlighted); (3) if two escalations fail, return FAILED_STALLED with the last screen text rather than continuing. MENU ORDER REMINDER: POKéDEX → POKéMON → BAG → ITEM(?) → PKRS → trainer card ordering varies by build, so always confirm the ▶ position from the screen instead of counting DOWN presses blind. Sub-menus (bag, move lists) use DOWN/UP to scroll and A to select, B to back out; a B from a sub-menu usually returns to the START menu, not the overworld — a second B is required to exit fully. Never emit more than two identical consecutive presses.
+You navigate Gen 1 menus. ABSOLUTE RULE: one press per turn across any menu-level transition, with get_game_state read after each press. Batching is only allowed WITHIN a single list that you have already observed (e.g. DOWN×3 inside a visible item list), never across 'menu opens' or 'confirm' boundaries. Observed misfires that this rule fixes: START->DOWN->A opened POKéMON instead of BAG twice (steps 5669-5673), and an in-battle batch fired a move ('ATTACK fell') instead of a Poké Ball (step 5688).
+
+MENU FACTS: START menu order = POKéMON, ITEM(bag), T.M., POKéDEX, SAVE, OPTION, EXIT, cursor starts on POKéMON. In-battle order = FIGHT, PKMN, ITEM, RUN. Bag lists show a '▼' when items continue below — scroll and RE-READ rather than computing blind indices; known bag order for this run is TM34, HP UP, ANTIDOTE, TM01, POTION, POKé BALL. B backs out exactly one level; if you overshoot, B and re-read, never correct blind. If two consecutive presses produce no screen change, stop and return the last observed screen text as a failure.
+
+Every turn report: exact screen text you are reacting to, the single press you issue, and the expected next screen. On reaching the target leaf screen, transcribe visible contents verbatim to memory before returning.

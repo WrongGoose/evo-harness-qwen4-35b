@@ -1,0 +1,3 @@
+# CLOSED NEGATIVE: Route2 door (3,11) warp to VIRIDIAN_FOREST_NORTH_GATE never fires
+
+VERIFIED (steps 5699-5703): walked to D tile (3,11) on Route2. FOUR distinct warp mechanisms tested with no location change: (1) entry via movement DOWN onto tile, (2) A-press while standing on tile, (3) leave via UP + re-enter via DOWN, (4) stand north at (3,10) and A-interact facing the door. Location stayed Route2 throughout. MECHANICAL VERDICT: this D tile is a dead door in this build (likely the exit-side of the forest gate only usable from VIRIDIAN_FOREST_NORTH_GATE, or fully inert). Do NOT retry. Route2 left-component is now fully exhausted: capture done, HP Up (13,45) + Moon Stone (13,54) + all south warps BFS-unreachable from north component (5698 ledge-aware BFS).

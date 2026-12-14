@@ -1,0 +1,3 @@
+# VERIFIED: Route3 north edge ↔ Route4 south edge is bidirectional, landing (9,17)
+
+VERIFIED steps 4688-4694: Route3 (59,0) walk off north edge → Route4 (9,17). Route4 (9,17) walk off south edge → Route3 (59,0). Warp mapping is position-dependent, not simple offset. story_36 direction decision: MtMoon is exhaustively verified sealed (5 expeditions, mem mtnoon_FINAL_sealed), so chosen direction on Route4 after landing is toward PewterCity via the Route4 west lane (Pewter east edge (39,16) connects to Route3 (0,8) corridor), NOT a MtMoon re-sweep. Party fully healthy (Charmeleon Lv25 69/69), $3448 — no heal needed; next trek target: Pewter City west edge / rest at PokéCenter if needed.

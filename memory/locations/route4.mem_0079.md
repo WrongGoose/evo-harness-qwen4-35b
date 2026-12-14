@@ -1,3 +1,0 @@
-# Route4 west pocket: MtMoon round-trip + east half walled off (verified steps 4079-4100)
-
-run_code grid dumps (steps 4081-4082, 4086, 4092-4093) confirm Route4 topology. WEST pocket = x4-19: (18,5) MtMoon door, (11,5) PokéCenter door, Cooltrainer NPC at (9,8) absorbs movement presses, south edge (~x10, row 17) → Route3. VERIFIED ROUND-TRIP: entering via (18,5) lands on MtMoon1f near (14,35); stepping DOWN at MtMoon1f (14,35) fires the edge warp back to Route4 (18,6) — so 1F is a pass-through, not a trap pocket. EAST half (x24-89) is unreachable on foot: solid wall at x20-23 across rows 6-9 (plus walls in rows 12-15), so the (24,5)→MtMoonB1F door can never be stepped on from the west. Do not plan any route through (24,5).

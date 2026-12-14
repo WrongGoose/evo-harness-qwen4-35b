@@ -1,0 +1,3 @@
+# VERIFIED: PewterCity east edge (39,16) → Route3 (0,8) west edge
+
+VERIFIED step 4665-4666: Walking off PewterCity's east edge at (39,16) with one extra RIGHT press warps to Route3 at (0,8) — the west edge of Route3. This is a genuine new connection (Route3 also connects to Route4 via its north edge per route4_south_to_route3: Route4 south edge → Route3 (63,0)). Route3 at (0,8): map is 70x18; walkable lanes rows 8-13 with ledges at row 7/11; NPCs at (10,6),(14,4),(16,9),(19,5),(22,9),(23,4),(24,6),(33,10),(57,11); sign at (59,9). Exits: NORTH and WEST edges continue. Moving east along Route3 should approach the MtMoon side (Route3 east end near x63 connects north to Route4). Story_34 east-edge probe succeeded on attempt 4 (attempts 4661-4663 blocked by walls at x35).

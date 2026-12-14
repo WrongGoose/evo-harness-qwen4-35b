@@ -1,3 +1,0 @@
-# Museum1f layout, fossil hidden items, and ¥50 ticket NPC
-
-VERIFIED (steps 5297-5300): PewterCity museum doors are (14,7) and (19,5); approach tile (14,8) + UP×2 fires the warp and lands on MUSEUM_1F tile (10,7), which IS the exit warp — step off immediately to avoid re-warping. West wing: two bg_event hidden_item entries, AerodactylFossil at (2,3) and KabutopsFossil at (2,6); row 4 (x2-x10) is the open walkway toward them, rows 5-6 have counters blocking a direct row-6 lane. TRAP: an NPC adjacent to (10,4) auto-fires 'It's ¥50 for a child's ticket' dialogue and swallowed the remaining 8 LEFT presses of the batch — drain with A×4, then break adjacency sideways (mem_0052/mem_0024) before pressing movement again.

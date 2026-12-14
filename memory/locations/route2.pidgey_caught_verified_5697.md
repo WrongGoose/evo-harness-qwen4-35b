@@ -1,0 +1,3 @@
+# VERIFIED: Pidgey Lv3 joined party — 5/5 members, capture fully confirmed
+
+VERIFIED (step 5697): post-capture state text confirms party is 5 members: 1. Charmeleon Lv26 (68/72), 2. Spearow Lv5 (19/19), 3. Pidgey Lv6 (22/22), 4. Pidgey Lv6 (21/21), 5. PIDGEY Lv3 (15/15) — the Route2 capture (throw #2, (6,3), step 5693) is fully finalized; nickname prompt declined with DOWN,A at 5696. Battle closed cleanly back to overworld at (6,3). Ball count: 5→4 (one failed throw #1 at full HP + one successful throw #2). VERIFIED MECHANIC: full-HP catch succeeds with reasonable odds (~50%); nickname prompt after catch — DOWN (YES→NO) + A declines and finalizes.

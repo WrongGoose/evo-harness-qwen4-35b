@@ -1,0 +1,3 @@
+# Route3 sign (59,9) read VERIFIED: 'ROUTE 3 / MT.MOON AHEAD' — matches known lead, stale
+
+VERIFIED (step 5601): Navigated from (37,11) to (59,10) on Route3, faced UP, pressed A. Sign text: 'ROUTE 3 / MT.MOON AHEAD'. This is direction-sign flavor text only — content matches the already-documented stale MtMoon lead (guide_mtnoon_cerulean_lead: MtMoon → Route4 → Cerulean, unreachable this build). No new actionable information. ABORT RULE fired per objective story_route3_sign_probe: close negative, do NOT chase. DO-NOT-DO: no further sign probes on Route3 east side; the east corridor x44-65 rows 8-13 is now mapped and holds only this sign + Super Nerd (57,11).

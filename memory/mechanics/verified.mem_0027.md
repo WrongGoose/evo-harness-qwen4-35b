@@ -1,3 +1,3 @@
 # TRAP: run_skill navigation IDs — move_to2 missing, move_to can error with 'grid'
 
-TRAP: run_skill navigation IDs — move_to2 missing, move_to can error with 'grid', and 'bfs_pilot' returns 'Skill bfs_pilot not found' (verified step 4388). Do not assume any navigation skill exists: enumerate available skill IDs first or fall back to small manual press_batches (2-4 presses) with a state read between batches.
+TRAP: run_skill navigation IDs — VERIFIED nonexistent: move_to2, wait_and_watch, bfs_walk (error 'Skill bfs_walk not found', step 2351). move_to can also error with 'grid'. Do not assume a skill exists because it is listed; fall back to manual press_buttons batches after a run_code tile-level BFS/trace (that workflow worked perfectly for the 77-step Route3 traverse).

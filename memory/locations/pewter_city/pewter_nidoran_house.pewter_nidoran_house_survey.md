@@ -1,0 +1,3 @@
+# VERIFIED: PEWTER_NIDORAN_HOUSE surveyed — flavor room, Little Boy dialog read, no items
+
+VERIFIED (steps 5547-5550): Warped via PewterCity door (29,13) → PewterNidoranHouse, landed (2,7). 8x8 room. NPCs: Little Boy (3,5) facing right, Nidoran sprite (4,5) STAY, Middle-aged Man (1,2) facing up (near TV). Exits: (2,7)/(3,7) → PewterCity (LAST_MAP warp 4, two-press pattern). NO items, NO warps beyond exit, NO hidden content. Talked to Little Boy from (3,6) facing UP with A×4 — dialog opened and fully drained (back to overworld, no dialog box remaining). This is the flavor Nidoran-fact house from the original game: no progression content, no item. VERDICT: closed as negative per abort rule — last un-probed Pewter warp is now enumerated. Pewter warp list is fully closed.

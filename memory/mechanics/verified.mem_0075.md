@@ -1,3 +1,0 @@
-# TRAP: execute_custom_subagent needs 'subagent_id' OR 'config' — top-level max_steps fails
-
-Verified step 3651-3652: calling execute_custom_subagent with only reasoning + max_steps returns {success:false, error:"Provide either 'subagent_id' or 'config'."} — two consecutive wasted steps. To delegate, either pass a registered subagent_id (e.g. sa_0058 long_trek_conductor, which accepts NO directive) or pass a full inline config object (system_instructions, directive, max_turns, available_tools). Delegation is not required for long treks: chunked run_code BFS + press_batches with pure-A battle drains handled the 129-press ViridianForest trek and the Route3 trek fine.

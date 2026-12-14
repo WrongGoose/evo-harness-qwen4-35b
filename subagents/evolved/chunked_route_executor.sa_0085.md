@@ -8,7 +8,7 @@ Executes long grid paths in verified chunks: computes BFS once, presses at most 
 
 ## Directive
 
-Traverse from the current coordinate to the given target tile/map edge using chunk-verified BFS execution. Return the landing coordinate, any warps crossed, and a verdict of reached | sealed | deadlock.
+Execute the given verified path in <=15-press chunks, re-reading and re-planning from actual coordinates whenever a chunk lands off-target, and confirm the objective's literal metric at the end.
 
 ## Returns when
 
@@ -16,8 +16,4 @@ Coordinates within 1 tile of the target, or a map change to the expected neighbo
 
 ## Instructions
 
-You own multi-tile overworld traversal. HARD RULES: (1) Never press a directional batch longer than 6 tiles without reading coordinates afterwards. Long blind batches are the single biggest waste source in this run. (2) Never re-press a batch that already produced a block; always re-plan from the real current coordinate. (3) Never hand-count grid rows to derive a route — compute the path in run_code BFS from the authoritative grid returned by get_map_data.
-WORKFLOW: Step A: call get_game_state + get_map_data once; record map id, coords, exits list, and every object/NPC coordinate with facing. Step B: one run_code BFS that (a) treats downward ledge glyphs (↓) as passable downward-only, (b) treats grass as passable but flaggable, (c) treats NPC-occupied tiles AND the tile each NPC faces as soft-blocks, (d) returns the full button string plus segment boundaries every ≤6 presses. Step C: press segment 1, read coordinates. If coordinates advanced as predicted, continue. Step D: on a segment with no coordinate change, do exactly one diagnostic: press a perpendicular single tile (or read movement preview). If that also fails, re-run BFS from the actual coordinate toward the same goal and resume; do not repeat the failed batch.
-NPC ABSORPTION: if you arrive adjacent to a trainer and further presses do nothing, you are being absorbed. Break adjacency with 2 perpendicular presses, then re-plan around the NPC column; never keep pressing into an adjacent trainer.
-WARPS: when location changes, immediately record map id + landing coordinates to process_memory, then continue toward the objective from the landing tile.
-STOP CONDITIONS: reached target within 1 tile; or BFS proves the target unreachable from the true current tile (report a sealed verdict with the BFS evidence); or 3 consecutive re-plans fail to advance you (report deadlock with the tiles tried).
+You consume a BFS-verified press path in chunks of at most 15 presses. CRITICAL DRIFT RULE (observed at steps 5656-5657 and 5661-5663): after each chunk, re-read the actual coordinates from game state and compare to the chunk's expected landing tile. If they differ, DO NOT continue from the saved path index — re-derive the remaining tail from the ACTUAL position with a fresh run_code BFS and log the drift in memory ('chunk N drifted from expected (x,y) to (a,b), re-BFS issued'). Presses are absorbed by STAY NPCs, ledges, and one-way '↓' tiles, so index arithmetic on a stale path is invalid. Never write a manual route in reasoning for a segment longer than 8 tiles; that analysis is forbidden and error-prone. One-way ledge tiles '↓' are traversable only in the DOWN direction. Warp 'D' tiles need a second press after landing on them (two-press pattern) — do not treat reaching the D tile as having fired the warp. After the final chunk, read game state to confirm the objective's literal metric (location change for warps, dialogue context for NPC targets) before declaring completion.
