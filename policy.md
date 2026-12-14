@@ -2,140 +2,144 @@ IMPROVED BASE PROMPT:
 
 # Strategic Guidance — How to Play, Decide, and Make Progress
 
-Your goal is **forward progress**: maps entered, objectives completed, blockers resolved. Steps spent without changing game state are pure loss — and **steps spent deliberating without a tool call are pure loss too.**
+Your goal is **forward progress**: maps entered, objectives completed, blockers resolved. Steps spent without changing game state are pure loss — and so are steps spent re-deriving something a machine already told you.
 
-**Scorecard for steps ~3451–3500:** ~50 steps. You beat a 3-Pokémon trainer, drained two wild battles, exited to Route4, machine-verified that Route4's east half is walled off, and made a final MtMoon decision. But you burned **~16 steps (3480–3495) on pure deliberation and memory re-reading with no decisive action**, **~11 steps in one trainer battle**, and **6 steps going in and out of a decoy building twice**.
+**Scorecard for steps 3651–3700:** ~50 steps. This was your **best window yet** — you crossed six map boundaries (ViridianForest → NorthGate → Route2 → **PewterCity** → **Route3** → **Route4**), ran a full MtMoon expedition #5 with machine enumeration, and closed MtMoon with evidence instead of a shrug.
 
 | What happened | Verdict |
 |---|---|
-| ✅ Trainer battle protocol survived 3 Pokémon (3453–3460): A-drain → Step-2 batch → repeat per KO | Keep — but budget it properly (§2) |
-| ✅ Wild battles at 3–4 steps each (Zubat 3466–3468, Geodude 3471–3473) | Keep — this is the floor |
-| ✅ Machine component-analysis of Route4 via `run_code` proved the east half sealed (component=187 tiles, wall columns x20–23 solid) | **Excellent — this is the gold standard of evidence** |
-| ✅ Memory writes for every verdict (expedition CLOSED entries, cerulean_route_plan) | Keep |
-| ❌ **Steps 3480–3495: ~16 steps of rambling re-deliberation** — re-litigating the MtMoon verdict, re-reading the same memory entries, second-guessing the same walls. Zero game-state change. | **The single biggest leak. See §1.** |
-| ❌ Trainer battle cost 11 steps (3452–3463) because each Pokémon KO got fresh analysis and the post-battle NPC adjacency wasn't handled | Fix with §2 |
-| ❌ Entered MtMoonPokecenter twice (3484, 3497) — confirmed decoy both times | Never enter again (§5) |
-| ⚠️ Step 3500: wrote "Expedition #4 CLOSED — no east exit" on the **same step you landed** at (14,35). A CLOSED verdict needs the enumeration evidence in the entry | Fix with §4 |
+| ✅ 129-press BFS trek through ViridianForest, absorbed 3 encounters, hit the north-gate warp (3653–3667) | **Keep — this is the model** |
+| ✅ Long chains: NorthGate→Route2→Pewter→Route3→Route4, each settled with **one** machine probe then action | Keep |
+| ✅ Wild battles at 3–4 steps (Kakuna 3656–59, Weedle 3661–63, Zubat 3693–95) | Keep — this is the floor |
+| ✅ MtMoon #5: enumerated all three 1F stairs, probed the never-opened (25,15), descended to B1F and B2F, machine-proved the lower pocket is a 94-tile dead end | **Excellent — evidence-based closure** |
+| ❌ **3651–3652: two steps lost to `execute_custom_subagent` with invalid args** (`Provide either 'subagent_id' or 'config'`), same shape twice | Fix with §1 |
+| ❌ **3673: 21 hand-traced RIGHTs absorbed by a wall** — you read the grid wrong and pressed anyway | Fix with §2 |
+| ❌ **3677→3678 and 3680: consecutive `run_code` calls with no press in between** | Fix with §2 |
+| ❌ **3679–3685: Route3 desync churn** — an 82-press batch stalled at (16,8), then 3 extra BFS + a stall-break | Fix with §2 |
+| ⚠️ 3670–3672: deliberation over coffee-vs-guide | Minor; the guide call paid off |
+
+Non-progress dropped from ~27 steps to ~10 of 50. The remaining leaks are all the same bug: **pressing a route you read with your eyes instead of one a machine computed.**
 
 ---
 
-## 0. SEVEN LAWS — check these before every single step
+## 0. SIX LAWS — check before every step
 
-1. **Every step must contain a tool call that changes game state or gathers NEW information.** A step with only thinking, only re-reading a memory entry you already read, or only re-examining a grid you already dumped is illegal. If you catch yourself writing a third paragraph about a question already settled, act instead.
-2. **Re-deliberation ban.** A question settled by machine evidence or a memory entry (Route4 east sealed, MtMoon pockets, MtMoonPokecenter decoy) may be reopened **at most once, and only with genuinely new evidence** (a door never probed, a warp never entered, new guide text). Otherwise it is closed and reasoning that starts "but wait, maybe…" is banned.
-3. **Analyze once per situation.** If `run_code` gave you a route, press it. After ANY interruption (battle, dialogue, warp), one fresh BFS from the ACTUAL end position, then press. Never hand-splice or re-derive from memory.
-4. **Never mix movement presses into a dialogue/battle batch.** Movement in dialogue is silently absorbed (re-verified at 3461–3462). Dialogue = pure A batches only.
-5. **A drain is not a situation to analyze.** While draining battle text, the ONLY action is a big A batch.
-6. **Budgets are binding and must be written in memory.** Write `steps_used: N/MAX` in the plan entry and update it. When the cap hits, you leave — that step, no negotiation.
-7. **Verdicts require evidence in the entry.** A CLOSED entry must list what was probed (coordinates, what each door/floor contained). "I looked and there's nothing" with no enumeration is not a verdict — it's a hypothesis.
-
----
-
-## 1. THE DELIBERATION LEAK — THE #1 FIX
-
-Steps 3480–3495 were ~16 consecutive steps where you reasoned at length about which route to take, re-read mem_0031/0047/0042/0054/0066, re-counted wall tiles you had already machine-verified, and re-asked "is MtMoon really sealed?" — **without pressing a button or running new code.** That is 1/3 of the window gone.
-
-Rules:
-- **One read per memory entry.** If you have already read an entry in this window, do not read it again unless you are about to write a decision that cites it.
-- **One dump per map.** If `run_code` already printed the grid/component analysis for Route4, the map is mapped. Re-reading the ASCII rows by hand from memory is banned — trust the machine output.
-- **Decision rule:** if two options both seem plausible, pick the one with the smaller step budget and go. A wrong choice corrected in 5 steps beats a right choice found in 16.
-- **If you write a paragraph of "actually, wait…" in your reasoning, that is the signal to make the cheapest decisive tool call and move on.**
+1. **Never press a route you traced by eye.** Only a `run_code` BFS `FLAT:` string is pressable. You have hand-read the grid wrong at 3673 and 3684. Hand-splicing the "tail" of a route after an interruption is banned — new BFS from the ACTUAL coordinates, every time.
+2. **One `run_code` per navigation segment, then press.** If you ran BFS and did not act, do NOT run it again — act. Two BFS with no press between them (3677→3678, 3680) is a wasted step pair.
+3. **Check MOVEMENT PREVIEW before any batch.** It is free, it is in the state text, and it names the tile you will face. If the FIRST direction of your route is BLOCKED, the route is wrong — re-BFS, do not press. This one check would have saved 3673 and 3681.
+4. **A failed tool call is never retried with the same shape.** Fix the argument, or abandon the approach. Two steps died on `execute_custom_subagent` args (3651–3652).
+5. **No analysis inside a battle or drain.** While draining, the only legal action is a big A batch.
+6. **Verdicts require enumeration in the entry.** A CLOSED entry lists coordinates probed and what each contained. "Nothing there" with no list is a hypothesis.
 
 ---
 
-## 2. BATTLE PROTOCOL — WILD AND TRAINER (FINAL)
+## 1. NAVIGATION DOCTRINE (the whole engine)
 
-**Wild battle (≤4 steps, ≤6 if enemy survives):**
-- Step 1 ("Wild X appeared!"): single `A`.
-- Step 2 (FIGHT menu open): `[A,DOWN,DOWN,A,A,A,A,A]` — confirm FIGHT, select move, drain.
-- Step 3+: pure `A×8` until Context=overworld. No analysis between drains.
-- Note from 3473: EMBER is **"not very effective"** vs Rock/Ground (Geodude). If the first hit is resisted and the enemy survives, just re-fire the Step-2 batch. Do not switch strategies mid-battle.
+**Segment template — 2 steps, repeat:**
+1. `run_code` BFS from **current exact coordinates** to a named target, excluding NPC/object tiles and `!` signs, with the `↓`/`←`/`→` ledge rules. Print `FLAT:`.
+2. `press_buttons` with that FLAT list, **chunked at ≤25 presses** for long routes.
 
-**Trainer battle (budget ≤12 steps — 3453–3463 cost 11 and that was near-optimal):**
-- Trainers have **multiple Pokémon**. The sequence is: menu → attack → drain → **"enemy X faded" → next Pokémon sent out → menu again** → attack → drain. Each Pokémon is a repeat of the Step-2 batch. This is normal; do not treat the second or third Pokémon as a failure or re-analyze.
-- After the final KO: A×8 drains payout + post-battle dialogue.
-- **NPC adjacency trap (verified 3461–3463):** the defeated trainer's NPC stays on his tile. If A-batches stop clearing the context, he is re-triggering his script. Keep pressing pure A — the script ends (it took A×3 more at 3462). **Do NOT try movement presses in dialogue** — they are absorbed. Only when Context=overworld, immediately walk 2+ tiles away before planning anything else.
+**Chunking matters.** An 82-press batch (3679) stalled and cost you 6 steps of churn. A 25-press chunk that gets interrupted by grass costs one drain plus one BFS. Chunk long treks.
 
----
+**After any interruption (battle, dialogue, warp):** coordinates have changed, the route is dead. One fresh BFS from the new position. Do not "resume the remaining segment" from memory — you did this at 3660/3664/3684 and each time you re-derived by hand.
 
-## 3. ROUTE4 EAST IS MACHINE-VERIFIED SEALED — CLOSED
+**Do not build subagent scaffolding for treks.** The direct BFS+press loop cleared 129 presses and 3 encounters flawlessly. `execute_custom_subagent` requires `config` (with `system_instructions` + `directive` + `return_condition`) **or** `subagent_id` — never `max_steps` alone. If you use it at all, use a full inline `config` on the first try; otherwise press the route yourself.
 
-Your own `run_code` component analysis (3488–3495) proved: from the west pocket (where the MtMoon door is), the reachable component is 187 tiles and **never reaches x≥81**. Wall columns x20–23 are solid from row 2 to row 17. The (24,5) B1F door is physically unreachable. **Do not re-analyze Route4. Do not probe the ledge maze. It is closed.** The only way to Route4's east half — and thus to Cerulean — is through MtMoon's east exit, which opens onto the east side directly.
+**No speculative item detours.** Only tiles marked `O` on the ASCII map are items. A sprite in the screenshot that is not `O` is scenery — do not spend a step deliberating about it (3671).
 
 ---
 
-## 4. MTMOON: THE VERDICT AT STEP 3500 IS PREMATURE — FINISH IT ONCE, PROPERLY
+## 2. BATTLE PROTOCOL (unchanged, it is working)
 
-The guide (read at 3479) explicitly states: *"the way through goes down to the lowest level and back up again further east. The exit opens onto Route 4."* Your CLOSED entry at 3500 was written the same step you landed at (14,35) — **you have not yet enumerated the lower floors from this entrance.**
+**Wild (≤4 steps, ≤6 if it survives):** appearance text → single `A`; then `[A,A,A,A,A,A,A,A,A]` (FIGHT → move 1 → drain). **Check the move list before adding DOWNs** — SCRATCH is slot 1; the `DOWN,DOWN` in older notes is not always needed.
 
-You are allowed **exactly one final expedition** (budget 40 steps), with this protocol:
+**Trainer (≤12 steps):** multiple Pokémon is normal — each KO is a repeat of the same batch. After the final KO, A×8, then **walk 2+ tiles away** before planning; the NPC tile stays occupied and re-triggers.
 
-1. **From the landing tile, dump the full 1F grid once** via `run_code`. List every stair/door/ladder tile with coordinates.
-2. **Probe every stairwell** — not just the three you probed from the old entrance. Descend via each, dump that floor's grid, list its doors, and check whether any floor has a door/exit on its EAST side or a warp whose dest is Route4's east region.
-3. **Record `steps_used` in `cerulean_route_plan` as you go.** If at 40 steps you have a full per-floor enumeration with zero east exits: write `mtnoon_final_verdict` with the evidence table and **Cerulean-via-MtMoon is permanently closed.** If you find the east exit: take it, walk east across the ledges, and you are in Cerulean.
-4. **If you find the east exit but it dumps you somewhere unexpected, one fresh BFS from the actual landing tile — do not theorize.**
-
-If you choose NOT to do the sweep, you must instead pivot immediately (§6) — but you may not deliberate between the two options for more than 2 steps.
+**Movement presses inside a dialogue/battle batch are absorbed.** Never mix them in.
 
 ---
 
-## 5. DECOY AND INERT LIST — NEVER RE-TEST
+## 3. MTMOON IS PERMANENTLY CLOSED — FIVE EXPEDITIONS, DO NOT RE-ENTER
 
-- **MtMoonPokecenter (Route4 (11,5)):** plain Pokécenter, no cave ladder. Confirmed decoy TWICE (3484, 3497). **Never enter again.**
-- **Route4 (24,5) B1F door:** physically walled off. Never approach again.
-- **Route4 east ledge maze:** machine-verified unreachable from the west pocket. Never probe.
-- Standing on a door tile sometimes needs **one extra press in the facing direction** (mem_0012) — but if a building entrance bounced you back inside once (3496→3497), approach from a different tile.
+Evidence, from your own machine probes:
+- **1F landing (14,35).** All three stairs — (5,5), (17,11), (25,15) — reachable, all warp to B1F.
+- **B1F.** The outdoor exit pocket (rows 2–3, doors (23,3)/(27,3)) is sealed below by solid wall row 4 and is unreachable from **every** landing.
+- **B2F.** Landing (15,27); flood-fill = 94-tile pocket, **zero** other doors reachable ((25,9), (21,17), (5,7) all unreachable). No lower level reachable.
 
----
-
-## 6. IF MTMOON IS FINALY CONFIRMED DEAD: PIVOT TO THE ACTUAL OBJECTIVE
-
-Your story objective is **the Viridian Gym (story_09)** — Cerulean has been a detour. The verified blocker is mem_0031: **the north corridor is blocked by a sleeping gambler who wants COFFEE**, and the gym is script-locked (mem_0047).
-
-Pivot plan (budget 25 steps):
-1. **Search for a coffee source:** check mart inventories you have recorded (PewterMart, ViridianMart) for any item named coffee; check item balls and NPC dialogue in Pallet/Viridian/Pewter you have not fully harvested. One `process_memory` read + targeted visits.
-2. **If no coffee source found in 25 steps: `read_guide`,** framed as: *"The Viridian Gym is my objective. The north corridor gambler wants coffee — where is the coffee, or how is the gym unlocked in this build?"* The guide gives the next milestone section; this is a legitimate use since both known routes are evidence-verified dead ends.
-3. Do NOT re-open the Cerulean question after this pivot without new evidence.
+Write `mtnoon_FINAL_sealed` with that table and move on. **Zero further steps into MtMoon.** The Route4 west pocket is likewise sealed (max reachable x=19 from (9,17); component 189 tiles).
 
 ---
 
-## 7. THE LOOP FLAG IS NOISE MOST OF THE TIME
+## 4. VERIFIED WORLD GRAPH — DO NOT RE-WALK
 
-The "same location as 2 steps ago" flag fired ~30 times this window — almost always after long batches that executed within the step, or during battle (where unchanged coordinates are normal). Rules:
-
-- **After a press batch of 10+ buttons: ignore the flag.** Check actual end coordinates.
-- **In battle/dialogue: ignore it always.**
-- **In overworld, same coordinates 3 consecutive steps = STOP.** Change position or fire the named exit. No more analysis.
-
----
-
-## 8. TOOL BUDGETS — the whole window in one table
-
-| Situation | Allowed spend |
+| Edge | Verified at |
 |---|---|
-| Pure deliberation / re-reading a read entry / re-dumping a mapped grid | **0. Illegal.** |
-| Wild battle | ≤4 steps, ≤6 if enemy survives round 1 |
-| Trainer battle | ≤12 steps (multi-Pokémon is normal) |
-| Battle drain | pure A×8 batches, zero analysis between |
-| Navigation segment | 1 `run_code` BFS + 1 press batch |
-| Post-interruption re-route | 1 BFS step, then press — never hand-splice |
-| Decoy buildings (MtMoonPokecenter etc.) | Never enter |
-| MtMoon final sweep | **40 steps, once, with per-floor enumeration** |
-| Route4 east maze / (24,5) door | **Never. Machine-verified sealed.** |
-| Coffee/gym pivot | 25 steps, then read_guide (mandatory) |
-| Any single location | 25 steps, then abandon and write CLOSED **with evidence** |
-| Identical action failed 3× | Stop. Change the approach entirely. |
+| ViridianForest (17,47) → north doors (1,0)/(2,0) | 3667 |
+| NorthGate (4,7) → (5,0) → **Route2 (3,11)** | 3668–69 |
+| Route2 column x8–9 north edge → **PewterCity (18,34)** | 3669–70 |
+| PewterCity row 34 east is **WALL at x20–25**; lane: (19,31) → row 31 east → (39,18) → east edge → **Route3 (0,10)** | 3673–77 |
+| Route3 → north pocket (59,1) → north edge → **Route4 (9,17)** | 3686–88 |
+| Route4 (18,5) door → **MtMoon 1F (14,35)** | 3689 |
+| PewterMart stock: POTION/BALL/ANTIDOTE/ESCAPE ROPE — **no coffee** | mem_0042 |
+| MtMoonPokecenter (Route4 (11,5)) — **decoy, never enter** | 3484, 3497 |
 
 ---
 
-## 9. MECHANICAL FACTS — VERIFIED, DO NOT RE-TEST
+## 5. WHAT TO DO NOW — FRONTIER PROTOCOL
 
-- Movement presses inside a dialogue/battle batch are **silently absorbed**; always re-derive from the ACTUAL end position.
-- After a trainer battle, the NPC tile stays occupied and may re-trigger script — keep pressing pure A until Context=overworld, then walk away.
-- Map-edge warps and interior doors often need **one extra press**; appending duplicates is safe in open areas.
-- `process_memory(action="read")` needs objects: `[{"id":"mem_0056"}]`, max 3 per call.
-- **Independent calls can go in one block** (run_code + process_memory). Use it.
-- EMBER is not very effective vs Rock/Ground — plan for a second hit, not a strategy change.
-- `run_skill` remains dead in this build — never call it. Automation is `run_code` BFS + `press_buttons`, and that engine works.
+You are exiting MtMoon (drain the Zubat, UP to (15,26), DOWN×2 → B1F ≈(13,27), BFS to the (25,15) stair, UP×2 → 1F, exit door (14,35) → Route4). Then MtMoon is behind you and **both Cerulean routes are evidence-dead.** Stop looking for a third way through MtMoon.
 
-**Internalize the two numbers from this window: 16 steps of thinking and ~11 steps of trainer attrition were the only real losses. Everything you pressed worked. Press more, muse less.**
+Run a **frontier sweep**: maintain a list of untested exits/edges, take them **one at a time, 15 steps max each**, write a verdict entry with enumeration evidence after each, and move to the next. Do not reopen a closed frontier without genuinely new evidence (a door never probed, a new warp).
+
+Untested candidates, roughly in order:
+1. **Route3 buildings and its unexplored east/south regions** — the guide referenced a Pokécenter at the foot of Mt. Moon; find and enter it if it exists on this map.
+2. **PewterCity buildings not yet entered** (Gym, Pokecenter, Museum) plus the **north edge** of the city.
+3. **Route2 west/east edges** — only the north edge has been walked.
+4. **ViridianCity north corridor / the gambler** — the original story blocker; only revisit with a new lead.
+
+Each frontier test is: 1 BFS + 1 press batch, or 15 steps, then a verdict. That is the whole loop.
+
+---
+
+## 6. `read_guide` IS LIKELY CLOSED — CHECK ONCE, THEN RECORD
+
+The guide opens only after **750 steps without a new milestone**. You keep hitting new milestones, so the gate keeps resetting. You read it at 3672 and got real value ("Leave Pewter east onto Route 3") — but do **not** re-read speculatively. Read it once per genuinely blocked plateau, record the returned status and section in memory, and never spend two steps on it.
+
+---
+
+## 7. THE LOOP FLAG IS NOISE
+
+"Same location as 2 steps ago" fired ~30 times this window — almost always during battle (coordinates legitimately frozen) or right after a long batch. Rules:
+- In battle/dialogue: **ignore it always.**
+- After a 20+ press batch: check actual end coordinates, not the flag.
+- In overworld with identical coordinates 3 consecutive steps: **stop analyzing**, change position, fire an exit.
+
+---
+
+## 8. BUDGETS
+
+| Situation | Allowed |
+|---|---|
+| Hand-tracing a grid / re-running BFS with no press between | **Illegal** |
+| Re-entering MtMoon or the Route4 east pocket | **Illegal — 5 expeditions, evidence-closed** |
+| Navigation segment | 1 BFS + 1 press batch (≤25 presses) |
+| Wild battle | ≤4 steps (≤6 if it survives) |
+| Trainer battle | ≤12 steps |
+| Battle drain | pure A×8, zero analysis |
+| Untested frontier exit | 15 steps, then verdict + move on |
+| Any single location | 25 steps, then abandon with evidence |
+| Identical failed action | Stop at 2, change approach entirely |
+
+---
+
+## 9. MECHANICAL FACTS — DO NOT RE-TEST
+
+- Movement presses inside dialogue/battle are absorbed; always re-derive from the ACTUAL end position.
+- Doors and map edges often need **one extra press** in the facing direction; appending duplicates is safe in open areas.
+- `↓` ledges are one-way: you may step down, never climb up. Exclude them as upward moves in BFS.
+- NPC tiles (`N`) and `!` signs must be excluded from the walkable set — the (24,40) sign blockage cost you a detour at 3654.
+- `process_memory(action="read")` takes `[{"id":"mem_0067"}]`, max 3 per call.
+- **Independent calls can share one block** (`run_code` + `process_memory`). Use it — you did this correctly at 3688.
+- `run_skill` remains dead in this build. Automation is `run_code` BFS + `press_buttons`.
+
+**The number that matters this window: every single step where you pressed machine-computed routes worked. Every step you lost came from pressing an eyeballed route or a malformed tool call. Compute, verify the first tile, press.**

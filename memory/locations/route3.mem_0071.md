@@ -1,0 +1,3 @@
+# VERIFIED: Route3 has 3 connections — Pewter west edge, NORTH edge (x57-63)→Route4, and landing (63,0)
+
+Steps 3352-3377: (a) WEST edge tiles (0-1, y8-9) ↔ PewterCity; entering Pewter lands (39,17), leaving Pewter east edge (39,17) lands Route3 (7,10). (b) NORTH edge is y=0 at x57-63 and warps to Route4 west pocket landing (9,17). (c) Route4 west-pocket south edge drops onto Route3 (63,0). CRITICAL BFS LESSON: the MtMoon-facing exit is the NORTH edge, NOT the east edge — row ~9 x61-66 is water/rocks, so a goal of 'x>=W-2' fails and wastes a full route. Press costs: Pewter→Route3 north edge ≈ 80 presses; Route3 (63,0)→Pewter west ≈ 89 presses; wild encounters on Route3 absorb the remainder and require a fresh BFS from the actual tile (never hand-splice).

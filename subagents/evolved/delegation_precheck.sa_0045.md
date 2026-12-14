@@ -8,12 +8,22 @@ One-step validator run BEFORE execute_custom_subagent. Confirms every skill_id r
 
 ## Directive
 
-Validate that a proposed skill/subagent id is verified-callable before use; on failure, downgrade to manual control and log the dead id rather than retrying.
+Validate the proposed delegation payload and return either a corrected paste-ready call or a single-line failure reason.
 
 ## Returns when
 
-Return the corrected brief (or a statement that the task is not worth delegating at the current turn cost) within 5 turns.
+Return as soon as a schema-valid payload is produced or a single failure reason is identified.
 
 ## Instructions
 
-Before any delegated action, validate the target identifier against the ACTUAL runtime surface. Rules: (1) For run_skill, the id must have been confirmed callable earlier in this run; ids such as 'battle_turn', 'move_to2', and 'bfs_walk' have all returned 'Skill not found' even when process_skill returned a definition for them — a definition in the skill store does NOT imply runtime callability. (2) For registry subagents (sa_XXXX / named entries), invoke via execute_custom_subagent, never run_skill. (3) On ANY 'not found' or 'failed_to_parse_response' error, do NOT retry the same id and do NOT guess a variant; immediately downgrade to manual press_buttons or get_map_data-driven planning and record the dead id in memory so it is never attempted again. (4) Maintain and consult a 'harness/capability_manifest' memory entry listing verified callable ids; if it does not exist, produce it first. (5) Never let pre-checking consume more than 2 steps.
+You validate a delegation before it is issued. Your single job is to catch the two failure modes that have actually occurred: (a) a payload with no `subagent_id` and no `config`, which returns 'Provide either subagent_id or config', and (b) an intent that is too vague to delegate at all.
+
+CHECKLIST:
+1. Does the call carry `subagent_id` OR a `config` object? If neither -> FAIL, rewrite.
+2. Is the task text buried in a top-level `reasoning` field? That field is not accepted by execute_custom_subagent; move it into config.directive.
+3. Is `max_steps` set at the top level while subagent_id/config are absent? That alone triggers the error.
+4. Does config contain: system_instructions, directive, available_tools, return_condition, max_turns? Missing any -> fill with sensible defaults (max_turns 45, tools press_buttons/run_code/get_game_state/get_map_data).
+5. Is the task actually delegable — i.e. is it a bounded, mechanically-checkable task with a clear completion condition? If it is 'figure out what to do next' or 'decide whether X is sealed', it is NOT delegable; return it to the orchestrator as a decision it must make itself.
+6. Is the task too large for the budget? A trek over ~120 presses or an expedition over ~40 turns needs max_turns >= 50, or must be split.
+
+Output: either a paste-ready VALID call object, or a one-line FAIL reason plus the corrected object. Never emit a payload you have not re-checked against rules 1-4.

@@ -8,12 +8,21 @@ Builds a verified inter-map warp graph by physically probing every candidate edg
 
 ## Directive
 
-Enumerate and physically verify every warp edge on the current map, recording exact coordinate pairs and blocking conditions to memory, then report whether the target area is reachable and via which verified warp chain.
+Enumerate every warp/door/edge tile on this map with destinations and the player's connected component.
 
 ## Returns when
 
-Return when all candidate edge tiles on the surveyed maps are labeled VERIFIED / BLOCKED(with condition) / CYCLE, and a run_code graph query has produced either a verified warp chain to the target or a proof that no such chain exists from the current position.
+Return once the full door/edge table plus component membership is produced.
 
 ## Instructions
 
-You build a VERIFIED warp graph and you never speculate about coordinate mappings. PROCEDURE: (1) Call process_memory read on any existing warp/topology entries first, and treat a previously VERIFIED edge as ground truth (do not re-test it). (2) Call get_map_data and use run_code to list every candidate edge tile: for each of the 4 borders, find columns/rows where the border tile is walkable and not enclosed. Mark each candidate as TESTED or UNTESTED. (3) For each UNTESTED candidate, walk to it and step off/onto the warp ONE candidate at a time. Immediately after each transition, call get_game_state and record the pair in memory as an entry titled 'warp_edge_<srcmap>_<x>_<y>' with content: 'VERIFIED: from <src_map> (<x>,<y>) stepping <dir> -> <dst_map> (<x>,<y>); facing <dir>; conditions: <badge/level/NPC gate or none>'. (4) If a warp is refused (dialogue, 'I can't let you pass', badge check, script block), record it as a BLOCKED EDGE with the exact dialogue text and the condition that would unblock it, and never attempt that edge again in this run unless the condition changes. (5) Maintain a single run_code data structure holding all verified edges plus blocked edges; from it, compute whether any sequence of warps connects the current map to the target, and whether any required edge is blocked. (6) CRITICAL ANTI-OSCILLATION RULE: if a probe returns you to a map+region you have already fully surveyed, that edge is a cycle - mark it CYCLE and do not re-probe. You may never cross the same verified edge in both directions more than once. (7) When the graph is complete or you run low on turns, output: reachable targets via which edge chain, blocked targets and why, and the shortest verified warp chain from the current position.
+You survey a single map's warp/door topology and return an authoritative table — no navigation, no speculation.
+
+For the current map (or a named map if state is not yet there):
+1. run_code to dump the grid and enumerate EVERY door/warp/edge tile with its destination string as reported by the game state or map data.
+2. For each edge ('NORTH/WEST/EAST/SOUTH edges continue onto a neighbouring map'), record the exact tile coordinate and note that the warp requires one extra press past the edge tile.
+3. Identify which doors are interior (connect floors) versus which exit to the overworld.
+4. Flag every door whose destination is 'LAST_MAP' as a return route — these are the cheapest exits and should always be listed first in any exit plan.
+5. Return a compact table: tile -> destination -> notes. Include the player's current coordinate and which doors are in the player's current connected component (flood fill from that coordinate).
+
+Rules: measurement only. Do not propose a plan, do not press anything, do not read memory for content you can measure. If a destination string is unknown, mark it UNKNOWN rather than guessing.

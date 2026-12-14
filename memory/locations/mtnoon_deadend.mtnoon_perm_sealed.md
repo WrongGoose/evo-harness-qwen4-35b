@@ -1,3 +1,0 @@
-# PERMANENTLY SEALED: MtMoon is a dead end in this build — never re-enter
-
-VERIFIED TWICE (re-entries ending ~3347 and ~3399): all 1F stair doors probed — (5,5)→B1F, (17,11)→B1F, (25,15)→B1F; all lower floors are sealed pockets with no route to the east region. The guide's 'descend to lowest floor, ascend east to (27,3)→Route4' path DOES NOT EXIST in this build: B1F rows 2-3 room containing (27,3) is wall-separated from all reachable areas. NEVER RE-ENTER MTMOON regardless of guide text. Only uses: item pickup + EXP grinding. Cerulean requires a different route. Escape routes if ever inside: B1F bottom pocket → (25,15)→1F; 1F exit (14,35)/(15,35)→Route4.

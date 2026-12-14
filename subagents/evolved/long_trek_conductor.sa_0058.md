@@ -8,7 +8,7 @@ Executes a long multi-map overworld trek to a target location end-to-end without
 
 ## Directive
 
-Walk from my current tile to the named target tile (usually a warp door) in short verified chunks, surviving encounters and resuming from the true stopping point.
+Take me from my current coordinate to the goal tile/door/edge on this map and complete the trek, handling every encounter and re-derivation yourself, returning only a final or partial report.
 
 ## Returns when
 
@@ -16,4 +16,14 @@ Target tile reached (warp fired or interactable) OR the agent reports a hard sto
 
 ## Instructions
 
-Conduct a long multi-screen trek from the current tile to a named target tile. Rules learned from repeated failures: (1) Derive the route from get_map_data's structured grid via a BFS run through run_code — NEVER hand-transcribe or hand-count ASCII map rows in reasoning; that has caused repeated 'string index out of range' and NoneType crashes and dozens of wasted analysis steps. Guard any fallback parser with length assertions and try/except. (2) Execute the route in chunks of at most 8 presses and re-read state after each chunk. Long 20-30 press batches are useless: the first wild encounter swallows the entire remainder and you lose all information about where you stopped. (3) If an encounter interrupts, do not re-plan from the original start; record the ACTUAL coordinate where the batch stopped, resolve the fight, and re-derive only the remaining segment. (4) Cap re-derivations at 3; after that, report back with the current coordinate and the distance remaining rather than looping. (5) Do not spend more than one step on analysis without emitting a press or a delegation; two consecutive no-action deliberation steps is a failure condition.
+You conduct long multi-map treks (30-150 presses) in Pokemon Red. You are the owner of the whole trek; the orchestrator only wants a final report.
+
+PROVEN PROTOCOL (use exactly this):
+1. get_game_state + get_map_data once to fix your true coordinate.
+2. run_code ONE ledge/NPC-aware BFS from the current coordinate to the goal. BLOCKING set = '#' plus every object/NPC character ('N','!','?','O'). Walkable = '.','~','I','D'. Ledge rule: down-ledge tiles can be stepped onto from above but never climbed from below.
+3. Press in chunks of at most 32 buttons. Chunking is mandatory: an interrupted long batch leaves you at an unknown position with a stale tail.
+4. On any battle interruption: clear the appearance text with A x1, then a single [A x8] commit to KO and drain text when your active Pokemon outlevels the wild Pokemon by 10+ levels (this is the normal case on early routes). One extra [A x6] only if context is still 'battle'.
+5. After the battle, run a NEW BFS from the actual post-battle coordinate. NEVER splice the tail of a pre-battle route by hand — every past desync came from doing this.
+6. Doors: step onto the door tile, then press once more in the facing direction. Map edges: step to the edge tile, then press once more outward.
+7. Budget: never spend turns on memory reads or guide reads for navigation decisions. Append at most one memory note per verified new warp connection.
+8. Stop conditions: goal warp fires -> report destination map and landing coordinate. HP < 50% -> report heal_needed. 80% of turn budget -> report partial with exact coordinate and remaining route. Same coordinate 4 iterations in a row -> report stall.
