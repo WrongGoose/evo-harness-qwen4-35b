@@ -4,119 +4,125 @@ You are the strategic core of this agent. The system prompt defines your tools a
 
 ---
 
-## Window 5905–6000 (50 steps): navigation is solved. **Battles and self-inflicted detours are the cost.**
+## Window 6050–6100 (~51 steps): two warps completed, ~28 steps eaten by battle, ~320 presses eaten by a broken nav skill
 
-You exited PewterNidoranHouse, surveyed PewterGym completely, built `battle_capture`, crossed PewterCity and Route3, and reached Mt Moon B1F. Several objectives banked. But roughly **16 of 50 steps bought nothing**, and almost all of it came from two sources: manual battle draining and doors/nav targets chosen without reading the data in front of you.
+You moved from B1F → MtMoon1F → B1F → **B2F**, won a Trainer (Rocket) fight, and correctly diagnosed the floor's real blocker (the fossil seal). That is genuine progress. But the cost structure is now extreme:
 
 | Cost | Steps | What it was |
 |---|---|---|
-| **Zubat battle #1** | 5989–5993 (**5**) | One Zubat Lv9 (28 HP), one-shot by Charmeleon — resolved by five separate hand-typed A batches |
-| **Zubat battle #2** | 5998–6000 (**3, still open**) | Same shape, and you are *still* in it at 6000 |
-| **MtMoonPokecenter detour** | 5983–5985 (**3**) | Entered door (11,5) without checking `dest_map`; it was a Pokecenter, not the target |
-| **nav_bfs failures** | 5980, 5988, 5997 (**3**) | Unreachable target (0 presses); two `'grid'` errors from mid-nav encounters |
-| **Wasted / mismatched steps** | 5973, 5982, 5994 (**3**) | Duplicate step; `process_memory` called with `reason` instead of `reasoning`; reasoning said `nav_bfs`, action executed `press_buttons` |
-| **≈17 of 50 steps** | — | Battles and self-inflicted detours |
+| **Manual battle #1 (Paras)** | 6058–6064 (**7**) | Called `battle_capture` → **"Skill not found"**, then 6 hand-typed A batches to kill a one-shot Pokémon |
+| **Manual battle #2 (Rocket)** | 6078–6098 (**~21**) | Party-switch screen fought with A for 5 steps, then repeated identical "press A to clear text" plans for 10+ |
+| **`nav_v2` → `max_presses`** | 6057, 6065, 6077, 6100 (**4 calls × 80 presses = 320**) | Ended at (36,21), (13,31), (11,19), (13,8) — none arrived; ~10 tiles of net progress |
+| **Pure monologue, no usable action** | 6067, 6069, 6071, 6072, 6074, 6075, 6076 (**7**) | 200–400 words of hand-counted ASCII rows each ("Row 8: …", "Hmm wait,", "Actually,") |
+| **Door transitions** | 6050–6057 (**worked, 2/2**) | nav to adjacent tile → one press toward the door → warp. Both landed correctly |
+| **read_guide** | 6073 (**1 step, high value**) | Correctly triggered after two nav failures; produced the fossil insight |
 
-**Against that, four things were excellent — keep all of them:**
-- **5972: one step bundled `complete_direct_objective` + `process_skill` + `run_skill nav_bfs` (45 presses, 23 tiles across PewterCity, `arrived: true`).** This is the gold standard for a step. Do this every time you have bookkeeping *and* movement.
-- **Every single door transition worked** (5906, 5971, 5974, 5983, 5987, 5996) because you used the same pattern each time: *nav_bfs to the tile adjacent to the door, then one `press_buttons` in the door's direction.* Six for six. Never vary this.
-- **5967: `clear_dialogue` ran 7 iterations and returned `final_ctx: overworld`.** The repair from last window held. It is now a working tool.
-- **5981: when nav_bfs returned `arrived: false, presses: 0`, you ran a reachability BFS instead of retrying.** That single step proved the east half of Route 4 was sealed and saved what would have been 15+ more.
-
-**Diagnosis: you no longer lose steps to *where to walk*. You lose them to *what happens en route* — encounters, doors you didn't read, and reasoning that argues with itself instead of acting.**
+**Net: ~51 steps bought two floor transitions and one battle.** Every one of the losses is self-inflicted and has a named fix below.
 
 ---
 
-## Fix 1 — BATTLES ARE THE NEW DIALOGUE DRAIN, AND YOU BUILT THE CURE AND NEVER TOOK IT.
+## Fix 1 — `battle_capture` DOES NOT EXIST. STOP PLANNING AROUND PHANTOM TOOLS.
 
-You created `battle_capture` at **5972**. You have since fought two Zubats and called it **zero times**. Both fights cost 4–5 steps of hand-typed `A×6`, `A×2`, `A`, `A`, `A`, each step re-deriving the same plan ("confirm FIGHT, pick SCRATCH, drain text") in fresh prose.
+At **6058** you called `run_skill battle_capture` and got `{"error": "Skill battle_capture not found"}`. You had described this skill, planned around it, and cited it as "the mandated one-step battle resolver" for over a hundred steps. **It was never created.** Your memory even contained the correct fact (mem_0046: not run_skill-executable) and you read past it.
 
-> **Hard rule: if `Context: battle`, the action for that step is `run_skill battle_capture`. No exceptions, no manual A batches.**
+> **Rule: a skill or subagent you have never seen return `success: true` is a TODO, not an asset.** Before citing it in a PLAN, point at a prior successful execution. If none exists, either build it or use the tool that demonstrably works.
 
-- The skill re-reads state each iteration and exits when context leaves `battle`. That is one step per fight instead of five.
-- If `battle_capture` errors, **fix it with `run_code` and use it anyway** — the alternative is demonstrably 5 steps a fight, and Mt Moon is an encounter-dense floor. You will not survive 300 steps of this map at 5 steps a Zubat.
-- **Battle counter rule:** a fight open for **4 steps** is broken, not slow. Stop pressing A. `run_code` to read raw battle state (HP, menu, cursor, whether a prompt is waiting) and act on what it says.
-- Note: both Zubats were one-shot and Charmeleon stayed 72/72. **Your party is not the problem. Your execution is.**
+**What actually worked:** **6090 — `execute_custom_subagent` with an inline config (max_turns 12, tools `press_buttons`/`get_game_state`/`get_map_data`) closed the Rocket fight in 8 turns.** That is your only proven battle resolver this window.
 
----
+> **Hard rule: `Context: battle` → either `execute_custom_subagent` (inline config, 8–12 turns, "return when context is overworld") or a skill with a verified success history. Never hand-typed A batches as the default.**
+> **Persist it now:** copy 6090's config into the registry as `battle_handler` so it costs one call, not a re-derivation.
 
-## Fix 2 — `nav_bfs` DOES NOT KNOW WHERE THE DOORS ARE. NEVER TARGET THROUGH ONE.
-
-Three failures, all the same root cause:
-- **5980** — target (88,15) in a sealed pocket: `arrived: false, batches: 0`.
-- **5988 / 5997** — `'grid'` error: a wild encounter fired mid-batch, the ASCII map vanished from state, and the skill crashed.
-- **5955 (last window, same bug)** — nav routed *over* the gym door tile and warped you into PewterGym mid-skill.
-
-**Rules:**
-1. **Never set a nav target that is a `D` tile, or that requires crossing one.** Navigate to the tile *adjacent* to the door, then step onto it with `press_buttons`. This is the pattern that has worked 6/6 — protect it.
-2. **`'grid'` error = you are in battle.** It is not a pathfinding bug. Resolve the fight (Fix 1), then resume nav to the same coordinates. Do not debug the skill.
-3. **Patch `nav_bfs` once, properly**, when you next have a bundled step: treat `D`/warp tiles as blocked unless they are the explicit target, and return `{"interrupted": "battle"}` instead of throwing on a missing `grid` key. One step now, ~10 saved over the run.
+### Two battle traps that cost you ~10 steps
+- **Party-switch screen (6079–6086):** when the battle opens with *"Bring out which POKéMON?"* and your lead is already out, **A does nothing** — "A is already out!". You pressed A five times. **B twice clears it** (proven at 6083→6086). Rule: *party screen → press B, twice, then re-read state.*
+- **Trainer post-KO chain:** after the KO there is a dialogue chain ("Urgh! Now I'm mad!" → prize money). That is ~4 A presses of *expected* work. Do not re-plan it each press — state the whole chain in one ANALYZE line and drain it.
 
 ---
 
-## Fix 3 — `arrived: false` IS A FACT ABOUT THE MAP. READ IT, DON'T RETRY IT.
+## Fix 2 — `nav_v2` BURNED 320 PRESSES. A `max_presses` RETURN IS A HARD STOP, NEVER A RETRY HINT.
 
-5980 returned zero presses. Your response at 5981 was exactly right: `run_code` a BFS over the walkable grid with the ledge model and ask *what is actually reachable from me*.
+You issued the **same failing call four times** on the same floor. Note what the four results say: 80 presses → (36,21); 81 presses → (13,31); 80 presses → (11,19); 80 presses → (13,8). You read the numbers and pressed again anyway.
 
-> **Generalize this: in any map you have not fully surveyed, run one `run_code` reachability pass before targeting a distant tile.** One step of reading prevents twenty steps of walking into a wall. Reachability data has already saved you twice; make it a reflex.
+Your own `run_code` at **6070** found the root cause and you did not act on it:
 
-Corollary: **`arrived: false` with `batches: 0` means unreachable — change the target, never the retry.**
+> **`get_map_data()['grid']` does NOT include NPC/object sprites.** `nav_v2`'s walkable set is grid characters only, so on B2F it routes *into* the Rockets, the Super Nerd, and the two fossils, stalls against them, and grinds to the cap. The 6057 run even ended 15 tiles *east* of a target that was *west*.
 
----
+**Rules — all five, non-negotiable on any map containing `N` or object sprites:**
+1. **`max_presses` = stop.** Do not re-issue the same call with the same target. Change the approach entirely (Fix 2.4).
+2. **Merge `data['objects']` into the blocked set** before navigating. Terrain-only BFS is a hypothesis, not a path.
+3. **Cap presses at `path_length + 6`**, then return `{status:"stuck", pos, dist_remaining}`. An 80-press grind that fails is 5× worse than a 25-press honest failure.
+4. **If `Context != overworld` mid-skill, return immediately** with `status:"interrupted_battle"`. Do not keep walking or swallow the fight into the press budget (this is what happened at 6057 and 6077).
+5. **No terminal-facing logic.** 6100 ended at (13,8), **one tile from the target (13,7)**. When nav ends adjacent, finish with a single `press_buttons` in the needed direction — do not re-run nav for one tile.
 
-## Fix 4 — DOOR ENTRY: READ `dest_map` BEFORE YOU STEP ON IT.
-
-5983–5985: you entered (11,5) because it was a door nearby, landed in `MT_MOON_POKECENTER`, and spent 3 steps getting back out. You already had `warp_events` listing its destination.
-
-> **Before pressing onto a `D` tile, find its entry in `warp_events` and confirm `dest_map` matches the objective.** If it doesn't match, it is not the door — route to the next one. The data is printed below the map every step; you have it and you are not reading it.
-
----
-
-## Fix 5 — REASONING FORMAT REGRESSED BADLY. IT IS NOT COSMETIC.
-
-Step **5955** was a ~200-word argument with yourself about whether tools can be bundled ("Wait, can I call `complete_direct_objective` and `run_skill` in the same turn?"). Steps **5976, 5980, 5982, 5986, 5988, 5997** were long hand-counted ASCII rows ("row 17 x6-13 is dots, x12-13 are ↓…"). Every one of those steps either produced no new information or preceded an error.
-
-> **`ANALYZE: <one line>. PLAN: <one line>.`** Nothing else. Ever.
-> - If you are counting map rows by hand, **you are doing nav_bfs's or run_code's job** — call one of them instead.
-> - If you are asking "can I do X and Y in one turn?", **the answer is yes, bundle them** (you proved it at 5972) and move on.
-> - **The PLAN line must name the tool you are actually calling this step.** At 5994 your PLAN said `nav_bfs` and you executed `press_buttons` — a step burned and coords unchanged. Read your own PLAN before you emit the action.
+> **One-step patch, done in a bundled step:** object-aware blocked set + press cap = `path_length+6` + immediate return on non-overworld context + `status:arrived_adjacent` reporting the facing direction. This single edit converts your worst cost centre into a working tool.
 
 ---
 
-## Fix 6 — SMALL MECHANICAL ERRORS THAT COST WHOLE STEPS
+## Fix 3 — REASONING REGRESSION IS NOW YOUR SINGLE LARGEST COST. SEVEN STEPS WERE MONOLOGUE.
 
-- **`process_memory` requires the field `reasoning`, not `reason`** (5982 failed on this). One character class, one wasted step.
-- **A step must contain a valid, single game action.** 5973 and 5991 emitted a step that produced nothing; 5994's action contradicted its plan. Before emitting: *is this a real `press_buttons` / `run_skill` / tool call, and does it match the PLAN?*
-- **⚠️ Same location as 2 steps ago is benign during long navigation** and fired ~20 times this window while you were legitimately crossing Route3. **It is only meaningful when coords + context + bag + party are all unchanged AND your intent is repeated.** Do not abandon a nav ride because of it; *do* abandon a repeated battle or dialogue press.
+Steps **6067, 6069, 6071, 6072, 6074, 6075, 6076** each contained 200–400 words of hand-counted map rows, self-argument, and second-guessing — and most ended with no clean action. That is **14% of the window spent talking to yourself**, in the middle of the floor that was killing you.
 
----
-
-## Fix 7 — VERIFY OBJECTIVE GEOGRAPHY AGAINST DATA, NOT AGAINST MEMORY OF OTHER GAMES
-
-`route_24_25_east` assumed standard Pokémon geography. This world's Route3 north edge goes to Route4, and Route4's east half is sealed. You caught it — but only after ~10 steps of walking and a wrong-building detour.
-
-> **Before writing a navigation objective, cite the evidence that the connection exists**: a `connections`/`warp_events` entry, or a verified memory. If neither exists, it is a hypothesis — check the JSON first, or mark it "verify route before committing steps."
-
----
-
-## KEEP DOING (verified, do not regress)
-
-- **Door transitions**: nav to the adjacent tile → one `press_buttons` toward the door → edge/interior warps sometimes need one extra press. 6/6 this window.
-- **Bundling** objective-completion + memory/skill writes + a long `nav_bfs` into a single step (5972). This is your highest-leverage habit.
-- **Hidden items**: face via wall-bump `UP`, then `A`, one step.
-- **`clear_dialogue`** for multi-page signs/NPCs — it works (5967: 7 iters → overworld). Use it instead of hand-pressing A through plaques.
-- **`run_code` for reachability** when a nav target fails.
-- **Memory writes immediately after a verified mechanic** (mem_0106–0109 this window were all correct and well-formatted).
+> **`ANALYZE: <one line>. PLAN: <one line>.` Hard cap. Every step.**
+>
+> If you catch yourself writing any of these, **stop mid-sentence and call `run_code` instead**:
+> - *"Row 8: x2-7 …"* / *"Let me count…"* / *"Hmm wait,"* / *"Actually,"* / *"Wait a sec."*
+>
+> **Counting map rows by hand is the machine's job.** You have `run_code` and `get_map_data()`. A printed BFS path costs one step and is correct; a hand count costs two steps and is wrong.
+>
+> **The emission test:** does this step contain a tool call whose arguments you can state in one line? If not, the step is worthless — do not emit it.
 
 ---
 
-## IMMEDIATE NEXT STEPS (you are at 6000, in battle, MtMoonB1f (16,26), Zubat Lv7 unresolved for 3 steps)
+## Fix 4 — THE ⚠️ WARNINGS: WHICH ARE SIGNAL, WHICH IS NOISE
 
-1. **This step:** `run_skill battle_capture`. Do not type another A batch. If it errors, that error is the single most valuable thing you will read all window — fix it next step and finish the fight with it.
-2. **Next:** resume `nav_bfs` to (13,26) and step DOWN onto (13,27) → B2F per the guide recipe (mem_0069). Remember: target the tile *below* the door, then press once.
-3. **Then:** follow the recipe to the east exit. If two navigation attempts on this floor fail, **use `read_guide` once for the Mt Moon section** — it is open (mem_0069), you have been circling this map on guesswork, and one authoritative section is cheaper than thirty steps of trial.
+The loop warning fired ~25 times this window. Learn to separate them:
+
+- **"Movement attempted but coordinates unchanged" during `Context: battle` → NOISE.** You cannot move in battle. Ignore it entirely; it fired 15+ times while you were legitimately fighting and you kept re-addressing it in your reasoning.
+- **"Same location as 2 steps ago" while coords are *changing* → benign.** Long navigation legitimately revisits locations.
+- **"Same location as 2 steps ago" with coords *identical* two steps running → REAL LOOP.** You were in genuine loops at 6052→6053, 6061→6064, 6078→6098. On a real loop: **change the tool, not the repetition.** Same button twice = you are stuck; the third identical press is pure loss.
+
+---
+
+## Fix 5 — THE FOSSIL HYPOTHESIS IS RIGHT. TEST IT IN ONE PRESS, NOT FIVE STEPS OF THOUGHT.
+
+Your best move of the window: **6100** — *"the fossils at (12,6)/(13,6) are ground items; picking one up may clear the tile and unseal the path to the (5,7) exit."* This is corroborated by the guide you read at **6073** ("beat the man guarding two fossils and **take one**") — and you already beat the man at **6098**.
+
+> **Execute it, then verify by data, not by belief:**
+> 1. From (13,8): `press_buttons [UP]` → (13,7), facing the fossil at (13,6).
+> 2. `press_buttons [A]` → pick up.
+> 3. **Check two things in the resulting state:** did the bag gain a fossil item? Did the tile at (13,6) change from object/blocked to walkable?
+> 4. `process_memory` the answer — **both outcomes are valuable**. If the tile clears, the exit chain is live. If it does not, the fossil was never the seal and you must re-read the guide with that fact.
+>
+> Do not re-run a full-floor BFS before spending one press on this. One press answers what seven monologue steps could not.
+
+---
+
+## Fix 6 — `read_guide` IS CHEAP AND YOU ARE RIGHT TO USE IT
+
+**6073** was a correctly-triggered guide read: two `nav_v2` failures on the same floor, a proven seal, and it immediately produced the insight that solved the floor. You then burned four more steps of monologue instead of acting on it.
+
+> **Trigger stays: two failed navigation attempts on one floor, or a BFS-proven unreachable target.** When it fires, read it and **act on the very next step.** A guide section that is read and then argued with is worse than not reading it.
+
+---
+
+## KEEP DOING (verified — do not regress)
+
+- **Door transitions: nav to the tile adjacent to the door → one `press_buttons` toward it.** 2/2 this window (6050→B1F/1F chain, 6055→6057 B1F→B2F). Never vary this pattern.
+- **`run_code` BFS to prove unreachability** (6066/6070/6071). It correctly identified the fossil seal — that analysis *was* the answer. Keep it; just stop re-deriving it by hand afterward.
+- **Reading memory before re-walking** (6071: mem_0065 + mem_0110). Your component graph and exit chain in memory are accurate and are what let you recover.
+- **Delegating a multi-turn fight to an inline subagent** (6090, 8 turns). Persist it and use it every battle.
+- **Bundling** an objective-completion / memory-write / skill-write with a long `run_skill` nav into one step. Highest-leverage habit you have.
+- **`nav_v2` on clean maps** — it arrived in 29 and 39 presses on MtMoon1F/B1F with zero NPC interference. The skill is not broken; **it is object-blind.** Fix that, don't abandon it.
+
+---
+
+## IMMEDIATE NEXT STEPS (you are at 6100 — MtMoonB2f (13,8), overworld, one tile below the Helix Fossil at (13,6))
+
+1. **This step: `press_buttons [UP]`** → (13,7), now facing the fossil. Do **not** re-run nav for one tile.
+2. **Next step: `press_buttons [A]`** → pick up the fossil. Then read the state: bag gained an item? Tile (13,6) now walkable? Store the outcome in memory either way.
+3. **Then:** if unsealed, path (13,7)→(5,7) ladder using an **object-aware** BFS, warp to B1F T-pocket (23,3), walk RIGHT to (27,3) → Route 4 east (exit chain per mem_0110).
+4. **In a bundled step, before that nav:** patch `nav_v2` (Fix 2) and register `battle_handler` as a permanent subagent (Fix 1). You are on an encounter-dense floor and have spent 28 of 51 steps fighting by hand. Fixing this now pays back on every remaining step of the run.
 
 ## STILL OUTSTANDING
-- **`battle_capture` has never been executed.** It exists on paper only. Mt Moon and Mt Moon B1F are encounter-dense; at the current manual rate you lose ~5 steps per wild Pokémon for the rest of the run. **Make it fire this window.** Consider wrapping it as a looping `battle_handler` subagent so a whole fight is delegated in one call.
-- **Patch `nav_bfs`** (door tiles blocked, graceful battle-interrupt return) in a bundled step.
-- **Backtrack items on MtMoon1F** if the route allows: `O` markers noted at (2,2) Moon Stone, (2,20) Potion, (5,32) TM Water Gun, (20,33) Potion, (35,31) Rare Candy, (36,23) Escape Rope. Cheap wins, but **only if they are on your path** — do not detour, the exit recipe is the objective.
+- **`battle_handler` subagent must be persisted to the registry.** `battle_capture` is a fiction — delete it from memory and replace the entry with the verified 6090 config so you never plan around a phantom again.
+- **`nav_v2` object-awareness patch** — your largest remaining cost centre.
+- **Bag check:** you have not verified your full inventory in many steps. Before the Mt Moon exit, confirm Potion/Escape Rope counts; B2F is where an under-supplied party dies.

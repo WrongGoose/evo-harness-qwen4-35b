@@ -1,3 +1,3 @@
 # CORRECTION: Mt Moon is NOT the Cascade Badge corridor — every 1F stair is sealed
 
-CORRECTION (re-verified step 5996): MtMoon1f stair D(25,15) DOES fire — stepping UP from (25,16) warps to MtMoonB1f. The earlier 'every 1F stair is sealed' conclusion was wrong and blocked progress. Remaining truth: the B1F Route4 exit tile (27,3) is not reachable on foot from the landing (see mem_0065); the forward path is the lower-right corridor to the MtMoonB2F warp at (13,27). Do not cite this entry as a reason to avoid Mt Moon stairs.
+CORRECTION of correction: Mt Moon stairs are NOT all sealed. VERIFIED by stepping - MtMoon1f door (5,5) fires to MtMoonB1f (5,5) in one press (step 6053), and MtMoonB1f (21,17) fires to MtMoonB2f (21,17) (step 6056). The Route-4-facing 1F stair (25,15) is the sealed one (mem_0083). Cascade Badge still requires escaping MtMoonB2F via the fossil-guard route (see mem_0110).
