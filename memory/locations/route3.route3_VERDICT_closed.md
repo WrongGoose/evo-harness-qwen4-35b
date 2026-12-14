@@ -1,0 +1,3 @@
+# Route3 VERDICT: transit-only, east sealed, no buildings/items
+
+VERIFIED step 3774-3775 from (60,0): component 419 tiles. Open edges: WEST (0,8-11)→PewterCity (verified edge), NORTH (57-63,0)→Route4 (verified). EAST edge: (68,10)/(68,12) and east pocket (66,10) all machine-UNREACHABLE — east region sealed. No door tiles ('D') anywhere on the 70x18 map → NO buildings/Pokécenter on Route3 (guide's Pokécenter-at-foot-of-MtMoon claim FALSE for this map). No item tiles ('O'). Trainers already swept in earlier run (mem_0051, step ~2150). Sign (59,9), super nerd (57,11). VERDICT: Route3 is transit-only; nothing obtainable, nothing to enter. Do not re-sweep.

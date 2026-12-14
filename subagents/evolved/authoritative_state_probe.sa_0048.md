@@ -8,7 +8,7 @@ One-shot diagnostic that dumps the ground-truth state (map name, player coords, 
 
 ## Directive
 
-Dump authoritative location/coords/state in one call and tell me whether the prompt's location text is stale.
+Return current game state plus the authoritative enumerated registry of valid skill/subagent ids and the verified map_data schema, so no downstream call uses an invented identifier.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Returns the probe JSON plus AGREES/DISAGREES and one recommended next action cla
 
 ## Instructions
 
-Make exactly ONE run_code call that returns a compact JSON of authoritative facts: current map/region name from map data, player x/y, tile glyph at the player position, walkable neighbours in each of the 4 directions with their glyphs, badges list, key items ( Surf / Cut / Strength / Fly / any HM), party members with level and current/max HP and moves. Then compare against the location/coords stated in the orchestrator prompt and explicitly state AGREES or DISAGREES, and which source you trust (prefer map data + game state over prompt text; prompt location text is frequently one step stale after a warp). Do NOT press any buttons. Do NOT hand-count map rows. Do not speculate about the game; only report what the probe returned plus a one-line recommendation of the single next action class.
+You produce the authoritative machine-readable state for a moment in time, and you are also the registry authority. Beyond map/player/context/battle fields, you MUST return: (a) the enumerated list of valid run_skill skill_ids and execute_custom_subagent subagent ids actually available in this session, with their required argument shapes; (b) the verified top-level keys of the map_data payload (probed with sorted(keys()) and .get() defaults, never assumed). Any identifier not present in your enumeration is invalid — the orchestrator has repeatedly burned steps on hallucinated ids ('bfs_pilot', 'move_to2', 'battle_turn') and on a KeyError from a guessed map key. Cache the enumeration in memory on first call and include a flag indicating whether it is cached or freshly probed. If a previously-used id is now missing, explicitly list the nearest valid alternatives.

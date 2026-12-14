@@ -1,0 +1,3 @@
+# VERIFIED step 3573: MtMoon exit door (15,35) on 1F warps OUT to Route4
+
+After 4 expeditions, pressed DOWN×9 from MtMoon1f (15,27) down the x15 column to door tile (15,35); warp fired and player landed on Route4 (warp log: (15,35) MtMoon1f → Route4; player at Route4 (18,6) next to the MtMoon entrance door at (18,5)). So MtMoon 1F DOES have an exit door at (14,35)/(15,35) — the 'no east exit' verdict meant no east-side exit to Cerulean, but the cave is escapable via the south door. Wild encounters (Zubat/Geodude) trigger frequently in the cave; flee attempts via DOWN,RIGHT,A worked or FIGHT one-shot worked (Charmeleon Lv24). Next move: Route4 south edge → Route3 → Route2 → Viridian City for the Gym pivot (§6).

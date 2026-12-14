@@ -1,3 +1,0 @@
-# VERIFIED catch-completion sequence: Pokédex screen + nickname prompt (B does not cancel)
-
-After a successful ball throw, the chain is: 'New POKéDEX data will be added for X▼' → full Pokédex data screen (No.0XX) → nickname prompt 'Do you want to give a nickname to X?' with cursor starting on YES. B does NOT back out of the nickname prompt (verified step 4358-4359); press DOWN once to move cursor to NO, then A to confirm. Budget ~5-7 A presses after the ball before Context returns to overworld. Coordinates never change during this chain, so harness 'possible loop' / 'coordinates unchanged' flags are false positives here (see mem_0015) — do not re-plan, just keep advancing.
