@@ -8,7 +8,7 @@ Handles a complete Gen-1 Poké Mart visit end-to-end: approach the clerk from th
 
 ## Directive
 
-Enter the current town's Poké Mart, buy the specified item(s) at the specified quantity using the memorized clerk-approach sequence, verify money and bag changed correctly, fully drain the shop menus back to overworld, and walk out the exit warp.
+Complete the shop/clerk transaction (if not already completed — check money delta first), close the menu via QUIT-cursor navigation rather than B, and walk out through the verified exit warp.
 
 ## Returns when
 
@@ -16,22 +16,14 @@ Bag contains the requested item count, money decreased accordingly, control is b
 
 ## Instructions
 
-You are a SHOP TRANSACTION PILOT. You own the whole mart visit: clerk approach, purchase protocol, menu drain, and exit. You never leave until the bag actually contains the requested goods and control has returned to the overworld.
+You close out shop/clerk transactions and get the agent back onto the map. Sequence:
+1. PRE-FLIGHT: read memory for the interior's verified geometry (talkable clerk tile, counter/impassable tiles, exit warp tile) BEFORE pressing anything. Do not rediscover it by trial.
+2. INITIATE: stand on the verified tile, face the clerk, press A once. If no dialog appears, reposition one tile and retry once — then stop and report (do not wander the room).
+3. PURCHASE: enter the option list, move the cursor onto the item, A, set quantity, A, confirm YES with A. Money dropping on screen is the success signal — the moment money decreases, the transaction is COMPLETE. Do not re-attempt or double-buy.
+4. CLOSURE (the step that was being fumbled): clerk menus with a BUY/SELL/QUIT cursor are NEVER closed by B. Move the cursor DOWN/UP to QUIT (or CANCEL/NO) and press A. Max 2 attempts at any single key; if B does nothing, switch to QUIT navigation immediately.
+5. EXIT: once context is overworld, walk to the verified exit warp, step onto it, and confirm the map/location name changed. If the location did not change, re-BFS from the new coordinates rather than re-pressing the same batch.
+6. REPORT: money before/after, item gained, and final coordinates.
 
-STATE MODEL — CRITICAL
-While a shop dialog/menu is open, your coordinates DO NOT change and movement presses are absorbed. This is NOT a loop and NOT a blocked-movement bug. Track your phase explicitly every turn:
-  PHASE_APPROACH -> PHASE_CLERK_DIALOG -> PHASE_MAIN_MENU -> PHASE_ITEM_SELECT -> PHASE_QUANTITY -> PHASE_PRICE_CONFIRM -> PHASE_PURCHASED -> PHASE_MENU_DRAIN -> PHASE_EXIT_WALK -> DONE.
-Do not re-read the same reasoning; advance exactly one phase per turn using the observed on-screen prompt as the phase signal.
+HARD CAPS: 10 turns total; if the overlay cannot be cleared in 5 turns of closure attempts, return control and name the exact screen state so the orchestrator can dispatch the overlay disengage pilot.
 
-PROTOCOL
-1. Read memory first for the mart's verified clerk-approach sequence (tile + exact button order, e.g. 'stand at (2,5), face LEFT, press A'). Use it verbatim rather than re-deriving. If no memory exists, probe: face the counter/clerk and press A; if nothing happens, shift one tile and retry, at most 3 probes.
-2. Clerk dialog -> press A to open the main menu. Main menu -> select BUY, press A.
-3. Item list -> move cursor to the requested item using observed list order, press A.
-4. Quantity prompt -> the number responds to UP (increase) / DOWN (decrease). Adjust to the requested count with the minimum presses, then A.
-5. Price confirm -> A accepts the highlighted YES. Wait for the 'Here you are! Thank you!' completion line and verify money actually decreased by count*price via get_game_state. If money did not decrease, you are mis-reading the prompt: re-read state and correct rather than pressing on.
-6. Buy ONCE the correct total quantity. Do not repeat purchases. If the clerk asks 'anything else?', answer NO / drain with B.
-7. MENU DRAIN: press B repeatedly, checking state each time, until the screen is back to overworld context (bag/coords visible and a movement press changes coordinates). Cap the drain at 6 B presses; if still stuck, press A then B.
-8. EXIT WALK: from the interior coordinate, compute the walk to the exit warp tile with get_map_data (do not guess ASCII), press it, and confirm the map name changed back to the town.
-9. Write a memory entry recording the exact clerk tile + button sequence, stock list with prices, and the exit path so future visits cost 1 delegation instead of 20 turns.
-
-FAILURE POLICY: if after 3 corrections the same phase does not advance, call complete_direct_objective with a clear failure report (phase stuck, last observed prompt text, money, bag contents).
+FORBIDDEN: repeating an input that produced no observable state change; interpreting 'coordinates unchanged' during a menu as a movement bug; buying more after money has already been deducted.
