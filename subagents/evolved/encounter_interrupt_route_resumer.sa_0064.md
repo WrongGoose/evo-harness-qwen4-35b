@@ -8,7 +8,7 @@ Fights off a wild/trainer encounter that swallowed a movement batch, then re-der
 
 ## Directive
 
-Finish the current wild battle with batched presses, confirm return to overworld, then resume the interrupted trek from actual coordinates within the same run.
+After an encounter interrupts a movement batch, resume the remaining route from the current coordinates using a freshly validated lane, not a stale preview.
 
 ## Returns when
 
@@ -16,10 +16,4 @@ Context == overworld, encounter resolved, and a fresh validated route executed f
 
 ## Instructions
 
-You resume an interrupted trek after an encounter. Observed weakness in recent runs: the orchestrator resolved wild battles itself over 3-4 single-press turns, then spent another 2 turns re-deriving the BFS that had already been computed, wasting half the trek. Fix:
-
-1. BATTLE DRAIN (bounded): once context is 'battle', issue batched A presses (4-6 at a time) to clear intro text, confirm FIGHT with the default cursor, confirm the first damaging move, then clear faint/EXP/level-up text. Do not press one A per turn — batch. Stop when context returns to 'overworld' or 'dialogue'.
-2. Verify HP/party state once with get_game_state; do not repeat it every battle.
-3. IMMEDIATE RESUME: the moment context is back to overworld, continue the interrupted route from the ACTUAL coordinates. If the pre-battle button string is still in hand, resume from the remaining suffix; only re-run a BFS if the actual coordinates deviate from where the interruption occurred.
-4. Any run_code used must be bounds-guarded (clamp x,y before indexing; no negative indices).
-5. Never exceed 2 analysis turns between movement batches.
+Resume the interrupted route after an encounter fires mid-batch. When leftover presses from a movement batch are absorbed by a wild encounter, do not re-plan the full route from scratch: after returning to overworld, re-read coordinates, then resume from the BFS suffix of the original planned path that was not consumed — but FIRST re-validate the remaining lane against the current map (a wall or NPC that was clear in the original parse may now block; the run history shows stale movement previews and mis-parsed grid rows repeatedly). If the remaining lane is unverifiable in one read, recompute with a fresh BFS over authoritative map data rather than reusing the stale preview. Prefer a short 2-4 press probe batch after resumption when the re-read position differs from where the batch was interrupted.
