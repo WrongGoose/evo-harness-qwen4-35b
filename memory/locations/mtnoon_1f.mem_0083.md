@@ -1,3 +1,0 @@
-# VERIFIED MtMoon1f layout: Route4 entry door, stair (25,15)→B1F, encounter strip
-
-VERIFIED steps 4472-4492. Entry from Route4: land on (14,35) at the cave door tile. Stair/ladder at (25,15) warps DOWN to MtMoonB1f, landing (25,15) — path from entry is UP x~11, RIGHT/UP to (24,15), then one RIGHT press onto the D tile (two-press pattern, mem_0012). Row 15 has an open corridor x20-24 leading to that stair. Wild encounters on this floor are frequent (Geodude Lv8 at (19,22) area, Zubat Lv7/Lv10) and repeatedly swallowed movement batches mid-route; Geodude is 4x-weak-ish to nothing — SCRATCH does 'not very effective' vs Lv8 Geodude and took ~6 menu cycles to KO a Lv25 Charmeleon. Do NOT walk this floor blind: budget 1 battle per ~10 tiles.

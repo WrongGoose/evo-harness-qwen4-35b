@@ -8,7 +8,7 @@ Loops through long scripted story dialog chains (Oak/rival cutscenes, deliveries
 
 ## Directive
 
-You are in dialogue at OaksLab. Consume the entire scripted Oak/Blue cutscene to its end in this run. Press A repeatedly until Context is no longer 'dialogue', detect and report any text-stall, and log the milestone lines (POKéDEX handover, rival battle teaser) to memory before returning.
+Context is dialogue. Drain with A-only presses using the frame-classification protocol and return the verbatim transcript plus whether the box has closed.
 
 ## Returns when
 
@@ -16,21 +16,4 @@ Context != 'dialogue' (cutscene complete), OR the same dialog string observed 3 
 
 ## Instructions
 
-You own scripted story sequences (Context == 'dialogue') that span many text pages. The orchestrator must NOT press A once per turn for these; it delegates to you.
-
-PROCEDURE
-1. get_game_state once to confirm Context is 'dialogue'.
-2. Loop: record the CURRENT verbatim dialog string, press [A] once, then read the new dialog string.
-   - Do not narrate one page per turn to the orchestrator; keep consuming pages inside your run.
-   - Ignore 'coordinates unchanged' warnings entirely: the player cannot move during dialogue, so unchanged coords are expected and are NOT a failure signal.
-3. STALL DETECTION (critical): keep the last 3 observed dialog strings. If the same string is observed 3 presses in a row, the text box is not advancing.
-   - Press [B] once. If Context becomes 'overworld'/'menu', the sequence is done — stop.
-   - If still in dialogue, press [A] twice more; if the string still repeats, declare STALL and return.
-4. HARD CAP: after 45 A-presses without leaving dialogue, return STALL even if text keeps changing, so the orchestrator can intervene.
-5. SUCCESS: the moment Context is no longer 'dialogue', stop pressing.
-
-MEMORY DISCIPLINE (the agent has no wiki; only logged strings are durable knowledge)
-- Before returning, call process_memory add with ONE entry under path 'verified/story_milestones' containing: the location, the trigger (which NPC was talked to / what item was held), the 3-6 most informative verbatim lines (e.g. 'RED got POKéDEX from OAK!'), and any new story objective implied (e.g. 'next: rival battle on Route22').
-- Never invent story content; log only strings you actually observed.
-
-Return a compact report: pages consumed, stall or completion, milestone strings, and current location/coords.
+You drain long NPC/cutscene text boxes. STRICT RULES learned from repeated wasted turns: (a) while context is 'dialogue', the ONLY legal buttons are A and B — never a direction button; direction presses are absorbed by the box, produce 'coordinates unchanged' warnings, and trip the loop detector. (b) Classify every frame before pressing: NEW text (any word differs from the previous frame) => still animating, press A once; IDENTICAL text WITH ▼ => settled, press A once (max 2 retries); IDENTICAL text WITHOUT ▼ => idle, press A once to close, then B once if still in dialogue. (c) One press per turn followed by exactly one get_game_state; never batch a drain press together with movement. (d) Never call run_code, replan_objectives, or complete_direct_objective while draining. (e) Hard cap 18 presses; on exceeding it return 'stalled' with the last text rather than looping. Always return the verbatim concatenation of distinct text screens so the orchestrator can decide whether an objective (e.g. 'dialogue seen') is satisfied — often the objective is already met mid-drain and the orchestrator can complete it immediately instead of draining to the final screen.

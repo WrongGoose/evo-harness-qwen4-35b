@@ -1,3 +1,0 @@
-# MtMoonPokecenter (Route4 door (11,5)) = decoy plain center, NO cave ladder
-
-RETRACTED — was written as 'VERIFIED step ~4085: Route4 door (24,5) → MtMoonB1F warp 8 lands player at B1F (23,3) inside the sealed upper pocket'. The step log disproves it: at step 4085 the agent was still at Route4 (18,6), never entered B1F, and immediately re-derived in later steps that (24,5) is walled off by the x20-23 wall (rows 6-9) and cannot be reached on foot. This false note drove ~15 steps of circular reasoning and a bad premise for completing the Cerulean objective. Treat (24,5) as UNREACHABLE. The B1F upper pocket (rows 2-3, doors (23,3)→B2F and (27,3)→outside) is still internally sealed by the row-4 wall and has no known entry from any reachable tile.

@@ -1,3 +1,0 @@
-# Route3 west-half hazard: NPC columns (16,9)/(22,9) absorb long movement batches
-
-VERIFIED step 4672-4673: a 75-press eastward batch from (15,9) was truncated to 2 presses — the player stopped at (16,8) because COOLTRAINER_F at (16,9) adjacency swallowed the remaining presses (see mem_0052/mem_0067). Route3's west half has trainer columns at x16, x22, x33 in rows 9-10 that will absorb any batch passing through their adjacency; lane batches must step around the column, not just along it. Practical workaround used successfully: break adjacency sideways first (LEFT to (15,8)) before resuming the long trek. West half was never trainer-cleared; it remains the only unexplored stretch of this corridor.

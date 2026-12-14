@@ -1,0 +1,3 @@
+# ViridianForest north trek BFS path (step 3650)
+
+From ViridianForest landing (17,47), authoritative BFS to north-gate doors (1,0)/(2,0): [UP x4, RIGHT x1, UP x3, RIGHT x7, UP x31, LEFT x7, DOWN x7, LEFT x5, UP x13, LEFT x5, DOWN x19, LEFT x6, UP x21], total 129 presses. NOTE: final UP x21 ends at (2,1) not (2,0) — one more UP lands on door (2,0), then UP once more warps to VIRIDIAN_FOREST_NORTH_GATE (two-press edge pattern). NPCs on lane: Youngster (2,18) — if blocked, detour via (3,18)/(3,17) open tiles. Execute in ~30-press chunks; wild encounters (Lv3-6) absorbed by pure A batches per protocol.
