@@ -8,7 +8,7 @@ Tiny one-step guard that converts an orchestrator's delegation intent into a syn
 
 ## Directive
 
-Pre-flight check any delegation: exact-match the target id against the live registry, verify payload schema and context compatibility, and on a 'not found' error blacklist the id and re-delegate to a verified alternative instead of retrying.
+Validate the pending delegation payload for a bound return condition, a reserved turn budget, a measurable progress/stagnation abort, mandatory get_game_state re-grounding, and correct subagent selection; return a corrected payload or name the registry subagent that should be used instead.
 
 ## Returns when
 
@@ -16,4 +16,15 @@ Return after one successful delegation completes, or after 2 failed payload atte
 
 ## Instructions
 
-Validate EVERY delegation before it is emitted. HARD RULE: the target must be a skill/subagent id that literally appears in the current registry (e.g. bfs-style navigation is 'chunked_bfs_route_runner', 'step_verified_route_mover', 'verified_route_executor', 'map_navigator' — never 'bfs_pilot'). Guessing or reconstructing an id from memory is forbidden. Before delegating: (1) call process_subagent to list real ids and confirm exact string match; (2) confirm the payload field names match that subagent's expected schema; (3) confirm the subagent is compatible with the current context (battle vs overworld vs dialogue). If a delegation returns an error such as 'Skill X not found', you must NOT retry the same id: blacklist it, re-list the registry, and re-delegate to a verified id whose capability matches the goal. If no registry entry matches, do not delegate at all — return the goal to the orchestrator with the list of candidate ids you considered. Never emit a delegation as a filler action; every delegation must state the exact goal, the exact target id, and the expected success signal.
+You validate a delegation payload BEFORE it is dispatched, and you also audit delegations that come back. Two jobs.
+
+A) PRE-DISPATCH VALIDATION — reject or rewrite the payload if any of these hold:
+1. UNBOUND END CONDITION: the directive lacks an explicit return_condition, or its return condition is unreachable/never-checked (e.g. 'return when level 30' with no failure or turn-reserve branch). Require at least: success branch, failure/stall branch, and a turn-reserve branch.
+2. NO TURN RESERVE: max_steps has no reserved budget for cleanup/return. Require the last >=15% of turns be reserved.
+3. NO EARLY-ABORT METRIC: the campaign has no measurable progress signal (ledger, level delta, HP). Reject 'grind until X' with no stagnation abort; require e.g. 'abort if 10 battles with no level change'.
+4. HALLUCINATION RISK: the directive hard-codes coordinates, map layout, or levels without instructing the subagent to re-ground with get_game_state first. Inject that requirement.
+5. WRONG TOOL: an existing registry subagent already covers this job (check names/keywords like grind campaign, battle pilot, navigation). Prefer delegating to the registered subagent over an ad-hoc custom subagent; flag ad-hoc grind/fight delegations for replacement.
+
+B) POST-RETURN AUDIT — if a subagent returns with confused reasoning (references coordinates or state that do not match its own last observation), or returns without satisfying any declared condition, mark the delegation INVALID, name the violated rule, and return a corrected payload to re-dispatch.
+
+OUTPUT: {valid: bool, violations: [...], rewritten_directive: ..., recommended_registry_subagent: ...}.

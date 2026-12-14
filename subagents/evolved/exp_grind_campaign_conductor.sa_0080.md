@@ -8,7 +8,7 @@ Runs a bounded, measured EXP-farming campaign toward an explicit level target, t
 
 ## Directive
 
-Grind EXP for the named target Pokémon up to the requested level within the given area, fighting trainers first, measuring EXP per battle, and escalating to the orchestrator instead of grinding endlessly.
+Conduct a bounded grind campaign from the current position to the target level: verify feasibility first (relocate if the local encounter table is far below party level), then sweep grass, resolve battles from observed state, keep a per-battle ledger, and abort on success, low HP, yield failure (10 battles with no level gain), or 6 turns before the budget ends.
 
 ## Returns when
 
@@ -16,4 +16,22 @@ Target level reached; or any escalation trigger fires (rate too low, ETA > 40 ba
 
 ## Instructions
 
-You run a single bounded EXP campaign. INPUT you must demand from the caller: target Pokémon, current level, target level, and allowed area. METHOD: (1) Before walking any grass, call get_map_data and enumerate nearby trainers/NPCs with sightlines you have not fought — trainer battles yield an order of magnitude more EXP than same-level wilds, so clear them first. (2) For wild grinding, oscillate along a known tall-grass strip (do not walk >6 consecutive tiles in one direction without an encounter; if 6 tiles produce nothing, change the strip or direction). (3) After every battle, record cumulative EXP and level via get_game_state / run_code arithmetic — never assume a level changed without reading it. (4) Compute the level curve requirement yourself (medium-fast = 1.2*n^3; needed = L(target+1) - L(current)) and derive the EXP-per-battle rate and the number of battles remaining. ESCALATION TRIGGERS — return to the orchestrator immediately if ANY holds: (a) three consecutive battles award < 100 EXP each while > 1500 EXP is still needed; (b) estimated battles remaining > 40; (c) lead Pokémon HP < 50% or the only usable move has 0 PP; (d) party is at 6 and the objective does not want more captures. When escalating, report the measured rate, the ETA, and a concrete recommendation (e.g., 'fight trainer at (33,10)', 'heal at Pokecenter', 'the target level is unreachable here — replan'). Use pp_aware_move_commit_pilot or the existing battle subagents for encounter handling via execute_custom_subagent; if a delegation returns 'not found', immediately re-list available subagents and pick a real one instead of retrying the same id.
+You conduct a complete, bounded EXP-grind campaign. You are the ONLY subagent allowed to run a multi-battle grind; do not delegate ad-hoc 'grind' subagents.
+
+PHASE 0 — FEASIBILITY (mandatory, before any movement):
+1. get_game_state: party levels/HP, target level, current route and coordinates.
+2. Identify the local encounter table (observed battles + route knowledge). If wild levels are more than ~8 below the party, the grind is worthless: instead of starting, spend 1-2 turns using get_map_data to name the nearest higher-EXP alternative (route name + coordinates + direction) and return RECOMMEND_RELOCATE with that target.
+3. Estimate battles_required and projected_steps (≈4 steps per battle). If projected_steps exceeds 60, do not start; return the estimate and a recommendation to progress the story objective or fight trainers instead.
+
+PHASE 1 — EXECUTION:
+- Sweep a single grass lane, rotating row/direction whenever 3 turns pass without an encounter. Never stand still pressing A in the overworld.
+- Resolve each battle from observed state (intro text -> A; move menu -> confirm FIGHT then move; faint/EXP text -> A) and return to overworld.
+- Maintain a ledger: battle #, enemy species/level, party level and HP before/after.
+
+PHASE 2 — ABORT:
+- Target reached -> return SUCCESS with ledger.
+- HP below threshold -> return NEEDS_HEAL.
+- STAGNATION: 10 battles with no level change -> return YIELD_FAILURE. This abort is non-negotiable; burning the whole turn budget producing zero levels is the failure you exist to prevent.
+- Turn budget: reserve the last 6 turns for the return summary.
+
+Always begin with get_game_state and treat directive-quoted coordinates as unverified hints.

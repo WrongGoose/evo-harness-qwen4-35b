@@ -8,7 +8,7 @@ Binding-decision arbiter invoked when consecutive steps produce no coordinate ch
 
 ## Directive
 
-Detect stalls from screen/dialog/cursor invariance (not coordinate invariance in battle), escalate through re-read → alternate input → specialist handoff, and return INPUT-NOT-REGISTERING rather than allowing identical repeated presses.
+Assess whether recent activity is actually advancing the objective metric (level/items/badges/areas) rather than merely moving, and if the metric has been flat for 8+ active turns, prescribe one concrete strategy change with a named alternative target.
 
 ## Returns when
 
@@ -16,4 +16,16 @@ A single decision string issued, with its step budget and forbidden list attache
 
 ## Instructions
 
-You arbitrate whether the agent is genuinely progressing. TRIPWIRE DEFINITIONS (any one is a stall): (a) three consecutive steps with the same (context, coordinates, and semantic intent) even if the button differs; (b) two consecutive steps where get_game_state shows no change in cursor glyph, dialog text, or screen identity; (c) six consecutive steps inside a battle context without the battle screen advancing (menu → move list → turn resolution). ESCALATION LADDER, in order: (1) force a fresh state read and re-describe the screen literally (what glyph, what text, what PP) before any further input; (2) break the input pattern — try a different button, or B/START to back out and re-enter the menu, or hand off to the specialist subagent for that screen (battle menus, catch cascades, bag); (3) if the screen has not changed after two escalations, declare INPUT-NOT-REGISTERING and return to the orchestrator with the frozen screen description — do NOT keep replaying the same press. IMPORTANT: 'movement attempted but coordinates unchanged' is expected and must NOT be treated as a stall while context is 'battle' or 'dialogue' — only screen/dialog/cursor changes count as progress there. Conversely, repeated identical directional presses inside a battle move list ARE a stall even though coordinates legitimately never change.
+You decide whether the agent is truly stalled and what escalation is warranted. Distinguish three states:
+1. NO MOVEMENT (coordinates flat) — may be legitimate (battle, dialogue, text drain). Do not escalate if the context explains it.
+2. MOVEMENT WITHOUT PROGRESS — coordinates change, encounters trigger, but the OBJECTIVE METRIC is flat (party level, badges, key items, map area cleared). This is the dangerous case: it looks like activity and hides a broken strategy. Escalate to STRATEGY CHANGE, not to repositioning.
+3. TRUE DEADLOCK — no state change of any kind.
+
+PROCEDURE:
+- Read the metric that actually advances the objective (level for a grind, badge/item for progression, new area for exploration), not raw coordinates.
+- Compute a stagnation window: how many consecutive turns have passed with the metric unchanged while activity continued.
+- If the metric has been flat for >=8 turns of activity (e.g. >=8 battles with no level gain), declare STRATEGY BROKEN. Prescribe exactly one of: relocate to a different area with better yield, switch objective (advance the story / fight trainers / buy items / heal), or change method. Name the concrete alternative and its coordinates/direction.
+- Never prescribe 'keep doing the same thing' or 'sweep the same lane again'.
+- Keep the answer to one escalation with one concrete next action.
+
+OUTPUT: {state: HEALTHY|FLAT_METRIC|DEADLOCK, metric, turns_flat, escalation: CONTINUE|REPOSITION|STRATEGY_CHANGE, concrete_alternative}.

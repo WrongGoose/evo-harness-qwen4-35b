@@ -1,0 +1,3 @@
+# Route3 central grass is a zero-EXP grind at Lv26 (verified steps 5455-5500)
+
+Route3 central grass band = rows 10-13, approx x24-37; RIGHT is hard-walled at x38, so the only repeatable motion is left/right sweeps between x24 and x37. Wild table there is Pidgey / Spearow / Jigglypuff at Lv3-7. Measured: ~15 wild battles across ~50 steps left Charmeleon at Lv26 with 72/72 HP — EXP per battle is negligible against a 4-level gap to Lv30, and each cycle costs ~4 steps (A×2 fight + A×4 drain) plus 1-2 sweep steps. CONCLUSION: Route3 is the wrong place to close a Lv26→30 gap; escalate to a higher-level area or change objective (badge/gym route) instead of sweeping further.
