@@ -1,3 +1,0 @@
-# DEAD END: MtMoon B1F/B2F complex is sealed — exit route via (25,15)
-
-PROOF (steps 3090/3096 BFS): B1F lower pocket from (13,27) = 84 tiles, connects only to door (25,15)→MT_MOON_1F. B1F upper region (Route4 exit (27,3), door (23,3)) = separate 16-tile component, unreachable on foot. B2F entry pocket (15,27): all other B2F warps ((5,7),(21,17),(25,9)) unreachable → B2F has NO link to B1F upper region. CONCLUSION: Cascade Badge / Route4 exit unobtainable through this Mt Moon build. EXIT ROUTE from lower pocket (13,27): RIGHT×12 → (25,27), UP×12 → door (25,15), +1 extra press (two-press warp, mem_0012) → lands on MtMoon1f. DO NOT re-enter B1F/B2F. After landing on 1F, look for 1F's own exits (entrance warp or other doors) per mem_0065; never bounce 1F↔B1F↔B2F again.

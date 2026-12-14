@@ -1,0 +1,3 @@
+# MtMoonPokecenter (Route4 door (11,5)) = decoy plain center, NO cave ladder
+
+MtMoonPokecenter (Route4 door (11,5)) = plain rest-stop decoy, NO cave ladder and no progression value. VERIFIED geometry (steps 5773-5789): enter from Route4 by standing on (11,6) and pressing UP twice; interior exit warp tiles are (3,7) and (4,7), which return to Route4 near (11-12,6). NPC row along the top wall; PC object at (13,3) only triggers when standing on (13,4) facing UP then pressing A (side-facing A from (12,3) is absorbed for 3+ presses) and it opens Bag/Item Storage (WITHDRAW/DEPOSIT/TOSS/LOG OFF), NOT the Box. Useful only as a free heal/rest point while working the Route3-Route4 loop.

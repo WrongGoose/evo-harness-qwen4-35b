@@ -1,3 +1,0 @@
-# VERIFIED: Route3 west edge warps to PewterCity (39,17)
-
-VERIFIED (steps 5511-5512): Stepping LEFT off the Route3 west-edge tile (0,9) warps to PewterCity at (39,17) — player then at (38,17) after one LEFT. So Route3 continuations are: NORTH = Route4 (63,0), WEST = PewterCity. Route3 has NO untested map edges remaining; it is fully mapped. Route3 ↔ PewterCity is a direct two-way link. Note: PewterCity is already visited, so this was a knowledge probe, not new territory. Route3 west-edge tiles at rows 8-10 x0 are open; approach via row 9 corridor (1,9)→(0,9)→LEFT×2 (two-press edge pattern mem_0012 confirmed again).

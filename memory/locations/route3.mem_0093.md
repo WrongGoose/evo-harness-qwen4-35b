@@ -1,0 +1,3 @@
+# Route3 layout + VERIFIED warp pair: PewterCity east ↔ Route3, Route3 north ↔ Route4
+
+VERIFIED (steps 5164-5187): walking off PewterCity's east edge on row ~17 lands here at (1,9). The north opening at (59,1) — stepping UP twice exits to Route4 and lands at (9,17); returning via Route4's south edge (9,17) re-enters Route3 at (59,0), so this is a clean round trip. Lanes: rows 4-5 carry the eastbound trek to (59,1) (Cooltrainer blocks (23,4), NPCs at (14,4),(19,5)); row 9 is a clear westbound lane from (14,9) to (0,9) (NPCs at (16,9),(33,10)). Cooltrainer_F at (33,10) states 'ROUTE 4 is at the foot of MT.MOON.' No hidden '?' item tiles exist anywhere on this map.

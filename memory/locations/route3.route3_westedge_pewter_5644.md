@@ -1,3 +1,0 @@
-# VERIFIED: Route3 WEST edge warps to PewterCity (39,17) — known connection, closed
-
-VERIFIED (steps 5636-5644): walked off Route3 west edge at x0 row 9 (two-press pattern mem_0012 confirmed again — 10th LEFT press from (1,9) fired the warp). Landed at PewterCity (39,17), east side of row 17. This is a KNOWN map connection, not a new region: Route3 west ↔ PewterCity east corridor. Objective story_route3_west_edge closed per its branch (b): landed map already known. USEFUL FACT: this is a direct 2-tile-corridor between Route3 (x0 rows 8-11) and PewterCity east side — a fast Route3↔Pewter shortcut, and confirms Pewter's east edge walk-off (per its exits note) leads back to Route3. No new content found; no NPCs or items on the Route3 west lane.

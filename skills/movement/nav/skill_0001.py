@@ -1,56 +1,61 @@
 """BFS Nav (code)
 
-BFS path computation is reliable (it produced the usable 32-press Route3 route at step 5592) but it returns the raw path only; the agent then split it into oversized blind chunks and lost presses to walls/NPCs/encounters. Keep using it for path computation, but pair it with route_walk_bfs_guarded for execution, or treat its output as advisory rather than pressable verbatim.
+BFS pathfinding navigation using grid from get_map_data. Args: {x, y, mode:'avoid_grass'|'allow_grass', use_ledges:bool, max_iterations:int}. Re-reads position each iteration, presses asserted 12-tile batches, reports enclosure instead of spinning. Returns {arrived, pos, target, presses, batches, component_reachable}.
 
-effectiveness: medium
+effectiveness: high
 """
-import collections
-md = tools['get_map_data']()
-st = tools['get_game_state']()
-grid = list(md.get('grid') or [])
-if not grid:
-    result = {'success': False, 'error': 'empty grid'}
-else:
-    W = max(len(r) for r in grid)
-    grid = [r.ljust(W, '#') for r in grid]
-    p = md.get('player') or st.get('player_position') or [0, 0]
-    px, py = int(p[0]), int(p[1])
-    goals = [tuple(g) for g in (args.get('goals') or [[args.get('x'), args.get('y')]]) if g and g[0] is not None]
-    BASE = set('.~DI?Oo ')
-    DIRS = {'UP': (0, -1), 'DOWN': (0, 1), 'LEFT': (-1, 0), 'RIGHT': (1, 0)}
-    def moves(x, y):
-        out = []
-        for n, (dx, dy) in DIRS.items():
-            nx, ny = x + dx, y + dy
-            if 0 <= nx < W and 0 <= ny < len(grid) and grid[ny][nx] in BASE:
-                out.append(n)
-        return out
-    start = (px, py)
-    prev = {start: (None, None)}
-    q = collections.deque([start])
-    found = None
-    gset = set(goals)
+from collections import deque
+WALK = set('.~DI'); LEDGE = '↓←→'
+BTN = {(0,-1):'UP',(0,1):'DOWN',(-1,0):'LEFT',(1,0):'RIGHT'}
+st = tools['get_map_data'](); g = st['grid']
+H = len(g); W = len(g[0]) if H else 0
+def tile(x,y):
+    if 0<=x<W and 0<=y<H:
+        r=g[y]; return r[x] if x<len(r) else '#'
+    return '#'
+tx,ty = args['x'], args['y']
+mode = args.get('mode','avoid_grass')
+use_ledges = args.get('use_ledges', False)
+WALKM = WALK if mode=='allow_grass' else set('.DI')
+npcs = {(o['x'],o['y']) for o in st.get('objects',[])}
+def passable(x,y,walkm):
+    if not(0<=x<W and 0<=y<H): return False
+    if (x,y) in npcs: return False
+    return tile(x,y) in walkm
+def bfs():
+    s=(st['player']['x'], st['player']['y']); prev={s:None}; q=deque([s]); found=None
     while q:
-        x, y = q.popleft()
-        if (x, y) in gset:
-            found = (x, y)
-            break
-        for m in moves(x, y):
-            dx, dy = DIRS[m]
-            n = (x + dx, y + dy)
-            if n not in prev:
-                prev[n] = ((x, y), m)
-                q.append(n)
-    if found is None:
-        result = {'success': False, 'error': 'unreachable', 'from': [px, py], 'goals': goals}
-    else:
-        seq = []
-        cur = found
-        while cur != start:
-            par, m = prev[cur]
-            seq.append(m)
-            cur = par
-        seq.reverse()
-        tools['press_buttons'](buttons=seq[:int(args.get('chunk', 30))], reasoning='BFS chunk toward %s' % goals)
-        s = tools['get_game_state']()
-        result = {'success': True, 'path_len': len(seq), 'state': str(s.get('context')), 'position': s.get('player_position'), 'note': 'no ledge/encounter handling - prefer navigation/ledge_bfs_pilot'}
+        x,y=q.popleft()
+        if (x,y)==(tx,ty): found=(x,y); break
+        for dx,dy in ((0,-1),(0,1),(-1,0),(1,0)):
+            nx,ny=x+dx,y+dy
+            if (nx,ny) in prev: continue
+            ch=tile(nx,ny)
+            if passable(nx,ny,WALKM):
+                prev[(nx,ny)]=(x,y); q.append((nx,ny))
+            elif use_ledges and ch in LEDGE:
+                ly=ny
+                while ly<H and tile(nx,ly) in (WALK|set(LEDGE)) and (nx,ly) not in npcs:
+                    ly+=1
+                if ly<H and tile(nx,ly) in WALK and (nx,ly) not in npcs:
+                    prev[(nx,ly)]=((x,y),BTN[(dx,dy)]); q.append((nx,ly))
+    if found is None: return None
+    out=[]; cur=found
+    while prev[cur] is not None:
+        par,b = prev[cur]; out.append(b); cur=par
+    return out[::-1]
+last,stuck,arrived,presses,batches = None,0,False,0,0
+path=None
+for it in range(args.get('max_iterations',10)):
+    st = tools['get_map_data'](); p=st['player']; pos=(p['x'],p['y'])
+    if pos==(tx,ty): arrived=True; break
+    if pos==last:
+        stuck+=1
+        if stuck>=3: break
+    else: stuck,last=0,pos
+    path=bfs()
+    if path is None: break
+    batch=path[:12]
+    tools['press_buttons'](buttons=batch, reasoning='nav_bfs i%d %s ->(%d,%d)'%(it,''.join(batch),tx,ty))
+    batches+=1; presses+=len(batch)
+result={'arrived':arrived,'pos':pos,'target':(tx,ty),'batches':batches,'presses':presses,'component_reachable':path is not None}

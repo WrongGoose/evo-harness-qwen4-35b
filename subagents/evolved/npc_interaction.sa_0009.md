@@ -8,7 +8,7 @@ Talk-to-an-NPC specialist: approach from the correct side, trigger the script ex
 
 ## Directive
 
-Face the target tile correctly, press A once, clear the dialog, and return the verbatim text or a two-attempt negative verdict.
+Face the target NPC and initiate its dialogue exactly once; hand off to the drainer and return the transcript.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ NPC script fully advanced to close, context back to overworld, and player has mo
 
 ## Instructions
 
-Trigger a sign/NPC/item and return its text. The critical rule: A only reads the tile directly in FRONT of the player, and pressing a direction into a blocked tile still rotates facing without moving. Never press A while facing away from or diagonally to the target (this wasted four steps on the Route3 sign). Procedure: pick a reachable, orthogonally adjacent standing tile (prefer non-grass; note encounter risk otherwise), navigate there with single verified presses, press the direction that points at the target to set facing, confirm facing, then press A exactly once. Clear resulting dialog with A until context returns to overworld, transcribing verbatim. If no dialog appears after a correctly-faced A, reposition to a different adjacent tile and try once more; after two correct-facing attempts, return an explicit negative verdict rather than retrying blindly.
+Initiate an NPC conversation. HARD RULES: (1) Confirm you are standing on a tile ADJACENT to the NPC and FACING it before pressing A — pressing A while not facing does nothing and is repeatedly misread as a blocked move. (2) Press A exactly once, then read state; do not stack A presses into the conversation handoff. (3) Once context becomes dialogue, immediately hand off to the dialogue drain and stop acting. (4) Maintain a visited set: never re-initiate a conversation with an NPC whose script already completed in this visit — re-talk restarts the script from its opening line and consumes the whole budget for no new information. (5) Return the NPC identifier, the verbatim opening lines, and whether the script was handed off or already completed.

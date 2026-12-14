@@ -1,3 +1,0 @@
-# MECH-VERIFIED: Route4 east half + TM Whirlwind unreachable with corrected one-way ledge physics
-
-Step 5791 one-off BFS from (11,6) with correct Gen1 one-way ledge physics (↓=down-only, ←=left-only, →=right-only): reachable set = 190 tiles; NONE of the TM tiles (57,3)/(57,2)/(58,3)/(63,3)/(57,4) reachable; closest reachable tile is the MtMoon1F door (18,5). Confirms mem_0073 and route4_east_sealed_correct_physics. No physical press-probe is possible because no path of any kind (even one-way) exists. VERDICT: TM Whirlwind and trainer at (63,3) are permanently unobtainable this run. Do not re-run this BFS.

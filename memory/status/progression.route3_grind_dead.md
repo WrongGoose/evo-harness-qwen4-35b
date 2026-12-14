@@ -1,3 +1,0 @@
-# ABORTED: Route3 grass grind is a dead XP source
-
-VERIFIED (steps 5451-5500): Route3 wild Pokémon are Lv3-7 (Pidgey/Spearow/Jigglypuff). Six+ battles vs Charmeleon Lv26 72/72 produced ZERO levels — EXP per fight is a rounding error at Lv26. Cost is ~10 steps/battle. Lv26→30 from this source = hundreds of steps. ABORT RULE fired and was ignored. DO NOT grind Route3 grass again. Better sources if leveling is needed: higher-level routes further along (Rock Tunnel/Cerulean area), or trainer rematches. The objective 'story_route3_grind_level30' must be cancelled/replaced — a grind needs a named blocker; none exists that this source can solve.

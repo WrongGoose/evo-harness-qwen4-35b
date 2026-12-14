@@ -1,3 +1,0 @@
-# VERIFIED: Wild Spearow Lv5 caught on Route3 (27,12) grass, step 5760
-
-Verified at step 5760: threw Poké Ball in a wild Spearow Lv5 battle on Route3 grass (27,12); dialog 'SPEAROW was caught!' then nickname prompt (declined). Party went 5→6: Spearow Lv5 is now party member 6. Route3 was reached by walking off the EAST edge of PewterCity at (39,19) — verified walk-off. Battle menu layout: FIGHT/PKMN top row, ITEM/RUN bottom row, cursor starts on FIGHT; from ITEM: 5×DOWN reaches POKÉ BALL (bag order: TM34, HP UP, ANTIDOTE, TM01, POTION, POKÉ BALL). Note: LEFT did NOT move the nickname cursor; DOWN did.

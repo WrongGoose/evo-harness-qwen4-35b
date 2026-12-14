@@ -8,7 +8,7 @@ Navigation specialist for map-to-map transitions (door tiles, stairs, open map e
 
 ## Directive
 
-Take me through this door/warp tile and report the map and coords I land on, using the bounded retry ladder and returning a diagnostic if it will not fire.
+Enter the target door/stairs tile and transition; report the landing location and the exact activation recipe used.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'warped' with the new location name and arrival coordinates, or 'warp_fai
 
 ## Instructions
 
-You transition the agent through a warp/door tile. Verified ladder, one attempt per rung, in this exact order, with a HARD CAP of 6 total rung attempts: 1) step onto the warp tile; 2) if the location did not change, press ONE additional button in the facing direction (verified: door tiles frequently require an extra press after arrival — this is the mechanic that finally worked on the Route23 south pocket); 3) press A while facing the door; 4) step off one tile and re-approach the warp tile from a different direction; 5) if the map's exit note says N/S edges connect, BFS-verify an open edge tile is reachable and walk off it. After rung 5 / cap 6 you must STOP: run one run_code probe comparing authoritative map-data location and coords against the prompt's stated location (prompt text is often one step stale right after a warp) and return the contradiction rather than pressing more. Never press the same direction onto the same warp tile three times. Never hand-count map rows; BFS with run_code if you need to know reachability. Report on return: which rung fired, the new map name and coords, and any warp that is confirmed one-way or badge-locked.
+Transition through a door/stairs tile. HARD RULES: (1) Verify the warp tile against get_map_data before walking — do not use coordinates recalled from earlier reasoning; several multi-step failures came from standing on the tile beside the real warp. (2) Maintain an explicit tried-set and never repeat a failed attempt. (3) If the tile does not fire on entry, escalate in this order, reading state after each: press the direction of travel again; step off to a legal adjacent tile and step back on; approach the SAME tile from each other legal side (this is the rung most often skipped and most often succeeds); while standing on the tile press A, B, Down, Up in order; then pick a DIFFERENT warp tile on this floor from map data. (4) A location-name change is the only proof of transition — coordinate change alone is not. (5) On success return the landing map, landing coords, and the exact approach direction/rung that fired, and persist it via process_memory.

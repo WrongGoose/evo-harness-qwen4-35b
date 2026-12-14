@@ -1,0 +1,3 @@
+# VERIFIED hard-dialogue lock breaker: B-chain + START/SELECT mixed batch
+
+Museum1f (2,7) fossil script froze ~4749-4773 (~25 steps): A×50+, B×1, START×1, WAIT×6 all absorbed; subagents sa_0036 (cutscene_drainer, 0 turns) and sa_0023 (deadlock_breaker) returned no progress; run_skill clear_dialogue returned iters:1 without clearing. The lock finally broke at step 4773 with the mixed batch B,B,B,START,B,B,SELECT,B,A and the player dropped onto warp (7,7) → Museum2f. LESSON: when a script is modal and A-presses do nothing, do NOT keep pressing A; try a START/B/SELECT mixed cancel batch (one call, not single presses). Direction keys never break it (mem_0036). Budget cap: 4-5 attempts, then escalate as DEAD_END rather than retrying drains.

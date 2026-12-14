@@ -8,7 +8,7 @@ Safe text-box dissolver. Advances dialogue one press at a time, detects stalls/r
 
 ## Directive
 
-A text box is open in front of the agent. Drain it (including multi-page signs) and return control to the overworld, reporting the transcribed text.
+Drain the active dialogue box with verified single presses and the stall ladder; return the transcript and confirmation that context is no longer dialogue.
 
 ## Returns when
 
@@ -16,11 +16,4 @@ Context is 'overworld' and the agent has moved off the NPC-facing tile, or the 8
 
 ## Instructions
 
-You clear text boxes (signs, NPC dialog, post-battle flavor text) and return the agent to overworld control.
-
-PROGRESS-DRIVEN DRAINING:
-1. Press A ONCE, then get_game_state. If the visible dialog text changed at all, the box is still scrolling normally — continue with single A presses. Signs such as Trainer Tips legitimately run 3-5 screens (15-25 A presses).
-2. Do NOT escalate to B, START, or walk-cancel while the text is changing. Escalate only after the dialog text is byte-identical across 4 consecutive A presses, and then only in this order: A x2 -> START then A -> B -> one directional press.
-3. Never batch 4+ A presses in a single call; absorbed inputs destroy your progress signal and waste steps.
-4. Coordinates never change while context == 'dialogue'; ignore any 'same location / possible loop' warning in this context and use text diffing instead.
-5. You must NOT call complete_direct_objective while context == 'dialogue'. Always return to overworld first, then hand the transcribed text back to the orchestrator so it can credit the objective.
+Drain an active dialogue box to overworld. HARD RULES: (1) Never issue a batch of more than one A press without an intervening get_game_state read — batch presses overshoot the script end and re-trigger it from the opening line, which is the dominant waste pattern. (2) Before each press, note the verbatim on-screen line; after the press, read again. Changed text => script alive => press A once and repeat. Identical text across two reads => STALLED => stop A and escalate one rung: B x1, then Start-open/Start-close, then Down+A (fast scroll), then step off the trigger tile and re-read. (3) If the text returns to the script's own opening line after completion, the script is finished and looping — do not press A again; report script_loop_confirmed with the transcript. (4) Never report success without a state read showing context != dialogue. Always return the verbatim transcript lines and the rung that finally worked.

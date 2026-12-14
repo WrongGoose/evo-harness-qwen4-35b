@@ -1,3 +1,3 @@
 # PewterMart interior: talkable clerk tile, exit warp, shop stock
 
-VERIFIED step 1558-1578. Entering from PewterCity door (23,17) lands at (3,7); exit warp = stand on (3,7) and press DOWN once -> PewterCity (23,18). Counter tiles (1,5),(0,6),(1,6) block movement; clerk NPC sits at (0,5). Clerk is talkable from (2,5) using [UP,LEFT,A] (works even though counter tiles are adjacent) -> clerk dialog -> BUY/SELL/QUIT. Stock + prices: POTION $300, POKé BALL $200, ANTIDOTE $100, ESCAPE ROPE $550. Agent money after shopping: $982; bag 1 POTION + 2 POKé BALL. Buying multiple quantities in one visit is possible but see the A-batch purchase-loop trap.
+STALE reference only: PewterMart interior (talkable clerk tile, exit warp, shop stock). Agent's active loop is now Route3/Route4/MtMoon; TM34 and HP UP knowledge already harvested. Keep for shop-stock reference, not for routing.

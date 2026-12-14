@@ -1,3 +1,0 @@
-# CLOSED: MtMoon re-entry #2 — ALL stair doors probed, complex sealed dead end
-
-VERIFIED (steps ~3360-3399): MtMoon re-entry #2 complete. All 1F stair doors probed: (5,5)→B1F, (17,11)→B1F, (25,15)→B1F. Every landing leads into the SAME sealed B1F/B2F pocket system (mem_0065/0066/0067) — the guide's 'descend lowest floor, ascend east to (27,3)→Route4 east' path DOES NOT EXIST in this build; east region unreachable. CONCLUSION: MtMoon offers NO through-passage in this build. Only use: item pickup + EXP grinding. Do NOT re-enter for progression. Only exit = (14,35)/(15,35) → Route4. Next leads: Pewter heal, then story_09 Viridian Gym (locked without Cascade Badge per mem_0050/mem_0064 — may require S.S.ANNE or other story gate; read guide if stuck).
