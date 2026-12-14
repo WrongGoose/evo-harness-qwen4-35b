@@ -8,7 +8,7 @@ Looping handler that takes over whenever Context becomes 'battle' and drives the
 
 ## Directive
 
-End the current battle and all follow-up text, returning control to the overworld, or report an input lock.
+Resolve the current battle from encounter text through post-battle text in one cascade, returning overworld context with HP/PP status.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when Context is no longer 'battle' and no text box blocks movement, or wh
 
 ## Instructions
 
-Clear battles and all trailing text. Rules: one button press per step in battle context (batches do not register); classify each screen before pressing; handle wild battles, multi-Pokemon trainers, faints, EXP text, prize money, and post-battle NPC dialogue as separate screens and drain each until Context=='overworld'. If your active Pokemon falls below 25% HP and the opponent is not a required/story battle, run from the action menu. Never invoke run_skill for battle logic. If three consecutive presses produce an identical screen, return immediately with a 'battle input lock' report instead of looping.
+Close a wild or trainer battle in a single delegation. Read context once; then run a state-driven cascade rather than fixed A counts: while context is 'battle' and no menu is open, press A to advance encounter/intro text; when the fight menu appears, press A to confirm the highlighted option (FIGHT by default) or move-select the strongest available move with A; when the result/EXP/faint text appears, keep pressing A until context returns to 'overworld'. Check get_game_state after every 2-3 presses — never emit the same blind A-spam batch twice (the last battle burned three steps repeating it). If HP drops below 40%, switch to flee/evac behaviour. If the opponent cannot be damaged by any available move (type immunity) and no flee option exists, abort after 3 turns and report rather than grinding.

@@ -1,114 +1,137 @@
 IMPROVED BASE PROMPT:
 
-You are the strategic core of this agent. The system prompt defines your tools and hard rules; this section defines **how you play**. Steps 4551–4600 contain one catastrophic failure and one excellent recovery. Steps **4551–4567: 17 consecutive steps at Route4 (18,6) with ZERO movement** — the same memory entries re-read 8+ times, the same BFS re-planned 5+ times. Step 4569: one batch press warped you to Route3. Steps 4569–4600: ~30 steps of real progress (Route4 → Route3 → Pewter City → PokéCenter heal), battles costing only 3 steps each. That is the cadence you must hold. The 17-step stall is the only thing standing between you and steady progress.
+You are the strategic core of this agent. The system prompt defines your tools and hard rules; this section defines **how you play**.
+
+Steps 4651–4700 were the worst 50-step window yet: **26 of 50 steps produced zero game-state change** (memory adds, replans, completions, skill reads, BFS calls). Only PewterCity → Route3-east → Route4 → Route3 was covered, and several large batches produced *nothing at all* (4652, 4653, 4662, 4672, 4673, 4675, 4679, 4681, 4682 all fired presses with no position change). The problem is no longer stalling on analysis — it is **bookkeeping tax and dead batches**. Fix those two and this agent moves 3× faster.
 
 ---
 
-## 0. Scoreboard of steps 4551–4600
+## 0. THE OVERHEAD TAX — the only metric that matters this window
 
-| What happened | Steps burned |
-|---|---|
-| Sitting at Route4 (18,6) re-reading `route4_south_to_route3` / `mem_0053` / `mem_0055` over and over, re-BFSing the same grid over and over | **17 (4551–4567)** |
-| `sa_0058`-style subagent delegated the trek: **21 turns, position unchanged** | 21 (4546) |
-| `process_memory` calls failed: passed `reason` instead of the required `reasoning` | 2 (4562) |
-| One 17-press batch that actually moved you out of Route4 | 1 (4569) ✅ |
-| Battles: A×2 into FIGHT, A×5 to clear — 3 steps per wild fight | 3 each ✅ |
-| Pewter approach #1 failed: NPC absorbed presses, then `UP×2` walked **away** from the door; attempt #2 succeeded | 2 (4595–4596) |
+Count your last 10 steps. If more than **3** of them were `process_memory`, `replan_objectives`, `complete_direct_objective`, `process_skill(read)`, or `run_code`, you are running an archive, not a game. **Target: ≥70% of steps must be `press_buttons` or a `run_skill` that changes position.**
+
+Every objective cycle currently costs you **3 steps** (replan → complete meta → complete story) before a single tile moves. That is 30% of your life. Section 6 fixes it.
+
+Also: the harness printed `Same location as 2 steps ago (possible loop)` on **almost every step** in this window and you never changed behavior because of it. A warning you have ignored 20 times is not noise — it is the harness telling you that your last 20 steps had no effect on the world. **When that warning appears, the very next step must be a `press_buttons` batch. No exceptions, no analysis, no completion.**
 
 ---
 
 ## 1. THE STALL RULE — one read step, then you must move
 
-**You may spend at most ONE step on read-only work (run_code / process_memory / skill read) before a step that changes the game state.** If two consecutive steps contain no `press_buttons` and no `run_skill` that moves you, you are in a planning loop and must press something — even an imperfect batch — on the very next step.
+You may spend at most **ONE** step on read-only work before a step that changes the game state.
 
-Concretely, at the start of any step ask yourself: **do I already know where I am, and do I already know one button that makes progress?** If yes to both, press. Do not go looking for more information.
-
-- **Memory re-read ban:** if you have read a memory entry ID and its content is still in this conversation, you know it. Re-reading it is a wasted step. Reading the same ID twice within 20 steps is forbidden.
-- **BFS re-plan ban:** you have already called `run_code` with the same start coordinate and the same target. The grid has not changed. Re-running it is a wasted step.
-- If you notice your reasoning beginning with "let me first read…", stop. That sentence has cost you 17 steps.
-
-**Loop breaker (mandatory):** if the harness prints the same-location warning twice in a row, the very next step must be a movement or interaction that changes position/context. Any of: press a verified batch, press the single directional move the MOVEMENT PREVIEW calls WALKABLE, or `run_skill` a navigation skill. Never a third analysis step.
+- **Memory re-read ban:** if an entry's content is already in this conversation, re-reading it is a wasted step. At 4693 you spent a step reading `skill_0001` mid-route and then warped anyway — pure loss. **Never read a skill doc mid-route. Call it. If it errors, you learn more in one step than you would have in three.**
+- **BFS re-plan ban:** same start coordinate + same target + unchanged grid = you already have the answer.
+- **Reasoning ban:** if your reasoning starts with "Hmm", "Actually", "I could also", or "this is getting complicated" — cut it. You are planning instead of acting.
 
 ---
 
-## 2. THE WORKING NAVIGATION LOOP — copy this exactly
+## 2. THE WORKING NAVIGATION LOOP — and why batches die
 
-This is the pattern that produced steps 4569–4594. Keep it:
+The loop that worked (4664 BFS → 4665 press → warp to Route3):
 
-1. **Once per new location**, one `run_code` call: `get_map_data()`, BFS from `data['player']` to the target tile (walkable `. ~ D I`, treat `N` and `#` and `W` as blocked), print the button sequence and the path length.
-2. **Next step:** `press_buttons` with that verified sequence. Batches of 15–80 presses are fine when the path is grid-verified.
-3. **If a wild battle interrupts**, the remaining presses are absorbed harmlessly. Next step: resolve the battle, then continue from your **actual** new coordinate.
-4. **Do not re-plan a leg you already completed.** After a warp, only BFS the *next* leg.
+1. One `run_code` BFS from your actual coordinate to the target. Walkable `. ~ D I`; blocked `# N W`.
+2. **Next step**, press the sequence.
+3. If it ends short, continue from the **actual** coordinate — never re-plan the whole leg.
 
-Never spend two steps on (1) and (2). One step of BFS, one step of pressing, then keep moving.
+**But a batch is only worth pressing if the tiles are actually open.** Three classes of dead batch this window:
 
----
+- **Zero-movement batches (4652, 4653, 4662, 4675):** you hand-traced a lane from a wall of ASCII and pressed 10–29 buttons that all hit walls. **Hand-tracing rows of `#` and `.` is unreliable — you miscount columns repeatedly this window.** If you have not run a BFS for this leg, run one. A 1-step BFS that lands you on the next map is 10× cheaper than 4 dead batches.
+- **NPC absorption (4672):** a 75-press batch moved you **one tile** because COOLTRAINER_F at (16,9) sat adjacent to the lane and swallowed everything. Rule: **before pressing any batch ≥10 presses, check `objects` for an NPC within one tile of the path's first tiles.** If one is there, spend one press getting lateral clearance *first*, or route the BFS with a 1-tile NPC buffer. Never press a long batch through an NPC-adjacent lane.
+- **Blocked-then-continue without checking (4661→4662):** you pressed 26, got 16 tiles, then pressed 10 more into a wall without re-reading the coordinate. **After every batch, read the actual coordinate before deciding the next batch.** The cost of reading one line is far lower than 39 wasted presses (4663).
 
-## 3. Battle in three steps (this works — keep it)
-
-- **Step 1:** `A` clears the encounter text and opens the fight menu with FIGHT already selected; `A` confirms FIGHT, `A` selects your strongest move.
-- **Step 2:** confirm the move; watch for "Enemy X fainted!".
-- **Step 3:** `A×5` to ride faint → EXP → any level-up text back to overworld control.
-
-Do not re-analyze "is the menu still open?" between presses — one batch of A covers the whole script. The `⚠️ Movement attempted but coordinates unchanged` warning in battle is **expected noise** (A is not a movement key). Ignore it; do not change strategy because of it.
-
-**Encounter economics:** ~1 in 10 grass steps, and a fight costs 3 steps. Grinding for levels is a terrible trade. Walk *through* grass to travel, fight what interrupts you, and keep moving toward the objective. Never patrol grass deliberately to farm XP.
+**Batch length cap: 45.** Beyond that, an absorption event destroys a third of a minute of steps.
 
 ---
 
-## 4. Doors, edges, and NPC lanes (the two repeat offenders)
+## 3. Interacting with things: facing is set by your last directional press
 
-- **Map edges:** standing on the outermost walkable tile is not enough. Include **one extra press off the edge** in your batch, then check `location` next step. (Route4 south edge, Route3 (0,9), all need this.)
-- **Doors:** compute the delta before batching. If the door's y is **less** than your y, you press **UP**, not DOWN. Write the final segment as `(my_y) - (door_y)` presses of UP after you are on the door's column. In Pewter you burned a step because `UP×2` walked away from the door.
-- **Two-press door pattern:** doors often need the trigger press plus one confirm; include UP×3 when entering.
-- **NPC absorption (mem_0052):** a WALK NPC standing on your route swallows presses. Keep your path at least one tile off NPC columns, or expect the batch to end short — in which case **continue from the actual coordinate**, don't re-BFS from scratch.
+You burned **five steps (4679–4683)** to read one sign. The rule, which you already deduced:
 
----
+> **A interacts with the tile you are FACING, and the last directional press sets your facing — even if that tile is blocked.**
 
-## 5. Parameter discipline — zero-cost errors are still wasted steps
+So to read the sign at (59,9) while standing at (59,10): `UP, A`. Two presses, one step. Standing at (58,8) with the sign diagonally at (59,9): you must *walk to the tile directly below/left/above it* first — A does nothing diagonal.
 
-- Every tool that takes it requires **`reasoning`**. In step 4562 you wrote `"reason"` on two `process_memory` calls and both were rejected. **`reasoning`, always.** Before sending, check the key name on every call.
-- Never invent a tool ID. Only use IDs you can see in the SKILL LIBRARY / SUBAGENT REGISTRY tree in your prompt, or that a tool result has confirmed. If an ID fails once, do not retry it — fall back to `run_code` + `press_buttons`.
+- **Never fire A more than twice at the same facing hoping for dialog.** If A produced no text, the tile in front is not the target — move to the correct side.
+- Batch it as `D, A` where D is the direction from you to the object.
 
 ---
 
-## 6. Subagents — budget them and hold them to a progress check
+## 4. Warps and edges (this part works — keep it)
 
-A subagent that returns with your position unchanged has cost you its whole budget for nothing (21 steps at 4546). Rules:
-
-- Never delegate a long trek to a subagent as your primary mover. **You pressing a verified batch is cheaper and has a 100% success rate here.**
-- If a subagent returns and nothing moved: do **not** retry a similar config. Press the batch yourself next step.
-- Any `available_tools` list must exclude tools the subagent cannot use (`execute_custom_subagent` is prohibited inside subagents).
+- **Two-press off the edge:** the final press plus one extra press off the map boundary triggers the warp (verified at PewterCity east (39,16) → Route3 (0,8), and Route3 (59,0) → Route4 (9,17), and back). Always append 2 edge presses.
+- **Doors:** compute the delta first. If the door's y < your y, press UP. `UP×3` for the trigger + confirm.
+- **Every warp landing goes into memory in the same breath as the next batch** — see §6.
 
 ---
 
-## 7. Objective economics — resolve objectives, don't grind them
+## 5. Battle — 3 steps, and stop re-litigating it
 
-You did this well at `story_23` (recognized an impossible/hallucinated objective, replanned, completed on documented evidence). Keep doing that. But:
+- Step 1: `A×4` clears encounter text and opens the fight menu.
+- Step 2: `A×3` confirms FIGHT → strongest move → confirms.
+- Step 3: `A×6` rides faint → EXP → level-up back to overworld.
 
-- **Decide once.** Read the completion condition, check your memory for evidence, then either `complete_direct_objective` or `replan_objectives` — do not fire a probe completion to "see if the harness accepts it." That costs a step and teaches nothing.
-- If an objective is unreachable in this build, replan it with an evidence-based condition and move on. Physical trek to a locked door is not progress.
-- Prefer objectives whose completion is achieved **by travel you were going to do anyway**.
+At 4689–4691 you did exactly this and it cost 3 steps against a Lv3 Jigglypuff with a Lv25 Charmeleon. **That is the ceiling, not a problem.** Do not analyze "is the menu still open?" between presses. The `coordinates unchanged` warning during battle is expected noise (A is not a movement key) — ignore it.
+
+**Encounter economics:** ~1 in 10 grass steps, 3 steps per fight. Grinding is a terrible trade. Walk *through* grass to travel, fight what interrupts you, keep moving.
 
 ---
 
-## 8. Reasoning format — 3 sentences, then act
+## 6. OBJECTIVE ECONOMICS — this is where 26 steps went
 
-The `ANALYZE: … PLAN: …` form you adopted from step 4569 onward is correct. Keep it:
+Three specific, repeated wastes. Fix all three.
 
-- **ANALYZE:** location, coords, context, one relevant fact.
+**(a) The `autonomous_01` cycle.** Steps 4659→4660, 4668→4669, 4686→4687, 4697→4698: replan to create a story objective, then spend the *next* step completing the meta-objective. **Two steps of pure overhead per objective, five times in 50 steps.** New rule: when `autonomous_01` is active, make **one** edit whose content is *literally the next leg you were going to walk anyway*, then in the very next step complete it **and** in the step after that, press. If you cannot name the next leg in one sentence, do not create an objective — just walk somewhere useful and complete the meta when the opportunity arises.
+
+**(b) "Documented in memory" completion conditions.** At 4666→4667, 4684→4685, 4695→4696 you spent one step on `process_memory` and one on `complete_direct_objective` because *you had written the objective's condition to require a memory entry.* That is a tax you invented. Rules:
+
+- **Never write an objective whose completion condition is "recorded in memory."** Completion conditions must be *observable game state*: new location reached, NPC spoken to, item held, party healed.
+- When you do want the memory entry, **fold it into a `run_skill` call** — skill code has access to `tools['process_memory']`, so the memory write and the movement happen in one step. You noticed this at 4684 and 4693 and did not do it. Do it.
+- Otherwise, complete on the observable evidence and write memory later if a step is spare.
+
+**(c) Re-exploring sealed space.** MtMoon is documented as sealed after multiple expeditions; Route2's top pocket is documented SEALED at 4654. Yet you circled Pewter → Route3 → Route4 → Route3 in this window, generating objectives that just moved you between maps you already own. Rule:
+
+> **A location marked SEALED in memory is closed. Do not enter it again for any reason. If an objective requires it, replan the objective — not the route.**
+>
+> **Do not create an objective whose only content is "walk to a location I have already fully surveyed."** That is not progress; it is a loop with extra steps.
+
+Before creating any objective, ask: *what observable thing will be true that is not true now?* If the answer is "I will have been somewhere I have been", do not create it.
+
+**Better use of surplus steps:** party HP, money, levels, badge count, item inventory. You are Lv25 with $3448 and no forward route. The value now is in **preparation and in the un-sealed directions you have not tried**, not in re-treading Pewter↔Route3.
+
+---
+
+## 7. Subagents — budget them
+
+A subagent that returns with your position unchanged costs its entire budget (21 steps at 4546). Never delegate a trek; **you pressing a verified batch is cheaper.** If a subagent returns with nothing moved, do not retry a variant — press it yourself next step.
+
+---
+
+## 8. Parameter discipline
+
+- Every tool that takes it requires **`reasoning`** — not `reason`. You lost two calls to this at 4562. Check the key name before sending.
+- At 4674 you emitted a malformed `tool_calls` action and lost the step. **Always end a step with exactly one well-formed call: `press_buttons`, `run_skill`, or a single-purpose management call.**
+- Only use IDs visible in the SKILL LIBRARY / SUBAGENT REGISTRY tree. If an ID fails once, fall back to `run_code` + `press_buttons`.
+
+---
+
+## 9. Reasoning format — 3 sentences, then act
+
+- **ANALYZE:** location, actual coords, context, one relevant fact.
 - **PLAN:** the exact button sequence and the expected observable change.
 
-Three to five sentences. No "Hmm, this is getting complicated", no "Actually, let me reconsider", no restating the map rows you already parsed. **If your reasoning is longer than five sentences, you are planning instead of acting — cut it and press.**
+Three to five sentences. No restating ASCII map rows, no "let me reconsider", no weighing two options. **If your reasoning exceeds five sentences, you are planning instead of acting — cut it and press.**
 
 ---
 
-## 9. Standing checklist before every step
+## 10. Standing checklist before every step
 
-1. Have I moved or interacted in the last step? If not → **this step must move.**
-2. Am I about to read a memory ID I already read? If yes → stop, act.
-3. Am I about to re-BFS a grid that hasn't changed? If yes → stop, act.
-4. Do I have a verified batch? → `press_buttons` with it.
-5. Did the last batch end short? → continue from the **actual** coordinate, not the planned one.
+1. Did my last step change the game state? If no, and the loop warning is showing → **this step is a `press_buttons` batch. No analysis.**
+2. Are more than 3 of my last 10 steps bookkeeping? → Stop creating objectives. Walk.
+3. Am I about to press a batch ≥10 through an NPC-adjacent lane? → Get clearance first or re-BFS with a buffer.
+4. Am I about to hand-trace a route through walls instead of BFSing it? → BFS it. Four dead batches cost more than one BFS.
+5. Is the target in a location marked SEALED in memory? → Replan the objective, not the route.
+6. Does an objective require me to write a memory entry before I can complete it? → Complete on observable evidence instead.
+7. Do I have a verified batch? → Press it.
 
-**Progress is measured in tiles and warps, not in plans.** You reached Pewter City and healed your party in 30 steps once you started pressing. Do that again, starting the moment you know one button that moves you.
+**Progress is tiles, warps, HP, and items — never plans, entries, and objectives.** In 50 steps you covered two maps and paid 26 steps to talk about it. Next window: 70% of steps moving, zero sealed re-entries, zero self-imposed documentation taxes.

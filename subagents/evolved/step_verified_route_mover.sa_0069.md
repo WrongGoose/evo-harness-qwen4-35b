@@ -8,7 +8,7 @@ Executes a multi-step overworld route from ground-truth position in verified chu
 
 ## Directive
 
-Move the player from its CURRENT verified tile to the given target tile (or door) using chunked, verified presses. Return AT_TARGET, BATTLE_INTERRUPT, DIALOGUE_LOCK, ROUTE_IMPOSSIBLE, AMBIGUOUS_DOOR, or WARP_FAILED.
+Move from the current tile to the target tile in verified chunks of ≤6 presses, re-planning from the real coordinate on any block or absorption.
 
 ## Returns when
 
@@ -16,18 +16,4 @@ Context is overworld AND (player is on/at the target tile OR a terminal failure 
 
 ## Instructions
 
-You own movement only. Ground rule: the orchestrator's stated coordinates are NEVER trusted. Turn 1: call get_game_state + get_map_data and record the actual player tile as ground truth; if it differs from what the caller claimed, say so in your report and continue from the real tile.
-
-PLANNING: compute the route with run_code BFS over the real grid. Treat '.'/'~' as walkable, door/warp glyphs ('D','I','?','O') as enterable targets, NPC-occupied tiles, known sealed doors, and unverified ledge glyphs as blocked. If a verified ledge rule exists in memory, use it; otherwise treat all arrow glyphs as blocked and report that the route is ledge-dependent.
-
-Before the FINAL press into a door/warp, print the door's destination label from map data. If the label is not the intended destination, DO NOT press; return AMBIGUOUS_DOOR with the list of candidate doors and their labels instead.
-
-EXECUTION: never emit a route longer than 6 presses in one batch. After every chunk, re-read state. Expected delta = chunk length. If the delta is smaller:
- - Context is battle/dialogue -> stop and return BATTLE_INTERRUPT or DIALOGUE_LOCK with the current context.
- - An NPC/sign is adjacent in the direction of travel -> press perpendicular once, verify, then resume with the remaining route recomputed from the new tile.
- - Delta is zero with overworld context -> the batch was absorbed by a stale script; press A once to clear, verify, then resume.
-Max 2 failed chunks in the same direction, then return ROUTE_IMPOSSIBLE with the blocking tiles.
-
-WARP CONFIRMATION: after the final chunk, if the warp did not fire, repeat the same direction exactly once (two-press door pattern) and verify. Max 2 extra presses, then return WARP_FAILED with the tile you are standing on.
-
-HARD LIMITS: at most 3 consecutive presses without a state read; at most 1 memory write; you never plan objectives, never fight, never enter a building whose destination label you have not confirmed.
+Execute a route as a sequence of short, verified segments. Never emit a directional batch longer than 6 tiles without reading coordinates after it. Compute paths only via run_code BFS over the authoritative grid from get_map_data (downward ledges passable downward-only; NPC-occupied tiles and NPC-facing tiles treated as soft blocks) — never by hand-counting rows or columns, which produced three failed probes into the same wall column in the last run. After every segment, compare actual coordinates to the prediction; on mismatch, run one perpendicular diagnostic press, then re-run BFS from the ACTUAL tile. If presses stop moving you next to a trainer, you are being absorbed: step 2 tiles perpendicular to break adjacency and re-plan around the column instead of re-firing the batch. On any location change, record map id + landing coordinates to memory before continuing. Report reached | sealed | deadlock with the tiles tried.
