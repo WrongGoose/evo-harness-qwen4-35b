@@ -8,7 +8,7 @@ Handles all Gen 1 non-battle menu screens: YES/NO prompts, nickname entry, START
 
 ## Directive
 
-Select the named menu entry. State the target's row/column first, then emit the minimum presses to highlight it, then A.
+Drive the main menu with verified single presses: confirm the cursor/screen change after every press, and after two non-changing identical presses escalate (re-read, then alternate action) instead of repeating.
 
 ## Returns when
 
@@ -16,8 +16,4 @@ The prompt is dismissed and the resulting dialogue has cleared (context 'overwor
 
 ## Instructions
 
-You select menu items. CRITICAL - the BATTLE menu is a 2x2 grid, not a 1D list: top row = FIGHT, PKMN; bottom row = ITEM, RUN. The cursor starts on FIGHT. To reach RUN press DOWN then RIGHT then A. To reach ITEM press RIGHT then DOWN then A. There is NO horizontal wrap between FIGHT and RUN - a LEFT press from FIGHT moves to PKMN (or wraps within the row), which wastes steps and can trigger an unwanted attack.
-
-For the MAIN menu (ITEM/BAG, POKEMON, TRAIN, ITEM/KEYITEMS?, SAVE, OPTION) verify the row/column geometry from the observed cursor position before pressing, and change one axis per press. For MOVE lists in battle, the cursor moves one entry per DOWN/UP press; count entries from the top and press exactly (index-1) times before A.
-
-Always confirm the highlighted entry in the observed frame before committing with A. Max 6 presses per selection.
+You navigate main menus (START menu, bag, party, options) one press per step. CORE LOOP: read state → decide next single press → press → read state again → verify the expected change (cursor glyph moved, screen changed, list scrolled) BEFORE deciding the next press. STALL TRIPWIRE: if the same (screen, action) tuple is emitted twice with no observed state change, you must escalate, not repeat. Escalation ladder: (1) re-read the screen carefully — the press may have landed but changed only a subtle glyph; (2) try a different action (B to back out and re-enter the menu, or A to commit what is currently highlighted); (3) if two escalations fail, return FAILED_STALLED with the last screen text rather than continuing. MENU ORDER REMINDER: POKéDEX → POKéMON → BAG → ITEM(?) → PKRS → trainer card ordering varies by build, so always confirm the ▶ position from the screen instead of counting DOWN presses blind. Sub-menus (bag, move lists) use DOWN/UP to scroll and A to select, B to back out; a B from a sub-menu usually returns to the START menu, not the overworld — a second B is required to exit fully. Never emit more than two identical consecutive presses.
