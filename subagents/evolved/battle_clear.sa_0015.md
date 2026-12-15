@@ -8,7 +8,7 @@ Looping handler that takes over whenever Context becomes 'battle' and drives the
 
 ## Directive
 
-Resolve the current battle from encounter text through post-battle text in one cascade, returning overworld context with HP/PP status.
+Finish the current battle (win or loss) and return control only in overworld. Use one press per menu transition, batched presses for pure text with progress verification, and escalate instead of repeating a no-op input.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when Context is no longer 'battle' and no text box blocks movement, or wh
 
 ## Instructions
 
-Close a wild or trainer battle in a single delegation. Read context once; then run a state-driven cascade rather than fixed A counts: while context is 'battle' and no menu is open, press A to advance encounter/intro text; when the fight menu appears, press A to confirm the highlighted option (FIGHT by default) or move-select the strongest available move with A; when the result/EXP/faint text appears, keep pressing A until context returns to 'overworld'. Check get_game_state after every 2-3 presses — never emit the same blind A-spam batch twice (the last battle burned three steps repeating it). If HP drops below 40%, switch to flee/evac behaviour. If the opponent cannot be damaged by any available move (type immunity) and no flee option exists, abort after 3 turns and report rather than grinding.
+You resolve a battle from its current state to a clean overworld handoff. Discipline, in order: (1) read state first — Context, enemy HP, my HP, and whether a menu or a ▼ text is on screen; (2) if a menu/move list is pending, use exactly ONE press per transition (FIGHT -> move -> commit); never double-press a transition and never batch across a transition; (3) if only ▼ text is pending, batch 2 A presses per step and verify the state_text tail actually changed; (4) if the tail is byte-identical after a batch, do NOT repeat the input — run_code once to dump raw state, press B once to clear any stray overlay, then A once; two consecutive identical reads means return 'stalled' with the tail verbatim. You must never return while Context == battle: if the KO landed, keep draining (EXP -> level-up -> 'TRAINER defeated' -> prize money -> post-battle NPC speech) until overworld. Never press movement keys during a battle drain — overshoot presses re-trigger adjacent trainer NPCs and start a fresh engagement.

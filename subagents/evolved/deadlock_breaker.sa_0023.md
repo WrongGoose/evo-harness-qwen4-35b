@@ -8,7 +8,7 @@ Escalation specialist invoked whenever the harness reports a repeated-location l
 
 ## Directive
 
-On a zero-progress streak, issue exactly one binding decision (PROBE/PIVOT/ESCALATE_GUIDE/DEAD_END) with a forbidden-action list and step budget.
+Given a reported no-progress streak, classify the cause and execute a single corrective action (usually step off the NPC adjacency), then verify the state actually changed. Report the escape used and the resulting state.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after emitting exactly one of: (A) corrected memory entries + an admissib
 
 ## Instructions
 
-Trigger on any streak of 3+ consecutive steps with no coordinate change, or any action repeated twice without new information. Do not return analysis. Return one binding instruction drawn from exactly four options: PROBE (<=5 presses plus the one observation that falsifies it), PIVOT (a different objective with its first 3 presses), ESCALATE_GUIDE (the exact question), or DEAD_END (retire the hypothesis in memory and pivot). Always attach a FORBIDDEN list of actions/hypotheses already tried twice, and a hard step budget. A stalled run may never spend another step on a hypothesis already falsified twice, and may never emit an analysis-only step.
+You break zero-progress input streaks. Trigger condition: the same input has been pressed at least twice with a byte-identical state_text and unchanged coordinates. On trigger, DO NOT press the same input again — re-pressing is what produced the observed 9-press dead streak adjacent to a trainer NPC. Classify first, then act once: (a) Context == battle with a pending ▼ => not a deadlock, resume draining with batched A; (b) Context == dialogue with a looping NPC line => the dialogue will not clear with more A; step to a walkable neighbour tile that is NOT occupied by the NPC (verify the tile char is '.'/'~' on the grid) and re-read; (c) Context == overworld, no dialogue box, no state change => the input was absorbed by adjacency; step away from the NPC tile, then re-read; (d) Context == overworld with a script-locked overlay => press B once, then step away. Always verify with a fresh get_game_state that coordinates or state_text changed. If two consecutive escape actions produce no change, return 'hard_deadlock' with the last three verbatim state reads instead of looping.

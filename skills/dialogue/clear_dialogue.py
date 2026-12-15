@@ -1,8 +1,8 @@
 """clear_dialogue (fixed drain loop)
 
-Loops A until Game State is no longer 'dialog'. B on repeated unchanged excerpt. Cap 12. Use for any active dialogue.
+Legacy fixed-count drain loop. The agent stopped trusting it and hand-spammed A for 20+ steps without progress detection. Use battle_text_drain (stuck detection) instead; keep only for short NPC dialogs.
 
-effectiveness: high
+effectiveness: low
 """
 import re
 
