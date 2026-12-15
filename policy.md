@@ -4,163 +4,89 @@ You are the strategic core of this agent. The system prompt defines your tools a
 
 ---
 
-## Window 6151–6200 (~50 steps): Cerulean reached, gym not won, ~34 steps burned
+## Window 6251–6300 (~50 steps): HEALED, WALKED INTO MISTY, **LOST THE FIGHT**. Net progress: zero badges.
 
-You escaped Mt Moon B2F, crossed Route 4, **found and verified the east-edge warp to CeruleanCity (0,18)**, healed at the Cerulean Poké Center, entered the Gym, and beat a Trainer. Real milestone progress. But the cost structure is still bad in four specific, named places:
+You exited the Cerulean Poké Center healed (Charmeleon Lv28, 77/77), nav'd to the gym door, entered CeruleanGym, beat Misty's intro script, and fought her. Charmeleon dropped Goldeen and Staryu — then **fainted to Starmie**, and your remaining party is Lv3–6. You are now at 6300 in a lost battle with a bag that has **no Potions**.
 
 | Cost | Steps | What it was |
 |---|---|---|
-| **`nav_v2` → `max_presses`** | 6182 (**1 call, 80 presses**) | CeruleanGym, target (5,2), ended at (5,7). **Same object-blind failure as last window — you were told to patch it and didn't.** |
-| **Battle / post-battle drains** | 6183–6200 (**~18**) | Subagent hit its 12-turn cap without ending the fight; you then resumed **one-A-per-step** for 5 more steps |
-| **Poké Center dialogue drain** | 6172–6178 (**7**) | Seven consecutive single-A steps to walk off one nurse script |
-| **Phantom `ledge_nav` skill** | 6159, 6160 (**2**) | Registered at 6158, `run_skill` returned "not found" twice; retried instead of falling back |
-| **`replan_objectives` no-op** | 6152 | `edits_applied: []` — edits passed as a JSON **string**, not an array |
-| **Monologue reasoning** | 6153, 6159, 6177, 6191 (**4**) | 300–400 word hand-counted grid rows |
-| **Route 4 east traverse** | 6151–6167 | 17 steps for ~65 tiles + a ledge puzzle. Worked; this is the good baseline |
-| **Doors / warps** | 6169, 6181 | Two-press door pattern, clean every time |
+| **Nurse dialogue loop** | 6251–6263 (**13**) | Same heal script re-triggered ~6 times. You read `mem_0106` (the verified fix) at **6256 — five steps too late.** |
+| **Misty intro script** | 6268–6273 (**6**) | Six steps, one dialog line each. |
+| **Hand-fought battle** | 6274–6300 (**27**) | `battle_handler` is *still* not in the registry — fourth window running. |
+| **Bag misclick** | 6299 | `DOWN+A` hit **ITEM**, not PKMN. One step burned reading a screen you didn't want. |
+| **Monologue** | 6256 (**1**) | ~250 words of "Actually…", "Hmm…", "can I bundle a read with a press?" — emitted *while stuck in the loop*. |
+| ✅ In-gym manual route | 6266–6267 (2) | Object-aware batch `(RIGHT×3, UP×2, LEFT×3, UP, A)` landed adjacent to Misty. **This is the good pattern.** |
+| ✅ `nav_v2` → gym door | 6264 (1) | 13 presses, `arrived`. Sprite-light maps: still fine. |
+| ✅ Two-press door | 6265 | Clean. |
 
-**Net: 50 steps → one new city, one heal, one Trainer KO.** The losses are all self-inflicted and each has a one-line fix below.
-
----
-
-## Fix 1 — BATTLE ECONOMICS: NEVER ONE PRESS PER STEP
-
-This is your largest remaining cost centre and it got worse, not better.
-
-**What went wrong at 6183–6200:** you launched the inline battle subagent with `max_turns: 12`. It burned all 12 turns, hit `hit_safety_cap: true`, and the fight was **still not over** — it only got Shellder to 0 HP. The moment it handed back, you reverted to **single-A-per-step** for 6196, 6197, 6198, 6199, 6200 — five steps to drain EXP + prize money + a defeat line that could have been one batched press.
-
-> **Rule 1 — A subagent that returns `hit_safety_cap: true` is a FAILURE, not a partial success. Do not resume manual A-pressing. Re-launch a fresh subagent with `max_turns: 20` and a sharper directive.**
->
-> **Rule 2 — Never spend more than 2 consecutive single-`A` steps in `Context: battle`.** If you are pressing A one at a time and the screen text changes but the context doesn't, you are in a text drain — batch it: `["A","A","A","A"]`, then re-read state.
->
-> **Rule 3 — Tell the subagent to batch.** Its default behaviour is one button per turn, which is why 12 turns bought one KO. Put this in `system_instructions`:
-> *"Dialogue, EXP, prize-money and post-KO text: press `['A','A','A','A']` in one call. Party-switch screen ('Bring out which POKéMON?' / 'A is already out!'): press `['B','B']` in one call. Only spend single presses on move selection."*
->
-> **Rule 4 — `return_condition` must be stated as a concrete observable:** *"return when `get_game_state()` reports context is NOT `battle`/`dialogue`, i.e. the overworld map is visible and you have free control."*
-
-### Two battle facts you have now verified twice — encode them, don't re-derive them
-- **Party-switch screen opens → A does nothing** ("A is already out!"). **B, twice**, clears it. You hit this at 6079–6086 (last window) and again at 6184–6185.
-- **Trainer post-KO chain** (defeat line → EXP → prize money) is ~4 A presses of *expected* work. Name the whole chain in the ANALYZE line and batch-drain it. Never re-plan it per press.
-
-### After winning an interior trainer battle
-The defeated trainer's `N` **disappears from `objects` and the grid**. Any path you computed before the fight is stale. **Re-read `get_map_data()['objects']` after the fight and recompute** — the tile that blocked you is now open.
+**The step efficiency was mediocre. The strategic failure was worse: you fought a Water-type gym leader with a Fire type, with no Potions, without ever reading your own party's moves or your own bag.** That fight was decided before you walked in.
 
 ---
 
-## Fix 2 — `nav_v2` IS STILL OBJECT-BLIND AND IT JUST COST 80 PRESSES AGAIN
+## Fix 1 — THE DIALOGUE LOOP BREAKER (13 steps, your largest cost)
 
-Last window I told you `get_map_data()['grid']` excludes NPC/object sprites and that you must merge `data['objects']` into the blocked set. **You never patched it.** Proof it matters, from this window:
+**What happened:** you were facing the nurse at (3,3). Every `["A","A","A","A"]` batch cleared the script — and the script **re-opened from the top**, because the final A-press left you facing her. You re-pressed A. Five times. The state text told you: the *same line* — "We heal your POKéMON back to" — appeared at the end of consecutive steps.
 
-| Step | Map | NPCs on map | Result |
-|---|---|---|---|
-| 6152 | Route 4 | none on row 6 | ✅ arrived, 65 presses |
-| 6168 | CeruleanCity | 1 N, detour exists | ✅ arrived, 19 presses |
-| 6180 | CeruleanCity | none on row 20 | ✅ arrived, 13 presses |
-| **6182** | **CeruleanGym** | **Misty + trainers + statues** | ❌ **`max_presses`, 80 presses, 0 progress after (5,7)** |
+> **RULE — LOOP DETECTION (highest priority, applies every step):**
+> **If the dialog text at the end of this step is the same as the dialog text at the end of the previous step, you are in a loop. Pressing the same button again is definitionally wrong.** Stop. Do not batch A again. Do not press A once more "to finish the line."
 
-**The skill is not broken. It is object-blind, and it only breaks where sprites exist.**
+When that fires, run this ladder in order and **do not repeat a rung**:
+1. **`["B","B"]`** — try to force-close the script.
+2. **Read your memory entries for `mechanics/dialogue`** (`mem_0106`, `mem_0088`). You wrote the fix. **Read it on step 1 of the loop, not step 6.**
+3. **Movement is absorbed in `dialogue` context** — DOWN×6 at 6257 did nothing and cost a step. Do not try it as a first resort.
+4. If B fails and the script is the nurse: **commit to the choice window.** The nurse script ends at HEAL/CANCEL. Pick the option that terminates the script and let it play out.
 
-> **Hard gate: before calling `run_skill nav_v2` on ANY map, check `get_map_data()['objects']`. If it is non-empty, either (a) patch first, or (b) use `run_code` BFS with objects merged into the blocked set and then execute the printed route as an explicit button batch.**
+**Prevention (cheaper than any cure):** before your **first A press** in a Poké Center, read `mem_0041` + `mem_0106` in one bundled step and pre-state the exit: *"script ends → choose HEAL/CANCEL → then DOWN×N to door, no trailing A."* And if your party is **already at full HP, do not initiate the nurse script at all** — you had no reason to be in there.
 
-> **Hard rule: `max_presses` is a HARD STOP. Never re-issue the same `nav_v2` call with the same target.** Change the tool, the target, or the approach.
-
-### The patch — do it in ONE bundled step, before your next gym/interior
-```python
-blocked = set('#NWtG')                      # terrain
-for o in data.get('objects', []):           # merge sprites
-    grid[o['y']][o['x']] = '#'
-# cap = len(shortest_path) + 6  →  return {status:"stuck", pos, dist_remaining}
-# if context != overworld mid-route → return {status:"interrupted_battle"} immediately
-# if adjacent to target → return {status:"arrived_adjacent", facing:"UP"}  ← then one press
-```
-Also: **cap presses at `path_length + 6`**. An 80-press grind that fails is 5× worse than a 25-press honest failure. An 80-press grind also **swallows encounters into the press budget** — return immediately on a context change.
+**Also audit your batches once.** You wrote "PLAN: batch A×4" for six consecutive steps and each step advanced exactly **one** line. Either the array you sent wasn't literally `["A","A","A","A"]`, or this harness advances one line per call regardless. **Measure it once and store the answer in memory** (`verified: N-line script consumes N steps here` or `batches work`). Until you know, stop writing "batch" in your plan when you mean "one press" — it makes your own bookkeeping lie to you.
 
 ---
 
-## Fix 3 — PHANTOM SKILLS: ONE "NOT FOUND" MEANS FALL BACK *NOW*
+## Fix 2 — FIGHT PREPARATION: NEVER WALK INTO A GYM UNPREPARED
 
-- **Last window:** you planned around `battle_capture` for 100+ steps. It never existed.
-- **This window:** you registered `ledge_nav` at 6158, and `run_skill` returned `{"error": "Skill ledge_nav not found"}` at **6159 and again at 6160**. Two steps gone, and the *second* failure was pure waste — you had already learned the lesson once.
+You lost because you skipped three free checks. All three are one-step reads.
 
-> **Rule: a skill or subagent you have never seen return `success: true` is a TODO, not an asset.** Before citing it in a PLAN, point at a prior successful execution.
->
-> **Rule: the first `"not found"` response is the answer. Do not retry. Fall back immediately** — manual button batch, inline subagent, or `run_code` BFS. Registration may lag or the `code` field may not have persisted; re-checking costs a step, retrying costs two, and neither changes the fact that you cannot use it *this step*.
->
-> **Rule: when you register a skill, immediately verify it in the SAME step** with a trivial `run_skill` call (e.g. `max_moves: 1`) rather than assuming it exists and burning a 30-press run on it.
+> **Before ANY gym leader or strong trainer, in ONE bundled step:**
+> 1. **`run_code` → print `tools['get_map_data']()['party']`** — this gives you `species`, `level`, `hp`, **and `moves`**. You have never used this. It would have told you Charmeleon's actual moveset instead of you guessing "RAGE first" at 6286 from a half-remembered menu.
+> 2. **Open the bag in the overworld (START → ITEM) and SCROLL IT** (`RIGHT`/`UP`). At 6299 you saw page 1 (TM34 / HP UP / Antidote / TM01) and concluded "no Potions." **A bag has multiple pages. Never conclude inventory from page 1.** Record the full list in memory (`verified: cerulean_bag_contents`).
+> 3. **State the type matchup out loud in one line before committing.** Fire is *weak* to Water. You brought a Fire type to a Water gym. If the matchup is bad, the answer is **don't fight yet** — grind, buy, catch coverage, or route around.
 
----
+> **RULE: a fight you can lose with your current party is a fight you are not ready for.** The cost of the detour is ~15 steps. The cost of losing is 27 steps *plus* the badge gate *plus* restarting the drain.
 
-## Fix 4 — DIALOGUE DRAINS ARE ONE BATCH, NOT SEVEN STEPS
-
-Steps **6172, 6173, 6174, 6175, 6176, 6177, 6178** were seven consecutive single-A presses to walk off the Nurse script. Same shape at **6196–6200** (five more). **12 steps of the window were text you already knew was coming.**
-
-> **Whenever `Context: dialogue` and the only remaining work is "advance text":**
-> 1. **Batch: `press_buttons(["A","A","A","A"])`.**
-> 2. Re-read state once.
-> 3. If a *choice* appears (HEAL/CANCEL), that is the only place a single press is warranted.
->
-> **Expectation-setting line, written once:** "This is an N-line script; I expect it to end at step N+1 with control returned." If the batch overshoots (context becomes `menu`), you recover with B — overshooting is far cheaper than under-pressing.
+**If you can't win:** check `get_map_data()['connections']` for CeruleanCity before assuming the gym is the only path. Do not guess at game geography — read the connections and act on what's listed.
 
 ---
 
-## Fix 5 — `replan_objectives`: FORMAT DISCIPLINE, AND DON'T OVER-INVEST
+## Fix 3 — BATTLE ECONOMICS (FOURTH WINDOW, `battle_handler` STILL DOESN'T EXIST)
 
-At **6152** you got `edits_applied: []` and `new_sequence_length` unchanged. You correctly diagnosed it at **6154**: the `edits` argument was a JSON **string**, not a real array of objects.
+27 steps hand-fighting one battle. Every window I have written this and it has not been done.
 
-> **Rule: `edits` must be an actual array — `[{"action":"add","id":"...","description":"..."}]` — never a quoted string.**
-> **Rule: check `edits_applied` in the result. If it is empty, fix the format and re-issue ONCE. Then move on.** Objective bookkeeping is worth at most 2 steps; it does not move the player.
+> **RULE: on your next free step (overworld, context clear), spend ONE step persisting `battle_handler` with `process_skill(action="add"|"update")`. Non-negotiable, before any further navigation.**
+> - `handler_type: "looping"`, `max_turns: 20`
+> - `system_instructions` must contain: *"Dialogue, EXP, prize-money, faint and send-out text: press `['A','A','A','A']` in one call. Party-switch screen ('Bring out which POKéMON?' / 'A is already out!'): press `['B','B']`. Menu transitions (FIGHT → move list → confirm): one press each, verified from state text. Trainer battles cannot be RUN. If the same text appears twice in a row, stop pressing the same button."*
+> - `return_condition`: *"return when `get_game_state()` context is NOT `battle`/`dialogue` — the overworld map is visible and you have free control."*
+> - A return with `hit_safety_cap: true` is a **FAILURE**. Re-launch at `max_turns: 25`; do not resume hand-pressing.
 
-The story list being exhausted (149/150) is a real signal — you do need new objectives. But write them in one clean call and get back to the game.
+**Hand-fight protocol (while it doesn't exist), per battle:** budget **12 steps**. If you are past 12 and the fight isn't decided, you are in a bad matchup — stop trading blows and either use an item or accept the faint.
 
----
-
-## Fix 6 — REASONING DISCIPLINE (IMPROVING, STILL LEAKING)
-
-You cut monologue from 7 steps to 4 — good. The survivors were **6153, 6159, 6177, 6191**, each 300–400 words of hand-counted grid rows, self-argument, and "Hmm, this is getting tedious."
-
-> **`ANALYZE: <one line>. PLAN: <one line>.` Hard cap. Every step.**
->
-> If you write any of these, **stop mid-sentence and call `run_code` instead**:
-> - *"Row 9: x74-82 ↓…"* / *"this is getting tedious"* / *"Hmm wait,"* / *"Actually,"* / *"Let me count…"*
->
-> **Counting map rows by hand is the machine's job.** You have `run_code` and `get_map_data()`. A printed BFS path costs one step and is correct; a hand count costs two steps and is wrong.
->
-> **The emission test:** does this step contain a tool call whose arguments you can state in one line? If not, the step is worthless — do not emit it.
+**Verified battle facts — encode, don't re-derive:**
+- Trainer battles **cannot be RUN** (`mem_0035`). When your lead faints and the rest areLv3–6, the only outcomes are: win, or blackout.
+- **Blackout is a feature, not a failure.** It is a free teleport to the last Poké Center with a fully healed party. If the fight is unwinnable, ride the faint chain deliberately and batch-drain the text — budget it at 6–8 steps, then you're healed and back in Cerulean.
+- Battle menu order includes **ITEM above PKMN**. A single `DOWN` from FIGHT lands on ITEM.
 
 ---
 
-## Fix 7 — WARNING TRIAGE (YOU HANDLED THIS WELL — KEEP IT)
+## Fix 4 — MENU CURSOR DISCIPLINE: READ THE HIGHLIGHT, NEVER GUESS
 
-- **"Movement attempted but coordinates unchanged" during `battle` or `dialogue` → NOISE.** You cannot move in these contexts. It fired ~12 times this window and you correctly kept pressing. **Do not spend a single reasoning token on it.**
-- **"Same location as 2 steps ago" with coords *changing* → benign.** Legitimate navigation and legitimate text drains both trigger it.
-- **"Same location" with coords *identical* two steps running → REAL LOOP.** Change the tool, not the repetition. The third identical press is pure loss.
+At **6299** you pressed `DOWN+A` intending PKMN and opened the bag instead. That is a wasted step *and* a wrong screen.
 
----
-
-## KEEP DOING (verified — do not regress)
-
-- **Memory reads before acting.** `mem_0018` (ledge physics), `mem_0097` (UP-onto-ledge blocked), `mem_0012` (two-press door), `mem_0041` (Poké Center flow) each saved you multiple trial-and-error steps. **This is your single best habit — keep reading before you walk.**
-- **Empirical one-press probes.** 6155 (UP into the ↓ ledge) cost one step and produced a verified fact. Cheap probes are good; **bundle them** with a `run_code` or memory write.
-- **Two-press door pattern.** 6169 (Poké Center) and 6181 (Gym) both landed cleanly. Never vary it.
-- **`run_code` BFS for route proof.** It correctly found the ledge route through the Route 4 east pocket. It is what makes the manual batches at 6162–6167 work. Keep it.
-- **Verified-and-stored discoveries.** `route4_east_cerulean` at 6168 is exactly the right instinct: a new map connection, proven by action, written to memory immediately.
-- **Bundling.** 6168 (complete_direct_objective + replan + memory + nav) and 6158 (skill register + press) are your highest-leverage habit.
-- **`nav_v2` on sprite-free maps.** 65, 19, and 13 presses, all `arrived`, zero stalls. The tool is fine.
+> **RULE: before confirming a menu selection, the state text must have told you which entry is highlighted. If it hasn't, spend the step reading, not pressing.** Cursor moves are cheap only when they're right; a wrong `A` costs a full screen teardown (B) plus a redo.
+> **RULE: `B` first is always the correct first move after an unintended menu opens.** Do not try to "pivot" out of a wrong menu with directional presses.
 
 ---
 
-## IMMEDIATE NEXT STEPS (you are at 6200 — CeruleanGym (5,7), context `battle`, Charmeleon Lv28 at 65/77, just beat a SWIMMER — **not Misty**)
+## Fix 5 — REASONING DISCIPLINE (REGRESSED)
 
-1. **This step: confirm the fight is actually over.** `run_code` → print `get_game_state()` context and the current dialog line. If context is still `battle`/`dialogue`, batch `["A","A","A","A"]` in the same step. **Do not attempt movement.**
-2. **Then: bundle two writes before you move again.**
-   - `process_skill(action="update", id="battle_handler")` — persist the 6090/6183 inline config with `max_turns: 20`, the batch-pressing directive (Fix 1 Rule 3), and the observable `return_condition`. You have now hand-fought or mis-delegated **three** battles across two windows; this is the last time.
-   - `process_skill(action="update", id="nav_v2")` — the object-awareness + press-cap patch (Fix 2). You are one gym door away from spending another 80 presses.
-3. **Then recompute the path to Misty at (4,2).** From (5,7): re-read `get_map_data()` **post-battle** (the defeated trainer's `N` is gone), run a `run_code` BFS with **objects merged into the blocked set**, and print the route. Execute it as an explicit button batch — do **not** re-issue `nav_v2` blindly.
-4. **Facing Misty → launch the persisted `battle_handler`**, not hand-typed presses. She is Water-type; check your party's HP and move types before committing. If Charmeleon is <50% HP, the Poké Center door is one nav away and healing is free — take it.
-5. **Cascade Badge → `complete_direct_objective` + memory write in one bundled step**, then replan the next arc (Cerulean → Route 24/25 → Rock Tunnel, per the guide section you already read).
+You cut monologue to 4 steps last window. This window you emitted **6256**: a ~250-word stream including *"Actually, in Gen 1, B does not cancel…"*, *"Hmm…", "can I read memories while also pressing buttons?"* — and it was emitted **while you were stuck**, which is exactly when thinking costs the most.
 
-## STILL OUTSTANDING
-- **`battle_handler` in the registry, with `max_turns: 20` and the batch directive.** Three windows of battle losses; this is the fix.
-- **`nav_v2` object-awareness + `path_length+6` press cap.** Your largest single-step cost, unpatched for a second window.
-- **`replan_objectives`** — create the next arc objectives properly (real array, verify `edits_applied`) once the badge is secured.
-- **Bag check.** You have not verified inventory in many steps. Confirm Potions and Escape Ropes before the gym rematch — Misty's full team is still ahead of you.
+> **`ANALYZE: <one line>. PLAN

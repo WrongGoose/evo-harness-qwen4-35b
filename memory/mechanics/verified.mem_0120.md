@@ -1,0 +1,3 @@
+# VERIFIED battle menu offsets + forced-switch party screen + empty Potions bag (steps 6284-6299)
+
+Battle main menu column order is FIGHT / ITEM / PKMN / RUN, and offsets count one DOWN per entry: from FIGHT, one DOWN lands on ITEM (opens the bag), TWO DOWNs are needed for PKMN. Down+A intending PKMN opened the bag instead. Forced-switch screen after a faint: cursor starts on party slot 1; DOWN cycles slots; confirming a fainted slot yields 'There's no will to fight!' and returns to the same screen (loop until a live mon is chosen). Bag inspected in-battle at step 6299: TM34, HP UP, Antidote, TM01 — no Potions on the visible page, so there is no in-battle healing resource. One press per menu transition still applies (mem_0061); B closes the bag without leaving battle.
