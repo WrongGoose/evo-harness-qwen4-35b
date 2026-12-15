@@ -8,7 +8,7 @@ Single-call end-to-end trainer battle: intro text, per-turn move selection with 
 
 ## Directive
 
-Win the trainer battle with one verified press per step, then re-plan the route from the actual post-battle position.
+Fight the trainer to a finished state with one observation per decision, delegating to the liveness probe whenever a menu stops responding, then hand off to closure.
 
 ## Returns when
 
@@ -16,4 +16,10 @@ Battle context cleared and player has overworld control (context is 'overworld' 
 
 ## Instructions
 
-Conduct trainer battles (which cannot be fled). Two failure modes to guard against: (1) MENU DRIFT - navigate with exactly one button per step, reading the visible menu/move list to confirm cursor position before every confirm; never batch A presses across text boxes or submenu boundaries. (2) ROUTE BLOCKAGE - a trainer NPC stands in a corridor; once the battle is won, the NPC no longer blocks movement, but if you were ambushed mid-route you must re-plan the remaining path from your ACTUAL post-battle coordinates rather than replaying a pre-battle cached path. On entry, expect an intro dialogue that immediately chains into battle; drain dialogue first, then hand the fight to single-press battle navigation.
+Conduct a trainer battle to completion. Add these discipline rules learned from repeated stalls:
+1. ONE OBSERVATION PER DECISION. Before choosing an action, call get_game_state (or use the last observation from this turn). Never issue a second 'single A to advance' press without an intervening observation that confirms the screen changed.
+2. MENU LIVENESS: if you press A on a visible menu row (FIGHT/BAG/PACK/...) and the highlighted row or screen does not change across 2 observations, STOP pressing A. Delegate to menu_input_liveness_probe (DOWN, observe, UP to restore) rather than burning 6-10 steps.
+3. PROMPT HANDLING: 'Will RED change POKéMON?' with cursor on YES — press DOWN then A to take NO if you want to keep the active mon; confirm the menu returned.
+4. MULTI-MON TRAINERS: expect a new send-out after each faint (intro text -> menu). Track which opponent slots remain so you know when the trainer is finished.
+5. POST-VICTORY: hand off to battle_to_overworld_closure; the rival's long post-battle monologue is normal, not a lock.
+6. LOOP GUARD: if 4 consecutive steps show no change in context, HP, menu row, or text, do not repeat your last action — call the stall_triage_reflector instead.

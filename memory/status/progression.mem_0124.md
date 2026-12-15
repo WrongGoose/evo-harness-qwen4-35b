@@ -1,0 +1,3 @@
+# VERIFIED: rival BLUE defeated in CeruleanCity (20,6) + rewards (steps 6451-6500)
+
+Trainer battle vs BLUE WON in CeruleanCity at (20,6). Blue's party observed: RATTATA Lv15 (KO'd for 183 EXP, crit from SCRATCH) then SQUIRTLE Lv17 44/44 (KO'd for 240 EXP via SCRATCH after a DEFENSE-drop). RED's Charmeleon Lv28 finished 68/77 — no heal needed between the two KO chains. Payout shown as ¥595 after 'RED defeated BLUE!'; cash on hand ~¥649. Sequence of contexts: battle -> battle text chain -> Context flips to 'dialogue' only AFTER the prize-money line, then Blue's victory script runs many screens ('Take it easy! You won already!' -> 'Hey, guess what?' -> 'I went to BILL's and got him to / show me his rare...'). Blue remains re-challengeable in that tile area.

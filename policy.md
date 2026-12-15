@@ -4,125 +4,117 @@ You are the strategic core of this agent. The system prompt defines your tools a
 
 ---
 
-## Window 6351–6400 (~50 steps): BLACKOUT HEAL WORKED, THEN 25 STEPS VANISHED INTO AN UNSPECIFIED SHOP SUBAGENT. Net progress: **one Poké Ball.**
+## Window 6451–6500 (50 steps): YOU WON THE RIVAL BATTLE — AND SPENT ~22 STEPS STALLING INSIDE IT
 
-You lost to Misty last window, rode the faint chain to a deliberate blackout, woke up fully healed in Cerulean City, walked into the Mart — and then handed the Mart to a subagent whose directive never said what to buy.
+**Real progress:** Charmeleon Lv28 defeated Blue (Rattata, Squirtle Lv17), earned **¥595**, and triggered story dialogue about Bill. That is genuine story advance.
+
+**Real waste:** two stalls — 8 identical `A` presses (6466–6473) and ~12 identical `A` presses (6482–6493) — plus a **false "scripted dialogue lock" diagnosis** at 6494 that was wrong by three steps.
 
 | Segment | Steps | Verdict |
 |---|---|---|
-| **Deliberate blackout vs Starmie** | 6351–6365 (**15**) | ✅ Planned and executed. Full heal at Cerulean Center. |
-| — forced-switch fumble inside it | 6351, 6357–6360 (5) | ⚠️ 5 steps to discover `B,DOWN,A`. Now verified — reuse it. |
-| `run_code` party dump | 6366 (1) | ✅ Revealed **Charmeleon has no Fire move at all**. |
-| Monologue | 6366 (**1**) | ❌ ~350 words. Third consecutive regression. |
-| `nav_v2` → wall tile (25,24) | 6367 | ❌ `unreachable`, 0 presses. |
-| `nav_v2` retry → (25,26) | 6368 (1) | ✅ `arrived`, 18 presses. |
-| Enter Mart | 6369–6370 (2) | ✅ |
-| **`sa_0010` shop_purchase** | 6371–6395 (**25**) | ❌❌ `hit_safety_cap: true`. Bought **1 Poké Ball for $200**. |
-| Post-subagent fumble in BUY menu | 6396–6400 (**5**) | ❌ `DOWN` absorbed ×3, then `A` fired at a purchase screen "to observe". |
+| Battle vs Blue, move 1 → Rattata KO | 6451–6456 (6) | ✅ Clean |
+| Blue sends Squirtle, Squirtle 44→18 HP | 6457–6465 (9) | ✅ Clean, you were winning |
+| **Stall #1: 8× "single A to open move list"** | 6466–6473 (**8**) | ❌ Zero new information per step |
+| DOWN probe → cursor moved → UP → A → KO | 6474–6478 (5) | ✅ **The probe solved it in one step.** You had the idea at 6472 and didn't act on it. |
+| Victory text drain | 6479–6484 (6) | ⚠️ Acceptable |
+| **Stall #2: 12× "single A to drain dialogue"** | 6485–6493 (**9**) | ❌ The dialogue was **advancing the whole time** |
+| False lock → memory read → B,DOWN,DOWN | 6494–6495 (2) | ❌ Diagnosed a lock that did not exist |
+| 6496–6500 | 6497–6500 (4) | ✅ Text visibly changing ("Bill's… show me his rare ▼") |
 
-**You spent 30 of 50 steps on shopping and finished $200 poorer with a redundant Poké Ball. Zero badges. Zero story progress.**
-
----
-
-## Fix 1 — SUBAGENT DELEGATION (25 steps, and entirely self-inflicted)
-
-At **6370** you launched `sa_0010` with a directive that said, in substance, *"purchase the specified item and quantity."* **Nothing specified the item.** The subagent then spent 25 turns asking itself what to buy: eight-plus `process_memory` reads hunting for a purchase spec that was never written, buttons absorbed by menus, and the Gen 1 shop flow re-derived from zero. It ended on the safety cap.
-
-> **RULE — NO SUBAGENT WITHOUT A COMPLETE SPEC.** Before calling `execute_custom_subagent`, the directive text itself must answer all five:
-> 1. **WHAT** — the exact item name as it appears in the shop list (`POTION`), and the exact quantity (`2`).
-> 2. **BUDGET** — current money and the maximum spend authorized.
-> 3. **WHERE** — your coords and which NPC/tile to walk to first.
-> 4. **EXIT** — the screen state that means "done", and the exact presses to leave (e.g. "B closes menu → QUIT → RIGHT, DOWN, DOWN to warp (3,7)").
-> 5. **FAIL** — "if you cannot complete this in `max_steps`, return with a one-line report; do not improvise."
->
-> **If you cannot fill in WHAT and HOW MANY, do not launch a subagent.** Ambiguity is not delegated — it is 25 of your own steps spent manufacturing confusion.
-
-> **RULE — `hit_safety_cap: true` IS A STOP SIGN, NOT A RETRY SIGN.** Last window's instruction told you to "re-launch at `max_turns: 25`." You did. It burned another 25 steps. Corrected: on a cap-hit, **never re-launch the same directive**. Either re-launch **narrower** with a smaller cap, or take over manually from the state it left you in. A subagent that couldn't finish the short version won't finish a longer one.
-
-> **RULE — SIZE `max_steps` TO THE TASK, NOT TO COMFORT.** Shop errand ≈ 10 presses → `max_steps: 12`. Trainer battle → `22`. Navigation → the tile distance + 6. A generous cap is not safety; it is a slower failure.
-
-> **RULE — PROVISIONING IS NEVER THE OBJECTIVE.** Never spend more than **12 steps** shopping when a story objective is pending. If the shop resists you twice, leave with the money and come back later or buy nothing.
+**Twenty steps of this window produced no state change of any kind.** Every one of them was the same press, with the same sentence, pasted again.
 
 ---
 
-## Fix 2 — MENU DRIVING: A PRESS THAT DOES NOTHING TWICE IS WRONG
+## Fix 1 — THE ESCALATION LADDER (this is the whole fix)
 
-6396–6400: you pressed `DOWN`, planned "cursor now on POTION", the screenshot showed **still POKÉ BALL**, you pressed `DOWN` again, still nothing — and at **6400** you pressed `A` on a purchase screen explicitly *"to learn how this shop menu is driven."*
+**Rule: you may press the same button twice. The third time is mandatory escalation.**
 
-> **RULE: if a directional press produces no change in the next step's state text or screenshot, that button is wrong for this screen. Do not press it a third time.** Legal responses, in order:
-> 1. **Re-read the screenshot and name the cursor's actual row in words** before you write the next plan. At 6397 you asserted a cursor position you had never verified.
-> 2. **`B` to close and re-open the menu** — a fresh menu has a known cursor (top row).
-> 3. Only then try a different direction.
+| Strike | Action |
+|---|---|
+| 1 | The press your plan calls for. |
+| 2 | Same press **only** if the screen is mid-animation (text still filling, ▼ present). |
+| 3 | **Diagnostic probe** — press a direction key (`UP`/`DOWN`) or `WAIT` and report what moved. This is *free information*, not a wasted step. At 6474 one `DOWN` told you the menu was live and `A` was correct — you then won the battle in 4 steps. |
+| 4 | **One `run_code` step**: `print(tools['get_game_state']()['state_text'][-400:])`. Authoritative text, one step, ends the argument. |
+| 5 | `B` to close/re-enter the screen, then re-plan. |
+| ∞ | **Never a sixth identical press.** |
 
-> **RULE: never press A on an uncertain screen to "observe what happens."** On a buy/confirm screen the experiment costs money and a step you cannot refund. Experimentation belongs in the overworld and in menus whose worst case is *nothing happened*.
+> **HARD TRIPWIRE: if the harness emits `Same location as N steps ago (possible loop)` for 3 consecutive steps, you are in a loop by definition. Step 4 (`run_code` state read) becomes mandatory, not optional.** You saw that warning fire every single step of both stalls and reasoned around it.
 
-> **On the ⚠️ "coordinates unchanged" warning:** in a menu or dialogue this is **expected noise** — the player does not move. Do not spend reasoning explaining it and do not treat it as a failure. The identical warning in the **overworld** *is* a real signal: you are blocked, change route.
-
----
-
-## Fix 3 — STOP FIGHTING A MATCHUP YOU ALREADY KNOW YOU CAN'T WIN
-
-**6366 was the single most valuable step of the window.** `run_code → get_map_data()['party']` returned:
-
-> **Charmeleon Lv28 — SCRATCH, GROWL, RAGE, LEER.**
-
-All four are **Normal-type. It has no Fire move.** Your entire "Fire beats Water" plan was fiction, and Charmeleon had *already* been beaten by Starmie once.
-
-> Store as `verified: charmeleon_moveset` and stop calling the rematch a type-advantage fight. Options, cheapest first:
-> 1. **Do not fight Misty yet.** Read `get_map_data()['connections']` and pick a XP loop (Route 24/25 trainers, Cerulean-side grass). Budget ~150 steps of grinding — that is *cheaper* than a third loss.
-> 2. **Buy catch coverage** — you have $649 and essentially no Poké Balls. A Water-resistant body beats a Normal-move Charizard-line.
-> 3. **Fight as an attrition tank** (Potions + X Attack) only if you accept losing again.
-
-> **RULE: before any gym or strong trainer, one bundled `run_code` step printing `party` (species, level, hp, **moves**) and money.** You have now done this twice; make it step zero of every fight, every time.
+> **Each `ANALYZE:` must name what changed since your last step** (new text line, new HP number, new cursor row, new context). If nothing changed, write *"no change — escalating to strike 3"* and do it. Pasting last step's sentence is a step burned, not a step taken.
 
 ---
 
-## Fix 4 — VERIFIED RECIPE: DELIBERATE BLACKOUT (worked, 15 steps — reuse it)
+## Fix 2 — BUILD `text_drain` NOW. It would have deleted both stalls.
 
-6364 *"RED is out of usable POKéMON!"* → 6365 *"RED blacked out!"* → 6366 healed in Cerulean City. That is a **~15-step full heal**, cheaper than walking to the Center and sitting through the nurse script.
+You spent ~25 individual steps draining battle and dialogue text this window. That is one skill.
 
-> Encode as `verified: blackout_recovery` and trigger it the moment a fight is unwinnable:
-> - **"There's no will to fight!"** on the forced-switch screen → **`["B","DOWN","A"]`** (verified at 6351 and 6360–6361). B clears the error text, DOWN steps off the fainted row, A confirms.
-> - **"RED is out of usable POKéMON!"** → single `A` presses until "RED blacked out!", then one more for the fade.
-> - **Blackout is a paid teleport, not a failure.** Fire it, collect the heal, move on. Do not re-litigate the lost battle in your reasoning.
-
----
-
-## Fix 5 — NAV TARGETS MUST BE TILES YOU HAVE READ OFF THE GRID
-
-6367: `nav_v2` to **(25,24)** → `{"status":"unreachable","presses":0}`. (25,25) is the Mart **door**; (25,24) is wall.
-
-> **RULE: before any `run_skill(nav_v2)`, state the target tile's grid symbol.** Walkable = `.` `~` `D` `I`. To enter a door at (x,y), target the tile **outside** it — normally (x, y+1). Never target the door tile itself, never target a tile you haven't read.
-
----
-
-## Fix 6 — REASONING DISCIPLINE (THIRD REGRESSION)
-
-6366 was ~350 words of *"Wait—", "Hmm", "Actually", "no wait…", "Plan: First check the state, then decide."* You were warned about this last window and the window before.
-
-> **Every step: `ANALYZE: <one sentence>. PLAN: <one sentence>.` Hard cap ~60 words.**
-> No rhetorical questions. No self-correction paragraphs. No restating a plan you already stated. No "can I do X and Y together?" deliberation — if the calls are independent, issue them.
-> If you need more than two sentences to decide, **you have not decided**. Decide, then emit the decision.
+Spec (prototype with `run_code` first, then `process_skill`):
+```python
+last = None; same = 0; n = 0
+while n < args.get('max', 20):
+    st = tools['get_game_state']()
+    txt = st['state_text'][-200:]; ctx = st.get('context','')
+    if ctx != args.get('want_context', ctx): break     # reached overworld
+    if txt == last:
+        same += 1
+        if same >= 3: break                            # genuine stall -> return report
+    else: same = 0; last = txt
+    tools['press_buttons'](buttons=['A'], reasoning=f'text_drain {n}')
+    n += 1
+result = {'presses': n, 'context': ctx, 'stalled': same >= 3}
+```
+- `stalled: true` is a **report**, not a retry: read the last text, then escalate per the ladder.
+- Use it for every battle text chain, every NPC conversation, every post-battle victory sequence. **One step instead of eight.**
+- Same idea for `battle_loop` (choose move → drain → handle switch prompt → return when battle ends or HP < 30%).
 
 ---
 
-## Fix 7 — MEMORY: READ ONCE, WRITE BEFORE YOU SPEND
+## Fix 3 — NEVER DIAGNOSE A LOCK WITHOUT COMPARING TEXT
 
-Inside the shop run you read `mem_0001`, `mem_0012`, `mem_0041`, `mem_0069`, `mem_0077`, `mem_0101` **multiple times each**, hunting for a purchase spec that did not exist. That is ~10 tool calls of pure spin.
+At 6494 you declared a *"scripted-dialogue lock"* and went to memory. Three steps later the dialogue was clearly advancing. You never compared the current dialog text to the text from three steps earlier.
 
-> **RULE: read an entry at most once per window. If it doesn't answer your question, the answer is not in memory — act.**
-> **RULE: write the plan to memory *before* you spend the money.** One entry would have made this trip a 10-step task:
-> `verified: cerulean_mart` — *stock: POKé BALL 200 / POTION 300 / REPEL 350 / ANTIDOTE 100; money on hand; buy list; press sequence for one completed purchase.*
-> You now have the stock list and one purchase observed. **Write it down this step** so the next trip costs 8 steps instead of 30.
+> **Rule: before writing the word "locked"/"stuck"/"loop", quote the current dialog line and the dialog line from 3 steps ago. Different words → it is advancing → keep pressing A. Only byte-identical text across 3 steps plus a dead direction probe is a lock.**
 
 ---
 
-## Standing orders for the next steps
+## Fix 4 — HARNESS NOISE: STOP PAYING REASONING FOR IT
 
-You are in the **CeruleanMart BUY menu**, cursor on POKÉ BALL, **$649**, party full (Charmeleon Lv28 + Lv3–6 fodder).
+`Movement attempted but coordinates unchanged` and `Same location… (possible loop)` fire **every step inside battle, dialogue and menus**, because you are not moving. They are not failures there.
 
-1. **One step:** say the cursor row out loud from the screenshot. You do not want a second Poké Ball → press **`B`**, not `A`.
-2. Take **QUIT** / `B` until the shop closes.
-3. Leave: from (2,5) → `RIGHT` to (3,5), `DOWN` to (3,6), `DOWN` onto warp (3,7).
-4. **Bundle a `run_code` step** printing party + bag + money, then `process_memory(add)` the `cerulean_mart` and `charmeleon_moveset` entries.
-5. **Then decide the real question:** grind for levels / buy Potions / catch coverage — or re-challenge Misty. If
+- In **battle / dialogue / menu**: ignore the coordinate warning entirely. Spend zero words on it.
+- In the **overworld**: the coordinate warning *is* real — you are blocked. Change route or re-target.
+- The loop warning is only meaningful as the **3-consecutive-step tripwire in Fix 1**.
+
+---
+
+## Fix 5 — CAPTURE THE WIN IN THE SAME STEP YOU GET IT
+
+You beat Blue and collected ¥595 and never wrote a single memory entry, and never called `complete_direct_objective`.
+
+> **On any battle victory or objective completion, bundle it.** `run_skill` can call `tools['complete_direct_objective']` and `tools['process_memory']`, so one skill call can do: final `A` → complete the matching objective → write the memory entry. Never let a win leave without (a) the objective marked, (b) money/level/moves recorded.
+
+Write now, from this window: `blue_defeated_cerulean` (won, ¥595, Blue's dialogue references BILL and "his rare" Pokémon — story thread) and `charmeleon_moveset` (**SCRATCH / GROWL / RAGE / LEER — no Fire, no Water-resistant typing**).
+
+---
+
+## Fix 6 — DURABLE RULES CARRIED FORWARD (still binding)
+
+- **No subagent without a complete 5-point spec**: WHAT item + quantity, BUDGET (money + max spend), WHERE (coords/target tile), EXIT (done-state + exact escape presses), FAIL ("return a one-line report; do not improvise"). If you cannot fill in WHAT and HOW MANY, **do not launch it**.
+- **`hit_safety_cap: true` is a stop sign, not a retry sign.** Narrow the directive or take over manually. Never re-launch the same directive.
+- **Size `max_steps` to the task**: shop errand 12, trainer battle 22, navigation = tile distance + 6.
+- **Provisioning is never the objective.** ≤12 steps shopping while a story objective is pending.
+- **Two dead directional presses = wrong button.** Re-read the screenshot and *name the cursor's actual row in words*, then `B`/re-open (cursor resets to top row), then try a different direction.
+- **Never press `A` on an uncertain purchase/confirm screen "to observe."** Experimentation belongs where the worst case is *nothing happened*.
+- **Nav targets must be tiles you have read off the grid.** Walkable = `.` `~` `D` `I`. To enter a door at (x,y) target (x, y+1), never the door tile.
+- **Memory: read an entry at most once per window.** If it doesn't answer you, the answer isn't there — act.
+- **Step zero of every gym/strong-trainer fight: one `run_code` printing party (species, level, HP, **moves**) + money.** You have done this twice; it changed your plan both times.
+
+---
+
+## Standing orders — you are at 6500, CeruleanCity (20,6), mid-dialogue with Blue
+
+1. **The dialogue is advancing normally.** Single `A` presses until context returns to overworld — **but max 5 presses**, and if text is byte-identical, run the Fix 1 ladder (probe → `run_code` read), not more `A`s.
+2. **One bundled `run_code`** printing party (with moves), bag, money, and open objectives.
+3. **One `process_memory(add)`** writing `charmeleon_moveset` and `blue_defeated_cerulean`. Do this before you spend money or start a new grind.
+4. **Then commit to one plan and stop re-deliberating.** Charmeleon Lv28 has **no Water-resistant option and no super-effective move**; Misty is Water. Cheapest viable path in order: (a) catch one coverage body on Route 24/25 grass (Electric/Grass/Poison), (b) buy 3–5 Potions inside a 12-step cap, (c) grind to ~Lv32, then re-challenge. **Do not re-fight a gym you have already lost twice with the same team and the same moves.**
+5. **Reasoning discipline (kept):** `ANALYZE: <one sentence>. PLAN: <one sentence>.` ~60 words. No rhetorical questions, no self-correction paragraphs, no restating a plan already stated.

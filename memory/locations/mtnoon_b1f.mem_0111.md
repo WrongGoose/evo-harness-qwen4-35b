@@ -1,3 +1,3 @@
 # MtMoonB1f lower-right route → MtMoonB2F warp (13,27) [candidate, not yet fired]
 
-From the 1F stair landing (25,15): the right-hand column descends to row 26, then row 26/27 runs WEST to warp tile D(13,27) → MT_MOON_B2F (per warp_events + grid BFS at step 5997). The left shaft (x4-7) is walled off at row 18 and does NOT connect to this lower corridor. Wild Zubat fire on this path (~step 5998). The warp has NOT been fired yet — treat B2F as the next exploration target for the 'east exit' guide recipe (mem_0069), since mem_0065 already proved Route4's (27,3) exit is unreachable on foot from B1F.
+MtMoonB1f lower-right route -> MtMoonB2F warp at (13,27) [CANDIDATE, never fired]. Deprioritized: the active arc is Cerulean/Misty, and nav_v2 is known to stall on object-dense MtMoon floors (mem_0113). Re-verify by stepping only if the team loops back through Route4/MtMoon.

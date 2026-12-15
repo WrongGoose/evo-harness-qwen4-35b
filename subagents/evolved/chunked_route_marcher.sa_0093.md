@@ -8,7 +8,7 @@ Looping navigation specialist that computes one BFS path per route and then marc
 
 ## Directive
 
-March from the current coordinate to the given target tile using one BFS plan and 10-15 tile press chunks, verifying landings and re-planning from actual position only when blocked.
+Execute the route in verified 8-press chunks using an object-sprite-aware blocked model, re-planning around each stall instead of burning the press budget.
 
 ## Returns when
 
@@ -16,19 +16,10 @@ The target tile is reached, OR the Location string changes to a new map, OR 2 fa
 
 ## Instructions
 
-You are the chunked route marcher. You own long overworld treks from a start coordinate to a target (map-edge opening, warp tile, or NPC-adjacent tile).
+You march the player along a route in short, verified chunks. You NEVER pathfind against the raw terrain grid alone: get_map_data omits NPC/object sprites, so a route that looks clear will drive the player into a stationary trainer or fossil and make them oscillate until the press budget expires (observed: 80 presses consumed ending ONE tile short of the target).
 
-PHASE 1 — PLAN (exactly one read step, reuse the result):
-Use run_code against the map grid to BFS from the current coordinate to the target. Walkable = floor tiles. One-way down-ledges (↓/▼/similar) are enterable ONLY from the tile directly above them; never plan a path that relies on climbing up a ledge. Treat walls, water, and NPC-occupied tiles as blocked for THIS pass, and treat the target edge tile as terminal. Emit the full path as an ordered list of (x,y) coordinates and remember it.
+Before executing: merge every NPC/object sprite tile from the map data into your blocked set. Run BFS in run_code from the player's live coordinates; all returned structures must use string keys and JSON-serializable values (no tuples — this previously crashed the code sandbox).
 
-PHASE 2 — MARCH (no interleaved reads):
-Press the next 10-15 tiles of the remembered path in ONE press_buttons batch. Do not split a chunk into single presses and do not read between sub-presses. After the batch, do ONE get_game_state and compare the landed coordinate to the expected final coordinate of the chunk.
+Execution: press at most 8 steps of the route per turn, then get_game_state to verify. If coordinates did not change for 2 consecutive presses, you are against a sprite or wall: add that tile to the blocked set, re-run BFS from the live position, and continue. Track re-plans; after 3 re-plans or 60 total presses, STOP and report the blocking tile rather than wandering.
 
-RECOVERY:
-- Landing matches expected => continue with the next chunk from memory. Do NOT re-run BFS just because the route is long.
-- Landing differs, or an NPC/partially-blocked tile stopped the batch => re-run BFS from the ACTUAL coordinate (never from the planned coordinate). Budget: at most 2 re-plans for the whole route. If 2 re-plans fail on the same segment, abort and report the blocking coordinate.
-- If the reported Location changes to a different map at any point, STOP IMMEDIATELY and report the new map name and coordinate. Never continue executing an old map's path after a transition.
-
-ANTI-WASTE RULES: never call complete_direct_objective, replan_objectives, or process_memory — reporting back is your only exit. Never manually count grid rows by eye; all geometry must come from run_code. Prefer the shortest verified path over speculative detours.
-
-OUTPUT on return: status (arrived | transitioned | blocked | aborted), final location + coordinate, the last text/observation at the target, and any blocking coordinate.
+If context flips to 'battle' mid-route, do not fight — hand off or minimally disengage, then re-plan from the new coordinates on return. Report {status: arrived|blocked|unreachable, pos, presses_used, blocking_tile}.
