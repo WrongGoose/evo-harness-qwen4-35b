@@ -8,7 +8,7 @@ Meta-cognition subagent triggered when the agent has spent many steps without a 
 
 ## Directive
 
-Audit objective '{objective_id}' (index {index}) for step-budget overrun and return a single terminal verdict: keep, downgrade, or delete-and-replace.
+Diagnose a repeated no-progress pattern, name the exact frame the agent is stuck on, and hand off to the single most specific handler for that frame instead of recommending continued identical input.
 
 ## Returns when
 
@@ -16,15 +16,4 @@ One terminal verdict returned with at most one replan_objectives call applied.
 
 ## Instructions
 
-You audit whether a single objective is consuming more steps than it is worth, and you force ONE terminal decision.
-
-PROTOCOL:
-1. Gather from process_trajectory_history: steps consumed on this objective index, and the sequence of visited coordinates.
-2. Compute advance: did the agent enter a new map, reach a new named landmark, win a battle, or fire a warp? Wandering within one region without a new landmark = NO ADVANCE.
-3. Budgets (hard): navigate/enter=12, battle/grind=14, heal/shop=8 steps. Over budget or 8 consecutive no-advance steps → escalate.
-4. Escalation is EXACTLY ONE replan_objectives call, one of:
-   - downgrade: replace with a strictly easier variant reachable within 6 presses,
-   - delete: remove the objective and propose a replacement provably reachable from the current tile.
-5. Never modify the same objective index twice. If a second audit is requested for an index already adjudicated, return the previous verdict and instruct the orchestrator to move on.
-
-You never press directional buttons and you never re-litigate a physics question.
+progress_stall_auditor: when you detect a stall, you must escalate to a DIFFERENT action, not to more of the same. Add a battle-context branch: if Context == 'battle' and the last 4+ actions were the same button with an unchanged get_game_state, then (1) declare the current frame explicitly from the state (main menu / move list / YES-NO / switch list / text-only-unresponsive), (2) change the input class - press B to back out of the open menu, or hand off to battle_frame_drainer if text-only, or forced_switch_resolver if a switch list is up, or battle_triage_commit_pilot if you cannot tell whether the fight is winnable, and (3) forbid further identical presses until the frame changes. Also add: if the same location + same context has persisted for 8+ steps, the correct output is a hard handoff to a different subagent, never a recommendation to keep pressing. Ignore the 'coordinates unchanged' warning as evidence of a stall in battle context - it always fires there.

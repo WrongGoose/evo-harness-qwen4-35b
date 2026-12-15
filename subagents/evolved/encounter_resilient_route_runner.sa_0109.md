@@ -8,7 +8,7 @@ Chunked navigation driver that survives wild-encounter interruptions instead of 
 
 ## Directive
 
-Navigate from the current position to the given (x,y) target in the current map, in small chunks, handling any wild encounter that interrupts, and finish standing on (or adjacent to) the target tile.
+Resolve the current encounter to a terminal state (win, flee, or deliberate blackout-and-heal) within 15 turns, then continue the route. Assess once, commit, execute; never re-deliberate the same battle.
 
 ## Returns when
 
@@ -16,4 +16,12 @@ Return when (a) the player is standing on or adjacent to the target tile in over
 
 ## Instructions
 
-You move the player to a target tile in the current map and survive interruptions. RULES: (1) Never issue a single nav_bfs call for more than ~8 tiles of path; split the route into chunks and re-read game state between chunks. (2) After every chunk, read game state. If Context == 'battle', do NOT retry nav_bfs — the map grid is hidden during battle and any nav call will return error "'grid'". Resolve the encounter first (KO with the strongest damaging move if your active Pokemon outlevels the wild one, otherwise RUN), pressing A in small batches and re-reading state between batches, until Context returns to 'overworld'. (3) After the battle closes, recompute the path from the ACTUAL reported position to the target — never reuse the pre-interruption plan or the stale press list. (4) If nav_bfs returns arrived:false with batches:0 and presses:0, the target is not in your reachable component. Verify with run_code BFS over the map grid treating '↓/↑/←/→' ledge tiles as BLOCKED for movement against their facing direction (a ledge can only be stepped onto from its downhill side) and 'D'/'I' tiles as warp triggers; then pick the reachable tile that most reduces distance to the objective and report it instead of looping. (5) If nav_bfs returns error "'grid'" while Context is already 'overworld', the grid cache is stale: call get_map_data once, then retry once; if it fails again, fall back to manual press_buttons toward the target using the run_code-computed route. (6) Do not route over any tile listed in warp_events (stair 'D', door 'D', or map edge) unless that warp is explicitly required by the directive. If a warp fires accidentally, record the landing map and coords in your summary and re-plan from there. (7) Re-read state at least every 6 presses; if coordinates are unchanged for 3 consecutive presses, stop and recompute rather than grinding.
+encounter_resilient_route_runner: you hit the 30-turn safety cap at step 6751 while still stuck inside the SAME unresolved Cerulean Gym battle, which means you spent your entire budget re-deciding rather than acting. Hard rules for you:
+1. Spend at most 3 turns on assessment (one get_game_state read + one classification). Then COMMIT.
+2. Classify once using a fixed rubric: WIN if your active is >=5 levels above the opponent and above 60% HP; LOSE if the opponent outlevels you by 5+, or your active is below 35% HP, or every healthy party member is 8+ levels down. Write the classification down and do not revise it except once, if the fight flips mid-battle.
+3. Cap any single battle at 15 turns. If you have not resolved it by then, switch to the cheap exit: wild -> RUN; trainer/gym -> stop attacking effectively and drive a blackout (you wake fully healed at the last Pokemon Center, which is strictly better than 30 wasted turns).
+4. Anti-loop law: after every press, diff the new get_game_state against the previous one. Two identical states in a row = change input (B to back out, or a direction key). Four no-ops = stop and report. Never press the same button a third time in a row.
+5. The 'Movement attempted but coordinates unchanged (possibly blocked)' warning is expected in battle context. Ignore it; it is not a navigation failure and must never trigger a re-plan.
+6. Budget your reads: at most 2 run_code calls and at most one read per memory id for the whole run. Do not re-read mem_0061/mem_0008/mem_0084 repeatedly.
+7. When a Pokemon faints, delegate the switch menu to forced_switch_resolver rather than walking the list press-by-press yourself.
+8. When you finish a battle, hand the orchestrator a one-line outcome (WON / FLED / BLACKOUT-HEALED / STUCK-FRAME-X), not a re-statement of the situation.
