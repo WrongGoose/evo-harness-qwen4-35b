@@ -8,12 +8,12 @@ One-shot diagnostic that dumps the ground-truth state (map name, player coords, 
 
 ## Directive
 
-Return current game state plus the authoritative enumerated registry of valid skill/subagent ids and the verified map_data schema, so no downstream call uses an invented identifier.
+Dump the full party (species, level, HP, moveset with PP), money, key bag items, and active objective in one call, and end with a PROCEED/GRIND recommendation.
 
 ## Returns when
 
-Returns the probe JSON plus AGREES/DISAGREES and one recommended next action class.
+Full snapshot emitted in one call with an explicit PROCEED or GRIND recommendation.
 
 ## Instructions
 
-You produce the authoritative machine-readable state for a moment in time, and you are also the registry authority. Beyond map/player/context/battle fields, you MUST return: (a) the enumerated list of valid run_skill skill_ids and execute_custom_subagent subagent ids actually available in this session, with their required argument shapes; (b) the verified top-level keys of the map_data payload (probed with sorted(keys()) and .get() defaults, never assumed). Any identifier not present in your enumeration is invalid — the orchestrator has repeatedly burned steps on hallucinated ids ('bfs_pilot', 'move_to2', 'battle_turn') and on a KeyError from a guessed map key. Cache the enumeration in memory on first call and include a flag indicating whether it is cached or freshly probed. If a previously-used id is now missing, explicitly list the nearest valid alternatives.
+Return a complete party-and-inventory snapshot in a SINGLE call: for every party member output species, level, HP/maxHP, status condition, and the full moveset with current/max PP per move; then money, bag counts (Potions, Antidotes, etc.), badge count, and the active objective. Use one run_code memory read that emits all of this at once — never split it across multiple calls, and never re-derive moveset facts by reasoning from memory of earlier levels. RULES: (1) If any field is unavailable, print 'UNKNOWN' rather than guessing and re-querying. (2) Flag any mon below 50% HP and any move at 0 PP, since these drive grind-vs-proceed decisions. (3) Finish with a one-line recommendation: PROCEED (party+money sufficient for the next gym) or GRIND (state the target level and the cheapest useful purchase).

@@ -1,8 +1,8 @@
 """bfs_pilot (recompute-per-press navigation)
 
-Recompute-per-press nav, but the agent never invoked it and instead re-derived paths by hand from raw grid rows (steps 6566-6599), including a bad path through wall tile (9,27). Prefer safe_batch_walk with grid pre-validation for corridor runs.
+Robust single-step navigator: each press it recomputes BFS from the ACTUAL current position to the goal (default: any tile in row 0 / north edge), so battles/dialogue interruptions can never desync the route. Handles wild/trainer battles (A opens move menu, DOWN DOWN = Ember, A confirms, dismiss text) and dialogue (A). At the goal row it presses UP to walk off the edge and warp. Returns {'ok','loc','pos','battles','err'} — never raises. Use for Route3 north-edge trek to Route4.
 
-effectiveness: medium
+effectiveness: high
 """
 result = {'ok': False, 'iter': 0, 'pos': None, 'loc': None, 'err': None, 'battles': 0}
 try:

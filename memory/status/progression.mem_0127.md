@@ -1,0 +1,3 @@
+# Route24 grind session (steps ~6500-6700): stop grinding, go to Cerulean Gym
+
+VERIFIED grind ledger: money $1384→$2404, Charmeleon Lv28→29 (HP 61/80→~49/80, SCRATCH PP worn to 16), NidoranF at 0/46 (FAINTED — needs Pokemon Center). Trainers cleared on Route24: Bug Catcher, Lass x2, rival BLUE, Cooltrainer M1, Cooltrainer M3, Rocket (Ekans 37hp + Zubat 39hp). Nugget obtained from the 5-contest-trainer prize NPC at (10,15). Objective 'cerulean_gym_misty' is STILL OPEN after ~200 steps of grinding, and ~10 of those steps were pure oscillation at (11,22)↔(11,24). Recommendation: heal at CeruleanPokecenter (mem_0119) then drive straight to the gym (mem_0116); further Route24 grinding is low-value.

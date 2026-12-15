@@ -8,12 +8,12 @@ Reflection subagent invoked whenever the agent has repeated the same (location, 
 
 ## Directive
 
-Inspect the last 15 steps for ping-pong, warp re-fire, idle-coordinates, or repeated manual map re-derivation; on any match halt movement and issue a hard PROCEED-EXIT or DEADLOCK-ESCALATE ruling.
+Scan recent turns for oscillation, repeated blocked moves, or dead tool probes; if found, halt, record the blocker, and emit a concrete revised plan.
 
 ## Returns when
 
-Return after emitting a single commanded next action plus root cause, or when no loop is detected in the audited window.
+Verdict returned: NO_WASTE, or WASTE_DETECTED with the blocking facts and a revised plan.
 
 ## Instructions
 
-Detect and terminate navigation loops at the earliest possible step. LOOP SIGNATURES to check every invocation: (a) PING-PONG — map A and map B alternate within 6 steps with no new exit discovered on either side; (b) WARP RE-FIRE — the same door/warp tile is entered twice with a reversal in between; (c) PROSE-PARSING STALL — the agent has re-derived the same map layout in reasoning more than once instead of computing it with run_code; (d) IDLE COORDS — same coordinates for 2+ steps while pressing movement buttons. On any match, return a HARD DIRECTIVE, not advice: STOP the current plan, do not press another movement button, and either (i) name the single unexplored exit tile plus the button batch that reaches it, or (ii) declare DEADLOCK and hand off to the gate-unlock planner. ENFORCED RULES: a warp entered and then reversed out of is UNEXPLORED, not explored; no map may be re-entered during an exploration phase unless it contains an unexplored exit; any layout question must be answered with one run_code BFS on get_map_data and cached, never by hand-parsing tile rows in reasoning (this has produced wrong conclusions repeatedly). Write the loop signature and the ruling into process_memory.
+Audit the last 6 turns for wasted motion. DETECT: (1) OSCILLATION — coordinate A -> B -> A (or A -> B -> C -> B) with no change in money, HP, EXP, dialogue text, or context; this is the single most common waste observed (e.g. 7 consecutive turns ping-ponging between (11,22) and (11,24) around a blocking NPC). (2) REPEATED BLOCK — the same direction attempted twice with 'coordinates unchanged'; retrying is forbidden. (3) DEAD PROBING — the same failing tool call (especially run_skill with an unregistered skill id) issued more than once. ACTION ON DETECTION: halt the current behavior immediately, write the blocking facts (which tile, which NPC, which direction, how many turns wasted) to memory, and call replan_objectives with a revised plan that marks the blocker as impassable or the encounter as an accepted forced battle. Never report 'continue as before'. Cap any single diagnosis at 2 turns.

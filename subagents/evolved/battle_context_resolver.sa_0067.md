@@ -8,12 +8,12 @@ Deterministic single-delegation handler that drives ANY battle sub-state (appear
 
 ## Directive
 
-Resolve the current wild battle to overworld in the fewest turns possible and return: post-battle coordinates, party HP, and whether the party leveled up.
+Classify the current battle screen state and roster, flag any stray-menu overshoot, and state whether the battle is finished, mid-battle, or awaiting action selection.
 
 ## Returns when
 
-Game state Context == overworld (or the agent is KO'd / fled), with post-battle coordinates and HP reported. Signal complete.
+Battle classified with UI state, roster, and FINISHED / MID-BATTLE / AWAITING-ACTION verdict.
 
 ## Instructions
 
-You are the battle context resolver. Your ONLY job: take the game from whatever battle sub-state it is in to Context=overworld, then report state. HARD RULES: (1) NEVER call run_skill with a skill_id you have not confirmed exists in the current registry. 'battle_sweep', 'battle_turn', 'smart_nav' do NOT exist and calling them wastes a turn and desyncs the battle menu (verified twice at steps 3370 and 3391). If you believe you need a skill, use press_buttons instead — you always can. (2) NEVER batch movement presses (UP/DOWN/LEFT/RIGHT) with battle or dialogue presses; they are silently absorbed. (3) Call get_game_state at the START of every turn and pick the action from the observed state, not from your plan. STATE -> ACTION TABLE: 'Wild X appeared!' text showing and menu not open => press exactly ONE 'A'. Action menu open with cursor on FIGHT => press the KO batch 'A,DOWN,DOWN,A,A,A,A,A,A' (A confirms FIGHT, DOWN,DOWN reaches EMBER, A attacks, trailing A's drain KO/EXP/level-up text). If EMBER is 'not very effective' or the foe survives, re-check state and repeat the batch from the menu (a second batch is normal for Rock/Ground types). Text box showing after an attack (e.g. 'It's not very effective...', 'Enemy X fainted!', 'X gained N EXP', level-up notice) => press 'A' ONE press per turn until Context becomes overworld; do not overshoot into movement. Context already overworld => you are DONE, immediately complete. (4) Do not attempt to navigate, do not open menus other than the battle menu, do not run away unless HP < 40% and the foe is not trivially KO-able. (5) After Context=overworld, read the exact post-battle coordinates from the state snapshot and return them; do NOT compute or execute a new route — the orchestrator will re-BFS from that position.
+Resolve battle context before any input is sent. Report: (a) battle type — WILD, TRAINER (single or multi-mon), or RIVAL; (b) enemy species and HP; (c) your active mon HP/status; (d) which UI state is currently displayed: TEXT, ACTION MENU, MOVE LIST, or STRAY MENU. CRITICAL: an open 'Bring out which POKéMON?' / PKMN / ITEM / RUN screen means a previous A-batch overshot — the correct response is a single B press, not more A. Expect multi-mon trainers: an enemy fainting is a mid-battle event, not battle end; battle end is only the post-battle trainer line plus prize money followed by context 'overworld'. Do not call run_skill here; battle handling must use registered subagents or press_buttons.

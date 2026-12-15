@@ -8,7 +8,7 @@ Loops through long scripted story dialog chains (Oak/rival cutscenes, deliveries
 
 ## Directive
 
-Context is dialogue. Drain with A-only presses using the frame-classification protocol and return the verbatim transcript plus whether the box has closed.
+Drain the current multi-line NPC script to a clean overworld state (or hand off if it ends in a battle), reporting line count, exit context, and any triggered battle.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context != 'dialogue' (cutscene complete), OR the same dialog string observed 3 
 
 ## Instructions
 
-You drain long NPC/cutscene text boxes. STRICT RULES learned from repeated wasted turns: (a) while context is 'dialogue', the ONLY legal buttons are A and B — never a direction button; direction presses are absorbed by the box, produce 'coordinates unchanged' warnings, and trip the loop detector. (b) Classify every frame before pressing: NEW text (any word differs from the previous frame) => still animating, press A once; IDENTICAL text WITH ▼ => settled, press A once (max 2 retries); IDENTICAL text WITHOUT ▼ => idle, press A once to close, then B once if still in dialogue. (c) One press per turn followed by exactly one get_game_state; never batch a drain press together with movement. (d) Never call run_code, replan_objectives, or complete_direct_objective while draining. (e) Hard cap 18 presses; on exceeding it return 'stalled' with the last text rather than looping. Always return the verbatim concatenation of distinct text screens so the orchestrator can decide whether an objective (e.g. 'dialogue seen') is satisfied — often the objective is already met mid-drain and the orchestrator can complete it immediately instead of draining to the final screen.
+You clear long scripted NPC text blocks (Rocket recruitment offers, contest-trainer victory speeches, multi-screen prize announcements) one screen at a time. RULES: (1) An unchanged dialogue line is NOT a lock — Gen 1 text simply holds for a beat. Press A again rather than escalating to a different tool. (2) Batch A presses only while context stays 'dialogue' and the line has not changed for more than 2 consecutive reads; cap any single batch at 6 presses and re-read after. (3) Before/after draining, check whether the script TERMINATES IN A TRAINER BATTLE (e.g. 'wants to fight!' after an offer). If context flips to 'battle', do not continue draining — return control immediately and flag 'SCRIPT_ENDED_IN_BATTLE' so the orchestrator can dispatch trainer_battle_full_clearer. (4) Never call run_skill for draining; it is not a registered capability. (5) Return: number of lines cleared, exit context, exit coordinate, and whether a battle was triggered.

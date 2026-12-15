@@ -1,0 +1,3 @@
+# VERIFIED: trainer battles can have 2+ mons; A-over-batch opens PKMN switch menu
+
+(a) 'Enemy X fainted!' does NOT mean the battle ended — at steps 6691-6692 the Rocket trainer sent a second mon (Zubat) immediately after Ekans fainted. Expect 1-2 mons per trainer and re-read state before planning the finish. (b) Over-batching A during battle drains (A×5-6) can run past the text and open the PKMN switch menu ('Bring out which POKéMON?'); verified recovery = a SINGLE B press (steps 6693-6694), which returns cleanly to the FIGHT action menu. Keep in-battle drains to ≤4 A presses and re-read between batches.
