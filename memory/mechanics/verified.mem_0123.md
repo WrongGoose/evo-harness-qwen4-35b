@@ -1,0 +1,3 @@
+# TRAP: sa_0010 shop_purchase needs an explicit item+quantity in the directive or it burns the whole budget
+
+VERIFIED steps 6370-6395: launching sa_0010 with a vague directive ('buy potions/X items') hit hit_safety_cap at 25/25 turns. The subagent spent ~15 turns re-reading memory trying to discover WHICH item to buy, mis-tracked the money balance ($849 vs $649), bought an unintended Poké Ball, and left the game parked on the CeruleanMart BUY menu so the parent had to finish by hand. RULE: shop subagent directives must name the exact item, unit price and quantity (e.g. 'BUY POTION x2 = $600, then QUIT the menu and walk out to CeruleanCity'), with max_steps ~12. Do not delegate a shop trip without a concrete purchase list.
