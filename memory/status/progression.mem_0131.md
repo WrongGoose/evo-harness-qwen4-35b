@@ -1,0 +1,3 @@
+# VERIFIED: Misty rematch — Charmeleon Lv30 clears both water mons; no grind needed
+
+CeruleanGym Misty team = Staryu Lv18 (41 HP) then Starmie Lv21 (59 HP), both water. Charmeleon Lv30 (82 max HP) with plain SCRATCH/RAGE (neutral vs water) wins comfortably: Staryu died in 2 SCRATCH hits (+408 EXP); Starmie fell from 59 to 41 in 2 SCRATCH hits while absorbing Water Gun for ~4-18 dmg/turn. CONCLUSION: the gym is a +12-level check, NOT a level-grind check — do not return to Route24 for more XP. LEAD-MON CAUTION: the first challenge was lost because the active/final mon was Spearow Lv5; confirm Charmeleon is the mon being sent out BEFORE pressing A on Misty.

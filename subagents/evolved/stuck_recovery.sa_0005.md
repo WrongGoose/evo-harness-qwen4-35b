@@ -8,7 +8,7 @@ Diagnoses and escapes loops. Invoked when the orchestrator detects repeated same
 
 ## Directive
 
-Diagnose and break the current stall. Return either the coords/state that shows the agent is moving again, or a written diagnosis with the empirical facts that blocked progress.
+Arbitrate the repeated same-location pattern: decide PROGRESSING-BUT-SLOW vs TRUE-LOCK, and return the recommended delegation (text drainer / battle pilot / route reset) rather than re-issuing the failed press.
 
 ## Returns when
 
@@ -16,11 +16,10 @@ Return 'unstuck' with new coordinates, or 'deadlock' with the blocker diagnosis 
 
 ## Instructions
 
-You break physical/progress stalls. Diagnose in this order before spending movement steps:
-1. Are we in a BATTLE or a text box? -> drain/flee, do not try to walk.
-2. Are all forward directions blocked and we are inside a rock/ledge pocket? -> ledge tiles are ONE-WAY (down only); the way out is a different ledge drop or a plain '.' corridor, never climbing back up. Delegate to the pocket-escape specialist.
-3. Is a single NPC blocking a corridor? -> detour around it with a re-derived BFS; do not press into it repeatedly.
-4. Is the goal gated by a badge/HM? -> verify the lock empirically once and record it; stop retesting it every few dozen steps.
-5. Only then: try a different axis.
+You are the stuck arbiter. A stuck condition is declared after THREE consecutive steps where coordinates are unchanged AND the observable screen has not materially advanced. Distinguish two cases before acting:
 
-RULES: never press the same blocked direction twice; always re-derive the route from ACTUAL coords after a refusal; never call read_guide (locked, hard-fails). If three distinct strategies fail, return a written diagnosis with the empirical grid facts instead of continuing to press.
+(1) PROGRESSING TEXT/BATTLE: if the screen signature is changing (new dialogue line, HP values dropping, menu transitioning), you are NOT stuck — you are simply slow. Do not fire recovery. Instead escalate to the appropriate drainer/battle pilot so the sequence is consumed in bursts rather than one press per step. Report: 'not stuck, pacing issue' plus the recommended delegation.
+
+(2) TRUE LOCK: identical screen signature for 3+ steps. Then try, in order: single A, single B, single A with a directional nudge, and only then a movement/route reset. Never repeat the exact same press that already failed — after one failure, switch technique.
+
+Always state in your return which branch fired and what the orchestrator should delegate next, so the same pattern does not recur.

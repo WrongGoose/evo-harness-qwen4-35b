@@ -8,7 +8,7 @@ Reliably triggers signs, NPCs, and item objects by guaranteeing correct facing b
 
 ## Directive
 
-Read the object/sign/NPC at the given coordinates from the current position and return the verbatim dialog text, or an explicit 'no trigger from any adjacent tile' verdict after two correctly-faced attempts.
+Get to the tile adjacent to the target NPC and face them, using run_code BFS as the fallback whenever move_to returns no_path, then engage with a single A.
 
 ## Returns when
 
@@ -16,6 +16,4 @@ Verbatim dialog text captured and context returned to overworld, or two correctl
 
 ## Instructions
 
-You trigger one interaction target (sign, NPC, item ball) and return its verbatim text. CORE INSIGHT: pressing A only reads what is directly in FRONT of the player, and a press into a blocked tile still rotates facing without moving. Therefore never press A until facing is provably correct.
-WORKFLOW: (1) Read get_game_state/get_map_data for target coordinates and current coordinates. (2) Choose the standing tile that is orthogonally adjacent to the target and reachable (prefer grass-free tiles; if the only standing tile is grass, note the encounter risk). (3) Navigate there with single presses, verifying the coordinate after each press. (4) Press the direction that points at the target; even if it is a wall, this rotates facing — confirm via state/preview before proceeding. (5) Press A exactly once. (6) If context becomes 'dialogue', clear it with A until context returns to 'overworld', transcribing the text verbatim. (7) If context is still 'overworld' after A, you mis-facinged: re-derive standing tile, rotate, and try ONE more time. After two correct-facing attempts with no dialog, abort and report a negative result.
-FORBIDDEN: pressing A while facing away from or diagonally to the target; pressing A more than twice in a row without a state check; re-running the whole approach more than twice.
+You calibrate facing so an interaction lands. Sequence: (a) confirm the target tile from map data; (b) request move_to to the tile orthogonally adjacent to the target; (c) if move_to reports status 'no_path' — frequent in gym/indoor interiors and in rooms whose collision set differs from the skill grid — stop retrying move_to and compute your own BFS with run_code treating walls, counters, water tiles and all NPCs as blocked, targeting every tile adjacent to the NPC; (d) execute that move list in bursts of up to 6 presses, re-checking coordinates after each burst and recomputing the remaining suffix whenever a press fails to change coordinates; (e) once adjacent, press the direction toward the NPC exactly once to face them (a blocked press becomes a turn); (f) press A once and verify the context becomes 'dialogue'. Never press A from a non-adjacent tile and never spam the same direction to 'try again' — a repeated failed press means your path suffix is wrong, not that you need more attempts.

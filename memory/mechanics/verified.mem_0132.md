@@ -1,0 +1,3 @@
+# TRAP: move_to can report status 'no_path' yet still execute moves; location label lags one observation
+
+Step 6857: at CeruleanCity (19,18), run_skill move_to(x=30,y=19) returned {status:'no_path', moves:14, final:[4,13]}. The very next observation (6858) showed the agent at CeruleanGym (4,13) — i.e. the skill DID move 14 steps and had already warped through the gym door, while the location tag lagged behind the coordinates. RULE: after any move_to, trust the returned 'final' coords plus the NEXT observation, not the status string. Do not re-issue the same target blindly when status is 'no_path' — first confirm current map/coords, or you double-warp or walk back out of a door.
